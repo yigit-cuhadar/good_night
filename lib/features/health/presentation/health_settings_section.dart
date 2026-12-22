@@ -25,7 +25,7 @@ class HealthSettingsSection extends StatelessWidget {
       listener: (context, _) => showGnSnackbar(
         context,
         context.l10n.healthNotReached(healthSourceName),
-        error: true,
+        kind: GnSnackbarKind.error,
       ),
       builder: (context, state) {
         final l10n = context.l10n;

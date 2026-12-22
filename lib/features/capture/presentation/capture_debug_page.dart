@@ -38,7 +38,7 @@ class _CaptureDebugView extends StatelessWidget {
                 listener: (context, state) => showGnSnackbar(
                   context,
                   _message(state.failure!),
-                  error: true,
+                  kind: GnSnackbarKind.error,
                 ),
                 builder: (context, state) {
                   final cubit = context.read<CaptureDebugCubit>();

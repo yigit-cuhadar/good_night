@@ -39,7 +39,7 @@ class JournalPage extends StatelessWidget {
               listener: (context, _) => showGnSnackbar(
                 context,
                 context.l10n.journalDeleteFailed,
-                error: true,
+                kind: GnSnackbarKind.error,
               ),
               child: const _Body(),
             ),

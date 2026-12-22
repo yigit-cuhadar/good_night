@@ -84,33 +84,36 @@ class MixNotices extends StatelessWidget {
           SoundMixNotice.saved => showGnSnackbar(
             context,
             context.l10n.soundscapeMixSaved,
+            kind: GnSnackbarKind.success,
           ),
           SoundMixNotice.notSaved => showGnSnackbar(
             context,
             context.l10n.soundscapeMixNotSaved,
             actionLabel: context.l10n.soundscapeTryAgain,
             onAction: context.read<SoundMixCubit>().retrySave,
-            error: true,
+            kind: GnSnackbarKind.error,
           ),
           SoundMixNotice.mixesFull => showGnSnackbar(
             context,
             context.l10n.soundscapeMixesFull(NamedMix.maxCount),
+            kind: GnSnackbarKind.info,
           ),
           SoundMixNotice.deleted => showGnSnackbar(
             context,
             context.l10n.soundscapeMixDeleted,
             actionLabel: context.l10n.soundscapeUndo,
             onAction: context.read<SoundMixCubit>().undoDelete,
+            kind: GnSnackbarKind.removal,
           ),
           SoundMixNotice.notDeleted => showGnSnackbar(
             context,
             context.l10n.soundscapeMixNotDeleted,
-            error: true,
+            kind: GnSnackbarKind.error,
           ),
           SoundMixNotice.notPlayed => showGnSnackbar(
             context,
             context.l10n.soundscapeNotPlayed,
-            error: true,
+            kind: GnSnackbarKind.error,
           ),
           SoundMixNotice.notDownloaded => showGnSnackbar(
             context,
@@ -120,7 +123,7 @@ class MixNotices extends StatelessWidget {
             },
             actionLabel: context.l10n.soundscapeTryAgain,
             onAction: context.read<SoundMixCubit>().retryDownload,
-            error: true,
+            kind: GnSnackbarKind.error,
           ),
           // A layer that landed in a full mix springs back out, felt as
           // a full mix's tap is (AS4 A).
@@ -442,9 +445,6 @@ class _MixNameDialogState extends State<_MixNameDialog> {
 class MixControls extends StatelessWidget {
   const MixControls({super.key, this.onScene = false});
 
-  /// The row's height: the play button and the padding around it.
-  static const height = 12 + 64 + 12.0;
-
   /// The chips outlined in white, over the Sounds tab's scene.
   final bool onScene;
 
@@ -455,68 +455,70 @@ class MixControls extends StatelessWidget {
     final cubit = context.read<SoundMixCubit>();
     final state = context.watch<SoundMixCubit>().state;
     final ready = state.mix != null;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 12, 18, 12),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Flexible(
-            child: GnChip.action(
-              soundTimerLabel(l10n, state.timer),
-              icon: GnIcons.timer,
-              onScene: onScene,
-              fitLabel: true,
-              onTap: () => pickSoundTimer(context),
-            ),
-          ),
-          GnTappable(
-            onTap: ready && !state.starting ? cubit.togglePlay : null,
-            semanticLabel: state.starting
-                ? l10n.soundscapeGettingSounds
-                : state.playing
-                ? l10n.soundscapeStopSounds
-                : l10n.soundscapePlaySounds,
-            child: Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                color: c.accent,
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: c.accent.withValues(alpha: .35),
-                    blurRadius: 24,
-                    offset: const Offset(0, 8),
-                  ),
-                ],
-              ),
-              alignment: Alignment.center,
-              // Busy while the mix's missing sounds download.
-              child: state.starting
-                  ? GnSpinner(color: c.onAccent, size: 26)
-                  : GnIcon(
-                      state.playing ? GnIcons.pause : GnIcons.play,
-                      size: 28,
-                      color: c.onAccent,
-                    ),
-            ),
-          ),
-          Flexible(
-            child: Visibility(
-              visible: state.named == null,
-              maintainSize: true,
-              maintainAnimation: true,
-              maintainState: true,
+    return GnBottomControls(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(18, 12, 18, 12),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Flexible(
               child: GnChip.action(
-                l10n.soundscapeSaveMix,
-                icon: GnIcons.heart,
+                soundTimerLabel(l10n, state.timer),
+                icon: GnIcons.timer,
                 onScene: onScene,
                 fitLabel: true,
-                onTap: ready ? () => saveMix(context) : null,
+                onTap: () => pickSoundTimer(context),
               ),
             ),
-          ),
-        ],
+            GnTappable(
+              onTap: ready && !state.starting ? cubit.togglePlay : null,
+              semanticLabel: state.starting
+                  ? l10n.soundscapeGettingSounds
+                  : state.playing
+                  ? l10n.soundscapeStopSounds
+                  : l10n.soundscapePlaySounds,
+              child: Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  color: c.accent,
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: c.accent.withValues(alpha: .35),
+                      blurRadius: 24,
+                      offset: const Offset(0, 8),
+                    ),
+                  ],
+                ),
+                alignment: Alignment.center,
+                // Busy while the mix's missing sounds download.
+                child: state.starting
+                    ? GnSpinner(color: c.onAccent, size: 26)
+                    : GnIcon(
+                        state.playing ? GnIcons.pause : GnIcons.play,
+                        size: 28,
+                        color: c.onAccent,
+                      ),
+              ),
+            ),
+            Flexible(
+              child: Visibility(
+                visible: state.named == null,
+                maintainSize: true,
+                maintainAnimation: true,
+                maintainState: true,
+                child: GnChip.action(
+                  l10n.soundscapeSaveMix,
+                  icon: GnIcons.heart,
+                  onScene: onScene,
+                  fitLabel: true,
+                  onTap: ready ? () => saveMix(context) : null,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

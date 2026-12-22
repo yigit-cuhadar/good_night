@@ -55,7 +55,7 @@ class NightSetupPage extends StatelessWidget {
               AlarmFailure(reason: AlarmFailureReason.unsupported) =>
                 context.l10n.trackedNightAlarmUnsupported,
               _ => context.l10n.trackedNightStartFailed,
-            }, error: true);
+            }, kind: GnSnackbarKind.error);
           case NightSetupStatus.ready || NightSetupStatus.starting:
         }
       },
@@ -227,13 +227,15 @@ class _NightSetupState extends State<_NightSetup> {
                                 : null,
                           ),
                           const Spacer(),
-                          GnButton(
-                            label: l10n.trackedNightStart,
-                            fullWidth: true,
-                            busy: state.status == NightSetupStatus.starting,
-                            onPressed: alarm == null || state.alarmTooLate
-                                ? null
-                                : cubit.start,
+                          GnBottomControls(
+                            child: GnButton(
+                              label: l10n.trackedNightStart,
+                              fullWidth: true,
+                              busy: state.status == NightSetupStatus.starting,
+                              onPressed: alarm == null || state.alarmTooLate
+                                  ? null
+                                  : cubit.start,
+                            ),
                           ),
                         ],
                       ),

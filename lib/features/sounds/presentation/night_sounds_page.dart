@@ -46,7 +46,7 @@ class NightSoundsPage extends StatelessWidget {
                 listener: (context, _) => showGnSnackbar(
                   context,
                   context.l10n.soundsDeleteFailed,
-                  error: true,
+                  kind: GnSnackbarKind.error,
                 ),
                 builder: (context, state) => switch (state) {
                   NightSoundsState(
@@ -231,6 +231,7 @@ class _List extends StatelessWidget {
         undone = true;
         cubit.undo(group);
       },
+      kind: GnSnackbarKind.removal,
     );
     await snackbar.closed;
     if (!undone) await cubit.finish(group);

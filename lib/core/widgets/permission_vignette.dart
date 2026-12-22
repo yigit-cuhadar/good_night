@@ -11,6 +11,7 @@ import '../mascot/puff.dart';
 import '../mascot/puff_motion.dart' show PuffKeys;
 import '../scene/star_field.dart' show starTwinkle;
 import 'bottom_actions.dart';
+import 'gn_bottom_controls.dart';
 import 'gn_time_format.dart';
 
 /// What a [PermissionVignette] shows.
@@ -884,30 +885,32 @@ class _AskPanelState extends State<AskPanel>
   @override
   Widget build(BuildContext context) {
     final gn = context.gn;
-    final panel = DecoratedBox(
-      decoration: BoxDecoration(
-        color: gn.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x59080418),
-            offset: Offset(0, -10),
-            blurRadius: 30,
-          ),
-        ],
-      ),
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          GnSpace.gutter,
-          GnSpace.gutter,
-          GnSpace.gutter,
-          BottomActions.bottom(context),
+    final panel = GnBottomControls(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: gn.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x59080418),
+              offset: Offset(0, -10),
+              blurRadius: 30,
+            ),
+          ],
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: GnSpace.sm,
-          children: widget.children,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            GnSpace.gutter,
+            GnSpace.gutter,
+            GnSpace.gutter,
+            BottomActions.bottom(context),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: GnSpace.sm,
+            children: widget.children,
+          ),
         ),
       ),
     );

@@ -36,7 +36,7 @@ class ListeningStep extends StatelessWidget {
         context.l10n.onboardingListeningFailed,
         actionLabel: context.l10n.onboardingTryAgain,
         onAction: context.read<ListeningStepCubit>().allow,
-        error: true,
+        kind: GnSnackbarKind.error,
       ),
       builder: (context, state) => switch (state.phase) {
         ListeningPhase.ask ||
@@ -180,15 +180,17 @@ class _AskState extends State<_Ask> with SingleTickerProviderStateMixin {
               offset: Offset(0, 300 * (1 - _panel.value)),
               child: child,
             ),
-            child: _AskPanel(
-              busy: state.phase == ListeningPhase.asking,
-              onAllow: cubit.allow,
-              note: context.l10n.onboardingSystemAsksNext(
-                ios ? 'iOS' : 'Android',
+            child: GnBottomControls(
+              child: _AskPanel(
+                busy: state.phase == ListeningPhase.asking,
+                onAllow: cubit.allow,
+                note: context.l10n.onboardingSystemAsksNext(
+                  ios ? 'iOS' : 'Android',
+                ),
+                onContinue: state.phase == ListeningPhase.failed
+                    ? context.read<OnboardingCubit>().next
+                    : null,
               ),
-              onContinue: state.phase == ListeningPhase.failed
-                  ? context.read<OnboardingCubit>().next
-                  : null,
             ),
           ),
         ),

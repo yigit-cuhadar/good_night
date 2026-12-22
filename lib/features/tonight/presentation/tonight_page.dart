@@ -56,7 +56,7 @@ class TonightPage extends StatelessWidget {
           listener: (context, _) => showGnSnackbar(
             context,
             context.l10n.tonightTargetsSaveFailed,
-            error: true,
+            kind: GnSnackbarKind.error,
           ),
           child: const ReviewPromptListener(
             tab: Routes.home,

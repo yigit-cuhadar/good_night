@@ -26,7 +26,7 @@ class SleepSettingsSection extends StatelessWidget {
         state.reading
             ? context.l10n.nightTargetsReadFailed
             : context.l10n.nightTargetsSaveFailed,
-        error: true,
+        kind: GnSnackbarKind.error,
       ),
       builder: (context, state) {
         final cubit = context.read<SleepSettingsCubit>();

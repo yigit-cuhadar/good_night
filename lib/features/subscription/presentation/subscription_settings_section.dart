@@ -35,7 +35,7 @@ class SubscriptionSettingsSection extends StatelessWidget {
       listener: (context, _) => showGnSnackbar(
         context,
         context.l10n.subscriptionManageFailed,
-        error: true,
+        kind: GnSnackbarKind.error,
       ),
       child: Padding(
         padding: const EdgeInsets.only(top: GnSpace.md),

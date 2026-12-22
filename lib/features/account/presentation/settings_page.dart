@@ -194,38 +194,42 @@ class _PrivacyCard extends StatelessWidget {
   const _PrivacyCard();
 
   @override
-  Widget build(
-    BuildContext context,
-  ) => BlocConsumer<ConsentCubit, ConsentState>(
-    listenWhen: (previous, current) =>
-        current.failure != null && current.failure != previous.failure,
-    listener: (context, _) =>
-        showGnSnackbar(context, context.privacyStrings.saveFailed, error: true),
-    builder: (context, state) {
-      final answer = state.loaded ? context.read<ConsentCubit>().answer : null;
-      return GnListCard(
-        children: [
-          GnListRow(
-            icon: GnIcons.insights,
-            title: context.l10n.accountShareAnalytics,
-            subtitle: defaultTargetPlatform == TargetPlatform.android
-                ? context.l10n.accountShareAnalyticsInfoHealthConnect
-                : context.l10n.accountShareAnalyticsInfoAppleHealth,
-            onTap: answer == null ? null : () => answer(!state.sharing),
-            trailing: GnSwitch(
-              value: state.sharing,
-              onChanged: answer,
-              semanticLabel: context.l10n.accountShareAnalytics,
-            ),
-          ),
-          GnListRow(
-            icon: GnIcons.info,
-            title: context.privacyStrings.policy,
-            onTap: LegalPage.privacy.open,
-          ),
-          const ExportNightsRow(),
-        ],
+  Widget build(BuildContext context) =>
+      BlocConsumer<ConsentCubit, ConsentState>(
+        listenWhen: (previous, current) =>
+            current.failure != null && current.failure != previous.failure,
+        listener: (context, _) => showGnSnackbar(
+          context,
+          context.privacyStrings.saveFailed,
+          kind: GnSnackbarKind.error,
+        ),
+        builder: (context, state) {
+          final answer = state.loaded
+              ? context.read<ConsentCubit>().answer
+              : null;
+          return GnListCard(
+            children: [
+              GnListRow(
+                icon: GnIcons.insights,
+                title: context.l10n.accountShareAnalytics,
+                subtitle: defaultTargetPlatform == TargetPlatform.android
+                    ? context.l10n.accountShareAnalyticsInfoHealthConnect
+                    : context.l10n.accountShareAnalyticsInfoAppleHealth,
+                onTap: answer == null ? null : () => answer(!state.sharing),
+                trailing: GnSwitch(
+                  value: state.sharing,
+                  onChanged: answer,
+                  semanticLabel: context.l10n.accountShareAnalytics,
+                ),
+              ),
+              GnListRow(
+                icon: GnIcons.info,
+                title: context.privacyStrings.policy,
+                onTap: LegalPage.privacy.open,
+              ),
+              const ExportNightsRow(),
+            ],
+          );
+        },
       );
-    },
-  );
 }

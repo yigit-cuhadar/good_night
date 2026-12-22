@@ -87,7 +87,7 @@ class NightReportPage extends StatelessWidget {
           listener: (context, _) => showGnSnackbar(
             context,
             context.l10n.trackedNightDeleteFailed,
-            error: true,
+            kind: GnSnackbarKind.error,
           ),
         ),
         if (_kept)
@@ -97,7 +97,7 @@ class NightReportPage extends StatelessWidget {
             listener: (context, _) => showGnSnackbar(
               context,
               context.l10n.trackedNightAnswerSaveFailed,
-              error: true,
+              kind: GnSnackbarKind.error,
             ),
           ),
         BlocListener<NightReportCubit, NightReportState>(
@@ -124,7 +124,7 @@ class NightReportPage extends StatelessWidget {
           listener: (context, _) => showGnSnackbar(
             context,
             context.l10n.trackedNightTagsSaveFailed,
-            error: true,
+            kind: GnSnackbarKind.error,
           ),
         ),
       ],

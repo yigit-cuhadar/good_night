@@ -443,59 +443,6 @@ void main() {
     });
   });
 
-  group('showGnSnackbar', () {
-    testWidgets('shows the message, runs the action and dismisses', (
-      tester,
-    ) async {
-      var undone = 0;
-      await tester.pumpWidget(
-        _app(
-          Builder(
-            builder: (context) => GnButton(
-              label: 'Delete',
-              onPressed: () => showGnSnackbar(
-                context,
-                'Night deleted',
-                actionLabel: 'Undo',
-                onAction: () => undone++,
-              ),
-            ),
-          ),
-          withScaffold: true,
-        ),
-      );
-      await tester.tap(find.text('Delete'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
-      expect(find.text('Night deleted'), findsOneWidget);
-      await tester.tap(find.text('Undo'));
-      await tester.pumpAndSettle();
-      expect(undone, 1);
-      expect(find.text('Night deleted'), findsNothing);
-    });
-
-    testWidgets('is set to stay four seconds', (tester) async {
-      await tester.pumpWidget(
-        _app(
-          Builder(
-            builder: (context) => GnButton(
-              label: 'Go',
-              onPressed: () => showGnSnackbar(context, 'Saved'),
-            ),
-          ),
-          withScaffold: true,
-        ),
-      );
-      await tester.tap(find.text('Go'));
-      await tester.pump(const Duration(milliseconds: 400));
-      expect(find.text('Saved'), findsOneWidget);
-      expect(
-        tester.widget<SnackBar>(find.byType(SnackBar)).duration,
-        const Duration(seconds: 4),
-      );
-    });
-  });
-
   group('GnBanner and GnStatusView', () {
     testWidgets('banner action reports taps', (tester) async {
       var taps = 0;

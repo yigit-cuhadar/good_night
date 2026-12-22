@@ -64,7 +64,7 @@ class _SmartWakeState extends State<_SmartWake> {
             showGnSnackbar(
               context,
               context.l10n.onboardingAlarmSaveFailed,
-              error: true,
+              kind: GnSnackbarKind.error,
             );
           }
         },
@@ -276,11 +276,13 @@ class _Panel extends StatelessWidget {
               text: l10n.onboardingNeverAfter(wake),
               style: line.copyWith(fontWeight: FontWeight.w800),
             ),
-            GnButton(
-              label: l10n.onboardingSetAlarm,
-              fullWidth: true,
-              busy: state.saving,
-              onPressed: state.saving ? null : cubit.setAlarm,
+            GnBottomControls(
+              child: GnButton(
+                label: l10n.onboardingSetAlarm,
+                fullWidth: true,
+                busy: state.saving,
+                onPressed: state.saving ? null : cubit.setAlarm,
+              ),
             ),
             if (state.systemAsks)
               Text(

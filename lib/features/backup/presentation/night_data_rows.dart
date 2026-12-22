@@ -91,14 +91,17 @@ class NightDataListener extends StatelessWidget {
           state.failed == NightDataAction.deleteAll
               ? context.l10n.backupDeleteAllFailed
               : context.l10n.backupExportFailed,
-          error: true,
+          kind: GnSnackbarKind.error,
         ),
       ),
       BlocListener<NightDataCubit, NightDataState>(
         listenWhen: (previous, current) =>
             current.deletions != previous.deletions,
-        listener: (context, _) =>
-            showGnSnackbar(context, context.l10n.backupDeletedAll),
+        listener: (context, _) => showGnSnackbar(
+          context,
+          context.l10n.backupDeletedAll,
+          kind: GnSnackbarKind.removal,
+        ),
       ),
     ],
     child: child,

@@ -72,7 +72,7 @@ class _CheckInViewState extends State<CheckInView> {
               leave == null
                   ? l10n.trackedNightFinishFailed
                   : l10n.trackedNightFinishFailedLater,
-              error: true,
+              kind: GnSnackbarKind.error,
               actionLabel: leave == null
                   ? null
                   : l10n.trackedNightBackToTonight,
@@ -152,13 +152,15 @@ class _CheckInViewState extends State<CheckInView> {
                           onChanged: cubit.setNote,
                         ),
                         const Spacer(),
-                        GnButton(
-                          label: l10n.trackedNightSeeMyNight,
-                          fullWidth: true,
-                          busy: state.status == CheckInStatus.saving,
-                          onPressed: state.status == CheckInStatus.loading
-                              ? null
-                              : cubit.submit,
+                        GnBottomControls(
+                          child: GnButton(
+                            label: l10n.trackedNightSeeMyNight,
+                            fullWidth: true,
+                            busy: state.status == CheckInStatus.saving,
+                            onPressed: state.status == CheckInStatus.loading
+                                ? null
+                                : cubit.submit,
+                          ),
                         ),
                       ],
                     ),

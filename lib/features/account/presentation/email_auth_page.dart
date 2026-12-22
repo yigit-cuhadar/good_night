@@ -153,7 +153,7 @@ class _EmailFormState extends State<_EmailForm> {
           _s.signInFailed,
           actionLabel: _s.retry,
           onAction: _cubit.retry,
-          error: true,
+          kind: GnSnackbarKind.error,
         );
     }
   }
@@ -172,7 +172,11 @@ class _EmailFormState extends State<_EmailForm> {
       listener: (context, state) => switch (state.status) {
         AuthFormStatus.failure => _failed(state.failure!),
         AuthFormStatus.confirmReplaceGuest => _confirm(),
-        AuthFormStatus.resetSent => showGnSnackbar(context, s.resetSent),
+        AuthFormStatus.resetSent => showGnSnackbar(
+          context,
+          s.resetSent,
+          kind: GnSnackbarKind.success,
+        ),
         _ => null,
       },
       builder: (context, state) {
@@ -281,7 +285,7 @@ class _EmailFormState extends State<_EmailForm> {
                     GnSpace.gutter,
                     GnSpace.md,
                   ),
-                  child: _TermsLine(),
+                  child: GnBottomControls(child: _TermsLine()),
                 ),
               ],
             ),
@@ -428,13 +432,14 @@ class _CheckYourEmailViewState extends State<_CheckYourEmailView> {
         EmailVerificationStatus.emailChangeSent => showGnSnackbar(
           context,
           s.emailSent,
+          kind: GnSnackbarKind.success,
         ),
         EmailVerificationStatus.failure => showGnSnackbar(
           context,
           EmailVerificationCubit.isThrottled(state.failure)
               ? s.tooManyEmails
               : s.verificationFailed,
-          error: true,
+          kind: GnSnackbarKind.error,
         ),
         _ => null,
       },
@@ -483,32 +488,35 @@ class _CheckYourEmailViewState extends State<_CheckYourEmailView> {
                   GnSpace.gutter,
                   GnSpace.md,
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    GnButton(
-                      label: state.resendIn > 0
-                          ? context.l10n.authResendIn('${state.resendIn}')
-                          : s.resendEmail,
-                      kind: GnButtonKind.secondary,
-                      fullWidth: true,
-                      busy: state.status == EmailVerificationStatus.sending,
-                      onPressed: state.resendIn == 0 && !state.isBusy
-                          ? cubit.resend
-                          : null,
-                    ),
-                    GnButton(
-                      label: s.useAnotherAccount,
-                      kind: GnButtonKind.text,
-                      onPressed: state.isBusy ? null : _changeEmail,
-                    ),
-                    GnButton(
-                      label: s.signOutInstead,
-                      kind: GnButtonKind.text,
-                      busy: state.status == EmailVerificationStatus.signingOut,
-                      onPressed: state.isBusy ? null : cubit.signOut,
-                    ),
-                  ],
+                child: GnBottomControls(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      GnButton(
+                        label: state.resendIn > 0
+                            ? context.l10n.authResendIn('${state.resendIn}')
+                            : s.resendEmail,
+                        kind: GnButtonKind.secondary,
+                        fullWidth: true,
+                        busy: state.status == EmailVerificationStatus.sending,
+                        onPressed: state.resendIn == 0 && !state.isBusy
+                            ? cubit.resend
+                            : null,
+                      ),
+                      GnButton(
+                        label: s.useAnotherAccount,
+                        kind: GnButtonKind.text,
+                        onPressed: state.isBusy ? null : _changeEmail,
+                      ),
+                      GnButton(
+                        label: s.signOutInstead,
+                        kind: GnButtonKind.text,
+                        busy:
+                            state.status == EmailVerificationStatus.signingOut,
+                        onPressed: state.isBusy ? null : cubit.signOut,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],

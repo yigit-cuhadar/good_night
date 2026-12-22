@@ -61,13 +61,13 @@ class _HelpFeedbackViewState extends State<_HelpFeedbackView> {
             unawaited(
               context.read<Analytics>().feedbackSend(state.draft.source),
             );
-            showGnSnackbar(context, _s.sent);
+            showGnSnackbar(context, _s.sent, kind: GnSnackbarKind.success);
             context.pop();
           case FeedbackFormStatus.failed:
             showGnSnackbar(
               context,
               state.failure is NetworkFailure ? _s.offline : _s.failed,
-              error: true,
+              kind: GnSnackbarKind.error,
             );
           case FeedbackFormStatus.editing || FeedbackFormStatus.sending:
         }
@@ -153,11 +153,13 @@ class _HelpFeedbackViewState extends State<_HelpFeedbackView> {
                               ),
                               const Spacer(),
                               const SizedBox(height: GnSpace.lg),
-                              GnButton(
-                                label: _s.send,
-                                fullWidth: true,
-                                busy: sending,
-                                onPressed: sending ? null : _cubit.send,
+                              GnBottomControls(
+                                child: GnButton(
+                                  label: _s.send,
+                                  fullWidth: true,
+                                  busy: sending,
+                                  onPressed: sending ? null : _cubit.send,
+                                ),
                               ),
                             ],
                           ),

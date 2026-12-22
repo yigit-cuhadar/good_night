@@ -74,7 +74,9 @@ class PaywallPage extends StatelessWidget {
                 showGnSnackbar(
                   context,
                   message,
-                  error: state.outcome == PaywallOutcome.failed,
+                  kind: state.outcome == PaywallOutcome.failed
+                      ? GnSnackbarKind.error
+                      : GnSnackbarKind.info,
                 );
               },
             ),
@@ -87,7 +89,7 @@ class PaywallPage extends StatelessWidget {
                   context.l10n.subscriptionFinishFailed,
                   actionLabel: context.l10n.subscriptionTryAgain,
                   onAction: context.read<PaywallStageCubit>().finish,
-                  error: true,
+                  kind: GnSnackbarKind.error,
                 ),
               ),
           ],

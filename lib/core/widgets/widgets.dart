@@ -8,6 +8,7 @@ export 'debt_strip.dart';
 export 'duration_wheel.dart';
 export 'factor_bars.dart';
 export 'gn_banner.dart';
+export 'gn_bottom_controls.dart';
 export 'gn_bottom_sheet.dart';
 export 'gn_button.dart';
 export 'gn_card.dart';
