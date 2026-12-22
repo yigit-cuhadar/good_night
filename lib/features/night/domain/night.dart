@@ -40,15 +40,33 @@ bool sameSleep((DateTime, DateTime) a, (DateTime, DateTime) b) {
   return overlap > Duration.zero && overlap * 2 >= shorter;
 }
 
+/// The minutes asleep from which a night stands against a session the phone
+/// could not measure ([Night.lowSignal]), however long that one ran.
+const _standsFrom = 180;
+
 /// Which of a day's two nights of other sleep ([Night.overlapsMostly])
 /// stays, whole: the one with more minutes asleep, however each was
 /// measured, and [held], the one the day holds, when they are as long. The
-/// health store's never takes the place of one the user edited.
+/// health store's never takes the place of one the user edited, nor a
+/// session the phone could not measure, all of whose minutes count, of one
+/// it did or the user added from [_standsFrom]. Nor does the health store's
+/// take a day it is not of on the other's clock: it is filed by the clock
+/// where it is read, which a flight moves.
 Night longerNight(Night held, Night other) {
   if (held.edited && other.source == NightSource.health) return held;
   if (other.edited && held.source == NightSource.health) return other;
+  if (_ofAnotherDay(other, on: held)) return held;
+  if (_ofAnotherDay(held, on: other)) return other;
+  if (held.lowSignal != other.lowSignal) {
+    final sure = held.lowSignal ? other : held;
+    if (sure.minutesAsleep >= _standsFrom) return sure;
+  }
   return other.minutesAsleep > held.minutesAsleep ? other : held;
 }
+
+bool _ofAnotherDay(Night night, {required Night on}) =>
+    night.source == NightSource.health &&
+    nightDay(night.end.add(on.endOffset)) != on.day;
 
 /// A stretch of one [NightStage], in UTC.
 class NightSegment extends Equatable {
@@ -431,6 +449,14 @@ class Night extends Equatable {
   /// whose night was measured elsewhere is not.
   bool overlapsMostly(Night other) =>
       sameSleep((start, end), (other.start, other.end));
+
+  /// Whether this wearable's night is only a piece of the phone's [session]
+  /// of the same sleep: under half of it, as the watch was taken off or has
+  /// not given the rest yet. Not of a session the phone could not measure
+  /// once this one stands against it ([longerNight]).
+  bool pieceOf(Night session) =>
+      end.difference(start) * 2 < session.end.difference(session.start) &&
+      !(session.lowSignal && minutesAsleep >= _standsFrom);
 
   /// Whether [other] holds the same measurement: its times, timeline and
   /// source.

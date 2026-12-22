@@ -197,14 +197,15 @@ bool _deletedBeside(Night night, NightDeletion? deletion) => switch (deletion) {
   null => false,
 };
 
-/// What keeping the tracked [night] writes over the night [existing] its
-/// day holds. Of the same sleep, it replaces a manual night, keeping its
-/// tags, and merges into a wearable's (merged: the wearable's stages, the
-/// phone's sounds, alarm and check-in, the tags of both); in a merged
-/// night it takes the place of a shorter session of the phone's. Of other
-/// sleep, the [longerNight] stays, whole. Null, nothing written, when the
-/// day's night stays, or when its [deletion] holds [night] out
-/// ([_deletedBeside]).
+/// What keeping the tracked [night] writes over the night [existing] its day
+/// holds. Of the same sleep, it replaces a manual night, keeping its tags, and
+/// merges into a wearable's (merged: the wearable's stages, the phone's
+/// sounds, alarm and check-in, the tags of both); in a merged night it takes
+/// the place of a shorter session of the phone's. One the wearable has only a
+/// piece of ([Night.pieceOf]) stays the phone's, with what the user said of
+/// the piece. Of other sleep, the [longerNight] stays, whole. Null, nothing
+/// written, when the day's night stays, or when its [deletion] holds [night]
+/// out ([_deletedBeside]).
 Night? keepOver(
   Night night,
   Night? existing,
@@ -220,10 +221,12 @@ Night? keepOver(
       ...existing.tags,
       ...night.tags,
     }, updatedAt: night.updatedAt),
-    NightSource.health => existing.keeping(night, updatedAt: now.toUtc()),
-    NightSource.merged when _outlasts(night, existing.session) =>
-      existing.keeping(night, updatedAt: now.toUtc()),
-    NightSource.merged || NightSource.phone => null,
+    NightSource.merged when !_outlasts(night, existing.session) => null,
+    NightSource.health || NightSource.merged =>
+      existing.pieceOf(night)
+          ? night.withSaidOf(existing, updatedAt: night.updatedAt)
+          : existing.keeping(night, updatedAt: now.toUtc()),
+    NightSource.phone => null,
   };
 }
 

@@ -157,7 +157,11 @@ while `forge_night_capture` needs 26.0: set it there after each config step.
 - Three nights ended on one day, each kept with Keep it: some seconds, then
   three minutes, then some seconds. The Journal shows the second one after it,
   and only leaving the third's report says "Not kept"
-  (`spec/tracked-night.md` › One night per day).
+  (`spec/tracked-night.md` › One night per day). A phone that moves may count
+  three minutes as none asleep: then the first stays.
+- A tracked night of some hours, a Health sample over its first 45 minutes,
+  then one of a 65-minute nap that day: after each import the tracked night
+  and its clips are still there.
 
 ## On the Android emulator
 

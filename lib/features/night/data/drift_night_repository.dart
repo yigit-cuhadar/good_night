@@ -106,7 +106,9 @@ class DriftNightRepository implements NightRepository {
       );
       if (night == null) return null;
       await _db.into(_db.nights).insertOnConflictUpdate(_toRow(night));
-      if (dropVitals || held != null && !night.overlapsMostly(held)) {
+      if (dropVitals ||
+          night.source == NightSource.phone ||
+          held != null && !night.overlapsMostly(held)) {
         await (_db.delete(
           _db.nightVitals,
         )..where((v) => v.day.equals(_key(night.day)))).go();

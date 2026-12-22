@@ -63,16 +63,23 @@
   (`spec/health-import.md`). A tracked one stays, and so does a merged one,
   unless its phone session was over before and is shorter: a mistaken Start
   the watch's night covers.
+- One the watch has under half of (`Night.pieceOf`) stays the phone's, with
+  what the user said of the watch's piece: merged, it would count as short as
+  the piece, and a nap could take its day.
 - Of two nights of other sleep (a nap, a mistaken Start) the one with more
-  minutes asleep stays, whole, however each was measured, and the first when
-  they are as long (`longerNight`, which the Health import and the backup
-  follow too). Only an edited night never goes for a Health one.
+  minutes asleep stays, whole, and the first when they are as long
+  (`longerNight`, which the Health import and the backup follow too). But:
+  - a session without the mattress (`lowSignal`) counts all its minutes as
+    sleep, so it never stays over a night of three hours or more that was
+    measured or added by hand, nor keeps such a watch's night from merging;
+  - a Health one never takes the place of an edited one, nor of one on whose
+    clock it is another day's (`spec/health-import.md`).
 - What the phone holds of a replaced night goes as a deleted night's does: its
   log, clips, sounds and their backup, and what waits for the training store
   (`DropReplacedNight`). Its check-in and tags are not the new night's. It
   leaves no tombstone, which would hold the new night out.
 - A new night not kept still goes through check-in and report, and leaving
-  that report says that the day has a longer one. One ended from the alarm's
+  that report says that the day already has one. One ended from the alarm's
   notification or recovered at launch has no such report, so nothing is said.
   Its log goes with its clips; one that stays is deleted by the next launch's
   recovery.

@@ -16,10 +16,12 @@ import 'package:good_night/features/alarm/domain/alarm_usecases.dart';
 import 'package:good_night/features/night/data/drift_first_night_repository.dart';
 import 'package:good_night/features/night/data/drift_night_repository.dart';
 import 'package:good_night/features/night/domain/night.dart';
+import 'package:good_night/features/night/domain/night_repository.dart';
 import 'package:good_night/features/night/domain/night_usecases.dart';
 import 'package:good_night/features/tracked_night/domain/replaced_night.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../core/time_zone.dart';
 import '../analytics/recording_telemetry.dart';
 import '../night/night_fixtures.dart';
 import '../sun/sun_fakes.dart';
@@ -48,7 +50,7 @@ void main() {
     state,
   );
 
-  ImportHealthNights import() => ImportHealthNights(
+  ImportHealthNights import({DateTime? at}) => ImportHealthNights(
     GetHealthAvailability(store),
     GetSleepNights(store),
     GetSleepVitals(store),
@@ -61,7 +63,7 @@ void main() {
     sun,
     dropReplaced,
     RecordNightKept(Analytics(telemetry), DriftFirstNightRepository(db)),
-    now: () => now,
+    now: () => at ?? now,
   );
 
   Future<void> connected() =>
@@ -364,6 +366,35 @@ void main() {
       verifyNever(() => dropReplaced(any()));
     });
 
+    test("a watch taken off at midnight leaves the phone's night, which a "
+        'nap then does not replace, and merges once the rest is '
+        'given', () async {
+      await connected();
+      final night = tracked(
+        at(23),
+        at(31),
+      ).withCheckIn(mood: 3, note: null, updatedAt: at(31).toUtc());
+      await nights.save(night);
+      final piece = sample(SleepStage.light, at(23), at(23, 45));
+      store.sleepList = [piece];
+      expect((await import()()).valueOrNull, 0);
+      store.sleepList = [piece, sample(SleepStage.light, at(37), at(38, 5))];
+      expect((await import()()).valueOrNull, 0);
+      expect((await nights.get(day)).valueOrNull, night);
+      expect(vitalsRead, 0);
+
+      store.sleepList = [
+        piece,
+        sample(SleepStage.light, at(23, 45), at(31)),
+        sample(SleepStage.light, at(37), at(38, 5)),
+      ];
+      expect((await import()()).valueOrNull, 1);
+      final merged = (await nights.get(day)).valueOrNull!;
+      expect((merged.source, merged.mood), (NightSource.merged, 3));
+      expect(merged.minutesAsleep, 480);
+      verifyNever(() => dropReplaced(any()));
+    });
+
     test('merging a phone night of the same sleep drops nothing', () async {
       await connected();
       await nights.save(phoneNight());
@@ -397,15 +428,15 @@ void main() {
 
       test('keeps what the phone heard and the check-in when the first was a '
           'piece of the night', () async {
-        final piece = await merged(at(23), at(31), [
-          sample(SleepStage.light, at(23), at(24)),
+        final piece = await merged(at(22), at(30), [
+          sample(SleepStage.light, at(22), at(26)),
         ]);
-        store.sleepList = [sample(SleepStage.light, at(27), at(31))];
+        store.sleepList = [sample(SleepStage.light, at(27), at(31, 30))];
         expect((await import()()).valueOrNull, 1);
         final night = (await nights.get(day)).valueOrNull!;
         expect(night.overlapsMostly(piece), isFalse);
         expect((night.source, night.mood), (NightSource.merged, 3));
-        expect(night.phoneStart, at(23).toUtc());
+        expect(night.phoneStart, at(22).toUtc());
         verifyNever(() => dropReplaced(any()));
       });
 
@@ -420,6 +451,163 @@ void main() {
         expect(night.phoneStart, isNull);
         verify(() => dropReplaced(nap)).called(1);
       });
+    });
+
+    test('a night deleted beside its day keeps out only itself', () async {
+      await connected();
+      await import()();
+      await nights.delete(day);
+      final eve = sample(SleepStage.light, at(-1), at(7));
+      store.sleepList = [eve, ...watchNight()];
+      expect((await import()()).valueOrNull, 1);
+      expect((await nights.get(DateTime.utc(2026, 12, 5))).isOk, isTrue);
+    });
+
+    test('a night held is read again whatever the day beside it '
+        'holds', () async {
+      await connected();
+      await import()();
+      // A session left running until after 18:00 is the next day's.
+      final left = tracked(at(23), at(42, 5));
+      await nights.save(
+        Night(
+          day: day.add(const Duration(days: 1)),
+          start: left.start,
+          startOffset: left.startOffset,
+          end: left.end,
+          endOffset: left.endOffset,
+          source: left.source,
+          minutesAsleep: left.minutesAsleep,
+          score: left.score,
+          scoreVersion: left.scoreVersion,
+          updatedAt: left.updatedAt,
+        ),
+      );
+      store.sleepList = [
+        ...watchNight(),
+        sample(SleepStage.light, at(29), at(29, 10)),
+      ];
+      expect((await import()()).valueOrNull, 1);
+      expect((await nights.get(day)).valueOrNull!.lightMinutes, 245);
+    });
+
+    group('after a flight, past nights', () {
+      const days = 14;
+
+      /// When the [i]th night began: 23:00 on [offset]'s clock.
+      DateTime bed(int i, Duration offset) =>
+          DateTime.utc(2026, 12, 1 + i, 23).subtract(offset);
+
+      /// Of a length of its own, so a neighbour may be the longer one.
+      Duration length(int i) => Duration(minutes: 460 + i * 37 % 60);
+
+      List<SleepSample> given(Iterable<int> of, Duration offset) => [
+        for (final i in of)
+          sample(
+            SleepStage.light,
+            bed(i, offset).add(const Duration(minutes: 10)),
+            bed(i, offset).add(length(i)),
+          ),
+      ];
+
+      /// The phone's [i]th night, on the day its wake had there.
+      Night heard(int i, Duration offset) {
+        final (start, end) = (bed(i, offset), bed(i, offset).add(length(i)));
+        final manual = manualNight(day);
+        return Night(
+          day: nightDay(end.add(offset)),
+          start: start,
+          startOffset: offset,
+          end: end,
+          endOffset: offset,
+          source: NightSource.phone,
+          minutesAsleep: length(i).inMinutes,
+          score: manual.score,
+          scoreVersion: manual.scoreVersion,
+          sounds: const SoundSummary(snoringMinutes: 3, coughs: 0, talking: 0),
+          updatedAt: end,
+        );
+      }
+
+      Future<List<NightEntry>> held() async =>
+          (await nights.entries()).valueOrNull!;
+
+      const tokyo = ('Asia/Tokyo', Duration(hours: 9));
+      const newYork = ('America/New_York', Duration(hours: -5));
+
+      for (final ((home, offset), (abroad, _)) in [
+        (tokyo, newYork),
+        (newYork, tokyo),
+      ]) {
+        test('stay on their days, each with what the phone holds of it: '
+            '$home to $abroad', () async {
+          await connected();
+          travelTo(home);
+          final landed = bed(days, offset);
+          store.sleepList = given([for (var i = 0; i < days; i++) i], offset);
+          for (var i = 0; i < days; i++) {
+            await nights.save(heard(i, offset));
+          }
+          expect((await import(at: landed)()).valueOrNull, days);
+          final before = await held();
+          expect(before, hasLength(days));
+
+          travelTo(abroad);
+          expect((await import(at: landed)()).valueOrNull, 0);
+          expect(await held(), before);
+          verifyNever(() => dropReplaced(any()));
+          // Nor when the store gives one again, longer.
+          store.sleepList = [
+            ...store.sleepList,
+            sample(
+              SleepStage.light,
+              bed(4, offset).add(length(4)),
+              bed(4, offset).add(length(4) + const Duration(minutes: 5)),
+            ),
+          ];
+          expect((await import(at: landed)()).valueOrNull, 0);
+          expect(await held(), before);
+        });
+
+        test('never come back once deleted: $home to $abroad', () async {
+          await connected();
+          travelTo(home);
+          final landed = bed(3, offset);
+          // Alone, then with neighbours, each shorter than it.
+          for (final (saved, all) in [
+            (1, [1]),
+            (2, [0, 1, 2]),
+          ]) {
+            travelTo(home);
+            store.sleepList = given(all, offset);
+            expect((await import(at: landed)()).valueOrNull, saved);
+            await nights.delete(
+              nightDay(bed(1, offset).add(length(1) + offset)),
+            );
+            final before = await held();
+
+            travelTo(abroad);
+            expect((await import(at: landed)()).valueOrNull, 0);
+            expect(await held(), before);
+          }
+        });
+
+        test('first read there, never take the day of one the phone holds: '
+            '$home to $abroad', () async {
+          await connected();
+          travelTo(home);
+          // Shorter than the watch's on each side of it.
+          await nights.save(heard(2, offset));
+          final before = await held();
+
+          travelTo(abroad);
+          store.sleepList = given([1, 3], offset);
+          await import(at: bed(4, offset))();
+          expect((await nights.get(before.single.day)).valueOrNull, isNotNull);
+          expect(await held(), contains(before.single));
+          verifyNever(() => dropReplaced(any()));
+        });
+      }
     });
 
     test(

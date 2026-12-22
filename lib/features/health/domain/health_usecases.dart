@@ -43,14 +43,15 @@ class HealthStatus extends Equatable {
   List<Object?> get props => [link, state];
 }
 
-/// What the import writes over the night [existing] its day holds: an
-/// edited night is never touched (the owner's edit wins), nor a wearable
-/// night the store gives unchanged; a manual night of the same sleep is
-/// replaced, keeping its tags; a phone night of the same sleep is merged,
-/// as is a wearable night read again. Of two of other sleep the
-/// [longerNight] stays, whole. Over a day without a night, its [deletion]
-/// keeps a night deleted after it ended away: a wearable's or merged
-/// night, or a phone night of the same sleep. Null when nothing is written.
+/// What the import writes over the night [existing] its day holds: an edited
+/// night is never touched (the owner's edit wins), nor a wearable night the
+/// store gives unchanged; a manual night of the same sleep is replaced,
+/// keeping its tags; a phone night of the same sleep is merged, unless the
+/// store gives only a piece of it ([Night.pieceOf]), as is a wearable night
+/// read again. Of two of other sleep the [longerNight] stays, whole. Over a
+/// day without a night, its [deletion] keeps a night deleted after it ended
+/// away: a wearable's or merged night, or a phone night of the same sleep.
+/// Null when nothing is written.
 Night? importOver(
   Night wearable,
   Night? existing,
@@ -81,6 +82,9 @@ Night? importOver(
     if (!identical(longerNight(existing, wearable), wearable)) return null;
     if (!fromStore || !_mayBeOf(existing, wearable)) return wearable;
   }
+  if (existing.source == NightSource.phone && wearable.pieceOf(existing)) {
+    return null;
+  }
   return existing.source == NightSource.manual
       ? wearable.withTags(existing.tags, updatedAt: wearable.updatedAt)
       : wearable.keeping(existing, updatedAt: now.toUtc());
@@ -96,12 +100,12 @@ bool _mayBeOf(Night existing, Night wearable) =>
     wearable.end.isAfter(existing.session ?? existing.start) &&
     wearable.start.isBefore(existing.updatedAt);
 
-/// Imports the health store's nights of the last [days] wake days, each
-/// with its vitals and its day's sun, by [importOver]; what the phone
-/// holds of a night one takes the day of goes ([DropReplacedNight]).
-/// Nothing runs before the user connected the store; without read access
-/// (Android) nothing is read. How many nights were saved; each is logged by
-/// [RecordNightKept].
+/// Imports the health store's nights of the last [days] wake days, each with
+/// its vitals and its day's sun, by [importOver], but one a day beside its own
+/// holds already; what the phone holds of a night one takes the day of goes
+/// ([DropReplacedNight]). Nothing runs before the user connected the store;
+/// without read access (Android) nothing is read. How many nights were saved;
+/// each is logged by [RecordNightKept].
 ///
 /// One import runs at a time: a call during a run gets one run after it,
 /// shared by every call made meanwhile. [finished] tells each run's end.
@@ -193,6 +197,11 @@ class ImportHealthNights implements UseCase<int, NoParams> {
         case Err():
           existing = null;
       }
+      if (existing == null || !existing.overlapsMostly(night)) {
+        final beside = await _heldBeside(night, now);
+        if (beside case Err(:final failure)) return Err(failure);
+        if (beside.valueOrNull!) continue;
+      }
       final NightDeletion? deletion;
       if (existing != null) {
         deletion = null;
@@ -276,6 +285,39 @@ class ImportHealthNights implements UseCase<int, NoParams> {
       if (kept case Err(:final failure)) return Err(failure);
     }
     return Ok(saved);
+  }
+
+  /// Whether the day before or after [night]'s holds the same sleep, or its
+  /// deletion keeps it away: the store's nights are filed by the clock of
+  /// now, so one from before a flight may fall on a neighbour's day.
+  Future<Result<bool>> _heldBeside(Night night, DateTime now) async {
+    for (final by in const [-1, 1]) {
+      final day = DateTime.utc(
+        night.day.year,
+        night.day.month,
+        night.day.day + by,
+      );
+      switch (await _nights.get(day)) {
+        case Ok(:final value):
+          if (value.overlapsMostly(night)) return const Ok(true);
+          continue;
+        case Err(:final failure) when failure is! NotFoundFailure:
+          return Err(failure);
+        case Err():
+          break;
+      }
+      final read = await _nights.deletion(day);
+      if (read case Err(:final failure)) return Err(failure);
+      if (read.valueOrNull case final deletion?
+          when sameSleep(
+                (deletion.start, deletion.end),
+                (night.start, night.end),
+              ) &&
+              importOver(night, null, deletion, now) == null) {
+        return const Ok(true);
+      }
+    }
+    return const Ok(false);
   }
 }
 
