@@ -12,7 +12,8 @@ estimate. Who may read it and how it is set up per project:
   - `night.json.gz`, the manifest (`trainingManifest`): the night's times,
     stages, source and flags, the vitals without wrist temperature, each sound
     with its model and label, and the night log as written. No score,
-    check-in, user's note, tags or alarm settings.
+    check-in, user's note, tags or alarm settings, nor the source's name,
+    which can hold the user's ("Anna's Apple Watch").
 - The log's `note` lines (iOS) go with it (the owner's choice): when the app
   came to the front and left it, interruptions, when it played a sound of its
   own, from which the alarm's time can be told, the microphone's modes and

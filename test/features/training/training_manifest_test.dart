@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_health/domain.dart' show SleepVitals;
 import 'package:good_night/features/night/domain/night.dart';
@@ -29,7 +31,6 @@ void main() {
     expect(manifest['day'], '2026-12-06');
     final night = manifest['night']! as Map<String, Object?>;
     expect(night['source'], 'merged');
-    expect(night['sourceName'], 'Apple Watch');
     expect(night['start'], '2026-12-05T23:00:00.000Z');
     expect(night['endOffsetMinutes'], 60);
     expect(night['remMinutes'], 60);
@@ -70,6 +71,20 @@ void main() {
     for (final key in ['score', 'mood', 'note', 'tags', 'alarm']) {
       expect(night.containsKey(key), isFalse, reason: key);
     }
+  });
+
+  test("leaves out the source's name, which can hold the user's", () {
+    final night = measuredNight(day, NightSource.merged);
+    final manifest = trainingManifest(
+      day: day,
+      night: night,
+      vitals: null,
+      sounds: const [],
+      log: null,
+    );
+    expect(night.sourceName, 'Apple Watch');
+    expect((manifest['night']! as Map)['source'], 'merged');
+    expect(jsonEncode(manifest), isNot(contains(night.sourceName)));
   });
 
   test('a night deleted before its first manifest sends its log alone', () {
