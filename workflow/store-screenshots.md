@@ -346,7 +346,8 @@ Then:
   2026-12-17) to the Asset Library and set on version 1.0.0's product page
   in English (U.S.) (every other locale uses it), Prepare for Submission; they go to App Review with
   1.0.0. A changed image goes in again on the website, the same way.
-- The three custom product pages take the same eight per locale in the
+- The three custom product pages, once the owner approves their
+  screenshots, take the same eight per locale in the
   order of their `screenshots` in `store/custom_product_pages.json`:
 
       for p in "Snoring" "Sleep sounds and white noise" "Smart alarm"; do
@@ -355,17 +356,16 @@ Then:
 
   (`--dry-run` first, as above). Then each page is submitted; its
   keywords wait for a live version.
-- Then the Sending 1.0.0 to App Review item of `SPEC.md` goes on from
-  its step 2.
+- Then the Sending 1.0.0 to App Review item of `SPEC.md` goes on.
 
 ## Ask the owner
 
 Each as a question with options, when it comes up (the forge's rules on
 working with the user):
-- Before the upload: the contact sheets of every set, and the captions
-  whose meaning moved to fit (the lock shot in ca, cs, el, hr, ru, sk, tr
-  and uk says the alarm is always in view; el report, fi journal and
-  insights, id clip).
+- Before an upload to the version: the contact sheets of every set that
+  changed, and the captions whose meaning moved to fit.
+- Before the custom product pages' upload: their screenshots, of which the
+  owner has approved none yet.
 - Google Play takes screenshots no longer than twice their width:
   1320x2868 is too tall for it. A Play set (a shorter phone crop or a
   9:16 composition) and its feature graphic are not drawn yet.
