@@ -116,6 +116,8 @@
   "onboardingNeverAfter": "Soha {wake} után.",
   "onboardingSetAlarm": "Ébresztő beállítása",
   "onboardingWakeSheetMessage": "Az okos ébresztés szólhat korábban, később soha.",
+  "onboardingWakeOutOfRange": "Az ébredésnek {earliest} és {latest} között kell lennie.",
+  "onboardingBedOutOfRange": "A lefekvésnek {earliest} és {latest} között kell lennie.",
   "onboardingFirstMixTitle": "Ez szólt eddig.",
   "onboardingFirstMixBody": "Tedd a sajátoddá: húzz be vagy ki egy hangot, koppints rá a hangerejéhez. Azonnal hallod, és ez lesz az első mixed.",
   "onboardingNudgeOff": "Esti emlékeztető ki",

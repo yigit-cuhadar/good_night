@@ -1918,6 +1918,16 @@ class AppLocalizationsRo extends AppLocalizations {
   String get nightWakeUpBy => 'Trezire până la';
 
   @override
+  String nightWakeOutOfRange(String earliest, String latest) {
+    return 'Ora de trezire trebuie să fie între $earliest și $latest.';
+  }
+
+  @override
+  String nightGoalTooLong(String longest) {
+    return 'Obiectivul de somn poate fi de cel mult $longest.';
+  }
+
+  @override
   String get nightBed => 'Culcare';
 
   @override
@@ -2418,6 +2428,16 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get onboardingWakeSheetMessage =>
       'Trezirea inteligentă poate suna mai devreme, niciodată mai târziu.';
+
+  @override
+  String onboardingWakeOutOfRange(String earliest, String latest) {
+    return 'Ora de trezire trebuie să fie între $earliest și $latest.';
+  }
+
+  @override
+  String onboardingBedOutOfRange(String earliest, String latest) {
+    return 'Ora de culcare trebuie să fie între $earliest și $latest.';
+  }
 
   @override
   String get onboardingFirstMixTitle => 'Asta s-a auzit până acum.';
@@ -4150,6 +4170,11 @@ class AppLocalizationsRo extends AppLocalizations {
   String get tonightBedSheetTitle => 'Ora de culcare';
 
   @override
+  String tonightBedOutOfRange(String earliest, String latest) {
+    return 'Ora de culcare trebuie să fie între $earliest și $latest.';
+  }
+
+  @override
   String get tonightSave => 'Salvează';
 
   @override
@@ -4197,6 +4222,21 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get trackedNightWakeSheetMessage =>
       'Trezirea inteligentă poate suna mai devreme, niciodată mai târziu.';
+
+  @override
+  String trackedNightWakeTooLate(int hours, String latest) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other:
+          'Poate suna cel mult la $hours de ore după început. Acum, cel târziu la $latest.',
+      few:
+          'Poate suna cel mult la $hours ore după început. Acum, cel târziu la $latest.',
+      one:
+          'Poate suna cel mult la o oră după început. Acum, cel târziu la $latest.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get trackedNightSave => 'Salvează';

@@ -48,6 +48,18 @@
   "trackedNightAlarmNotificationsOff": "Notifications are off: Snooze and Stop only in the app.",
   "trackedNightNoAlarmTonight": "No alarm tonight. End the night yourself in the morning.",
   "trackedNightWakeSheetMessage": "Smart wake may ring earlier, never later.",
+  "trackedNightWakeTooLate": "{hours, plural, =1{Can ring at most 1 hour after you start. The latest time now is {latest}.} other{Can ring at most {hours} hours after you start. The latest time now is {latest}.}}",
+  "@trackedNightWakeTooLate": {
+    "description": "Under the wheel while the alarm's time cannot ring: it is too long after the night starts. latest: a clock time, the latest that rings in a night started now.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "latest": {
+        "type": "String"
+      }
+    }
+  },
   "trackedNightSave": "Save",
   "trackedNightCheckInOpenFailedTitle": "Could not open the night",
   "trackedNightCheckInOpenFailedMessage": "Go back and try again.",

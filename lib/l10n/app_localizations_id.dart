@@ -1875,6 +1875,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get nightWakeUpBy => 'Bangun paling lambat';
 
   @override
+  String nightWakeOutOfRange(String earliest, String latest) {
+    return 'Waktu bangun harus antara $earliest dan $latest.';
+  }
+
+  @override
+  String nightGoalTooLong(String longest) {
+    return 'Target tidur paling lama $longest.';
+  }
+
+  @override
   String get nightBed => 'Waktu tidur';
 
   @override
@@ -2370,6 +2380,16 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get onboardingWakeSheetMessage =>
       'Bangun pintar bisa berbunyi lebih awal, tidak pernah lebih lambat.';
+
+  @override
+  String onboardingWakeOutOfRange(String earliest, String latest) {
+    return 'Waktu bangun harus antara $earliest dan $latest.';
+  }
+
+  @override
+  String onboardingBedOutOfRange(String earliest, String latest) {
+    return 'Waktu tidur harus antara $earliest dan $latest.';
+  }
 
   @override
   String get onboardingFirstMixTitle => 'Inilah yang sedang diputar.';
@@ -4044,6 +4064,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get tonightBedSheetTitle => 'Waktu tidur';
 
   @override
+  String tonightBedOutOfRange(String earliest, String latest) {
+    return 'Waktu tidur harus antara $earliest dan $latest.';
+  }
+
+  @override
   String get tonightSave => 'Simpan';
 
   @override
@@ -4089,6 +4114,17 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get trackedNightWakeSheetMessage =>
       'Bangun pintar bisa berbunyi lebih awal, tidak pernah lebih lambat.';
+
+  @override
+  String trackedNightWakeTooLate(int hours, String latest) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other:
+          'Paling lambat bisa berbunyi $hours jam setelah kamu mulai. Sekarang paling lambat pukul $latest.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get trackedNightSave => 'Simpan';

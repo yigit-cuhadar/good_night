@@ -116,6 +116,8 @@
   "onboardingNeverAfter": "Nikad nakon {wake}.",
   "onboardingSetAlarm": "Postavi alarm",
   "onboardingWakeSheetMessage": "Pametno buđenje može zazvoniti ranije, nikad kasnije.",
+  "onboardingWakeOutOfRange": "Buđenje mora biti između {earliest} i {latest}.",
+  "onboardingBedOutOfRange": "Lijeganje mora biti između {earliest} i {latest}.",
   "onboardingFirstMixTitle": "Ovo je ono što je sviralo.",
   "onboardingFirstMixBody": "Prilagodi ga sebi: povuci zvuk unutra ili van, dodirni ga da podesiš glasnoću. Odmah ga čuješ i sprema se kao tvoj prvi miks.",
   "onboardingNudgeOff": "Podsjetnik za spavanje isključen",

@@ -20,5 +20,6 @@
   "tonightEstimated": "A telefon becslése",
   "tonightTargetsSaveFailed": "Nem sikerült menteni az alváscéljaidat.",
   "tonightBedSheetTitle": "Lefekvés",
+  "tonightBedOutOfRange": "A lefekvésnek {earliest} és {latest} között kell lennie.",
   "tonightSave": "Mentés"
 }

@@ -12,6 +12,8 @@
   "nightSettingsSection": "שינה",
   "nightSleepGoal": "יעד שינה",
   "nightWakeUpBy": "השכמה עד",
+  "nightWakeOutOfRange": "שעת ההשכמה צריכה להיות בין {earliest} ל-{latest}.",
+  "nightGoalTooLong": "יעד השינה יכול להיות {longest} לכל היותר.",
   "nightBed": "שעת שינה",
   "nightBedSubtitle": "לפי היעד והחלון החכם שלך",
   "nightSave": "שמירה"

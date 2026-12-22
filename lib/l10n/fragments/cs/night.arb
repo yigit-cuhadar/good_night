@@ -12,6 +12,8 @@
   "nightSettingsSection": "Spánek",
   "nightSleepGoal": "Cíl spánku",
   "nightWakeUpBy": "Vstávat do",
+  "nightWakeOutOfRange": "Vstávání musí být mezi {earliest} a {latest}.",
+  "nightGoalTooLong": "Cíl spánku může být nejvýše {longest}.",
   "nightBed": "Čas spánku",
   "nightBedSubtitle": "Podle tvého cíle a okna buzení",
   "nightSave": "Uložit"

@@ -9,6 +9,7 @@
   "trackedNightAlarmNotificationsOff": "通知已关闭：只能在 App 内稍后提醒或停止。",
   "trackedNightNoAlarmTonight": "今晚没有闹钟。早上请自己结束这一晚。",
   "trackedNightWakeSheetMessage": "智能唤醒可能会提早响起，但绝不会推迟。",
+  "trackedNightWakeTooLate": "{hours, plural, other{最多只能在开始后 {hours} 小时内响起。现在最晚可设为 {latest}。}}",
   "trackedNightSave": "保存",
   "trackedNightCheckInOpenFailedTitle": "无法打开这一晚",
   "trackedNightCheckInOpenFailedMessage": "请返回后再试一次。",

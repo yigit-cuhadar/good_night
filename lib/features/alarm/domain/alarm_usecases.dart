@@ -169,7 +169,8 @@ class SaveWakeTarget implements UseCase<void, int> {
 
 /// Tonight's Bed pick (TT): saves the sleep goal that gives [bed] (minutes
 /// after midnight) as the target bed time with the stored wake and smart
-/// window, the wake staying ([goalForBed]).
+/// window, the wake staying ([goalForBed]); refused when that goal is not
+/// offered.
 class SaveTargetBedTime implements UseCase<void, int> {
   const SaveTargetBedTime(this._targets, this._settings);
   final SleepTargetsRepository _targets;
@@ -190,6 +191,7 @@ class SaveTargetBedTime implements UseCase<void, int> {
     final window =
         ((await _settings.get()).valueOrNull ?? const AlarmSettings()).window;
     final goal = goalForBed(bed, wake: targets.wakeTime, window: window);
+    if (!UserTargets.offersGoal(goal)) return const Err(outOfRange);
     if (goal == targets.goalMinutes) return const Ok(null);
     return _targets.save(
       UserTargets(goalMinutes: goal, wakeTime: targets.wakeTime),

@@ -1828,6 +1828,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get nightWakeUpBy => '기상 시간';
 
   @override
+  String nightWakeOutOfRange(String earliest, String latest) {
+    return '기상 시간은 $earliest에서 $latest 사이여야 해요.';
+  }
+
+  @override
+  String nightGoalTooLong(String longest) {
+    return '수면 목표는 최대 $longest까지예요.';
+  }
+
+  @override
   String get nightBed => '취침';
 
   @override
@@ -2307,6 +2317,16 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get onboardingWakeSheetMessage =>
       '스마트 알람은 더 일찍 울릴 수는 있지만, 더 늦게 울리지는 않아요.';
+
+  @override
+  String onboardingWakeOutOfRange(String earliest, String latest) {
+    return '기상 시간은 $earliest에서 $latest 사이여야 해요.';
+  }
+
+  @override
+  String onboardingBedOutOfRange(String earliest, String latest) {
+    return '취침 시간은 $earliest에서 $latest 사이여야 해요.';
+  }
 
   @override
   String get onboardingFirstMixTitle => '지금까지 재생되던 사운드예요.';
@@ -3931,6 +3951,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get tonightBedSheetTitle => '취침 시간';
 
   @override
+  String tonightBedOutOfRange(String earliest, String latest) {
+    return '취침 시간은 $earliest에서 $latest 사이여야 해요.';
+  }
+
+  @override
   String get tonightSave => '저장';
 
   @override
@@ -3975,6 +4000,16 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get trackedNightWakeSheetMessage =>
       '스마트 알람은 더 일찍 울릴 수는 있지만, 더 늦게 울리지는 않아요.';
+
+  @override
+  String trackedNightWakeTooLate(int hours, String latest) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '시작 후 최대 $hours시간 안에만 울릴 수 있어요. 지금 가장 늦은 시간: $latest.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get trackedNightSave => '저장';

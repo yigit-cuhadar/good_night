@@ -7,15 +7,17 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/widgets/gn_tappable.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../health/domain/health_averages.dart';
+import '../../../night/domain/sleep_targets.dart';
 import '../../domain/onboarding.dart';
 import '../onboarding_cubit.dart';
 import 'question_step.dart';
 
-/// The usual bed and wake times, kept within the times the wheels offer
-/// (D2b A). With Health's nights, its card: their average night, each time
-/// opening a wheel, and the last 14 nights (Studio › Onboarding · Your
-/// sleep so far, from Health); without them, the wheels under the "no
-/// history" banner and the goal they give.
+/// The usual bed and wake times, starting within the times offered (D2b A).
+/// The wheels turn freely; while one shows a time outside them, a line names
+/// them and Save or Continue is off. With Health's nights, its card: their
+/// average night, each time opening a wheel, and the last 14 nights (Studio ›
+/// Onboarding · Your sleep so far, from Health); without them, the wheels
+/// under the "no history" banner and the goal they give.
 class SleepSoFarStep extends StatefulWidget {
   const SleepSoFarStep({super.key});
 
@@ -63,10 +65,20 @@ class _SleepSoFarStepState extends State<SleepSoFarStep> {
     }
     final gn = context.gn;
     final goal = targetsFrom(bedMinute: _bed, wakeMinute: _wake).goalMinutes;
+    final bedOffered = offersBed(_bed);
+    final wakeOffered = UserTargets.offersWake(_wake);
     return QuestionStep(
       title: l10n.onboardingUsualSleepTitle,
       subtitle: l10n.onboardingUsualSleepSubtitle,
-      onContinue: next,
+      onContinue: bedOffered && wakeOffered ? next : null,
+      // The same room for both, the bed's first.
+      note: Stack(
+        alignment: Alignment.topCenter,
+        children: [
+          GnLimitLine(_bedLimit(context), shown: !bedOffered),
+          GnLimitLine(_wakeLimit(context), shown: bedOffered && !wakeOffered),
+        ],
+      ),
       children: [
         GnBanner.info(message: l10n.onboardingNoHistory(store)),
         const SizedBox(height: 12),
@@ -78,7 +90,7 @@ class _SleepSoFarStepState extends State<SleepSoFarStep> {
                 label: l10n.onboardingBedTime,
                 icon: GnIcons.bed,
                 minute: _bed,
-                onChanged: (bed) => setState(() => _bed = offeredBed(bed)),
+                onChanged: (bed) => setState(() => _bed = bed),
               ),
             ),
             Expanded(
@@ -86,7 +98,7 @@ class _SleepSoFarStepState extends State<SleepSoFarStep> {
                 label: l10n.onboardingWakeTime,
                 icon: GnIcons.alarm,
                 minute: _wake,
-                onChanged: (wake) => setState(() => _wake = offeredWake(wake)),
+                onChanged: (wake) => setState(() => _wake = wake),
               ),
             ),
           ],
@@ -123,6 +135,24 @@ class _SleepSoFarStepState extends State<SleepSoFarStep> {
     );
   }
 }
+
+String _clock(BuildContext context, int minutes) => gnFormatTime(
+  TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60),
+  use24h: gnUse24h(context),
+);
+
+/// The bed times offered, as [GnLimitLine] says them.
+String _bedLimit(BuildContext context) => context.l10n.onboardingBedOutOfRange(
+  _clock(context, earliestBed),
+  _clock(context, latestBed),
+);
+
+/// The wake times offered, as [GnLimitLine] says them.
+String _wakeLimit(BuildContext context) =>
+    context.l10n.onboardingWakeOutOfRange(
+      _clock(context, UserTargets.earliestWake),
+      _clock(context, UserTargets.latestWake),
+    );
 
 /// Health's last 30 nights: who measured them, the time between the bed
 /// and wake shown (the goal they give), the two times, each opening its
@@ -197,7 +227,8 @@ class _FromHealth extends StatelessWidget {
                     title: l10n.onboardingUsualBedTime,
                     minute: bed,
                     told: health.bedMinute,
-                    offered: offeredBed,
+                    offers: offersBed,
+                    limit: _bedLimit(context),
                     onPicked: onBed,
                   ),
                 ),
@@ -212,7 +243,8 @@ class _FromHealth extends StatelessWidget {
                     title: l10n.onboardingUsualWakeTime,
                     minute: wake,
                     told: health.wakeMinute,
-                    offered: offeredWake,
+                    offers: UserTargets.offersWake,
+                    limit: _wakeLimit(context),
                     onPicked: onWake,
                   ),
                 ),
@@ -241,21 +273,18 @@ class _FromHealth extends StatelessWidget {
   }
 
   /// The time [title] names on its wheel, starting at [minute], with what
-  /// Health [told]; a time outside the ones [offered] pulls the wheel back
-  /// to the nearer end. Save gives it to [onPicked].
+  /// Health [told]. Save gives it to [onPicked], and is off with [limit]
+  /// under the wheel while the time is not one it [offers].
   static Future<void> _pick(
     BuildContext context, {
     required String title,
     required int minute,
     required int told,
-    required int Function(int) offered,
+    required bool Function(int) offers,
+    required String limit,
     required ValueChanged<int> onPicked,
   }) async {
-    final use24h = gnUse24h(context);
-    String clock(int m) => gnFormatTime(
-      TimeOfDay(hour: m ~/ 60, minute: m % 60),
-      use24h: use24h,
-    );
+    final health = context.l10n.onboardingHealthSays(_clock(context, told));
     var picked = minute;
     final saved = await presentGnSheet<int>(
       context,
@@ -263,21 +292,23 @@ class _FromHealth extends StatelessWidget {
         builder: (sheetContext, setState) => GnBottomSheet(
           title: title,
           actionLabel: context.l10n.onboardingSave,
-          onAction: () => Navigator.pop(sheetContext, picked),
+          onAction: offers(picked)
+              ? () => Navigator.pop(sheetContext, picked)
+              : null,
           child: Column(
             spacing: 14,
             children: [
               GnTimeWheel(
                 value: TimeOfDay(hour: picked ~/ 60, minute: picked % 60),
-                onChanged: (time) => setState(
-                  () => picked = offered(time.hour * 60 + time.minute),
-                ),
+                onChanged: (time) =>
+                    setState(() => picked = time.hour * 60 + time.minute),
               ),
               Text(
-                sheetContext.l10n.onboardingHealthSays(clock(told)),
+                health,
                 textAlign: TextAlign.center,
                 style: GnType.bodySm.copyWith(color: sheetContext.gn.inkMuted),
               ),
+              GnLimitLine(limit, shown: !offers(picked)),
             ],
           ),
         ),
@@ -305,10 +336,7 @@ class _UsualTime extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final gn = context.gn;
-    final time = gnFormatTime(
-      TimeOfDay(hour: minute ~/ 60, minute: minute % 60),
-      use24h: gnUse24h(context),
-    );
+    final time = _clock(context, minute);
     return GnTappable(
       onTap: onTap,
       semanticLabel: context.l10n.onboardingTimeSemantics(label, time),
@@ -358,8 +386,7 @@ class _UsualTime extends StatelessWidget {
   }
 }
 
-/// A labelled time wheel; a time outside the ones offered pulls it back
-/// to the nearer end ([onChanged] says where).
+/// A labelled time wheel.
 class _TimeField extends StatelessWidget {
   const _TimeField({
     required this.label,

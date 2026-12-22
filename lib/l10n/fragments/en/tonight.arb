@@ -89,5 +89,17 @@
   "@tonightBedSheetTitle": {
     "description": "Title of the sheet with the time wheel opened from the Tonight card's bed time."
   },
+  "tonightBedOutOfRange": "The bed time must be between {earliest} and {latest}.",
+  "@tonightBedOutOfRange": {
+    "description": "Under the wheel while its bed gives a sleep goal that is not offered: the earliest and the latest bed for the wake time.",
+    "placeholders": {
+      "earliest": {
+        "type": "String"
+      },
+      "latest": {
+        "type": "String"
+      }
+    }
+  },
   "tonightSave": "Save"
 }

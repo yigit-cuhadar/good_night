@@ -213,11 +213,15 @@ class NightSetupCubit extends Cubit<NightSetupState> {
     emit(state.copyWith(status: NightSetupStatus.ready));
   }
 
-  /// The wake the "Wake up by" wheel settles on for [wake], on its
-  /// [step]-minute clock: the latest that rings when the alarm is on and
-  /// [wake] would not ([wakeInReach]).
-  int settleWake(int wake, int step) =>
-      (state.alarm?.on ?? false) ? wakeInReach(wake, _now(), step) : wake;
+  /// Whether an alarm for [wake] (minutes after local midnight) rings in a
+  /// night started now.
+  bool rings(int wake) {
+    final now = _now();
+    return ringsInNight(AlarmPlan(wake: wake).at(now), now);
+  }
+
+  /// The latest wake on a [step]-minute clock that [rings].
+  int latestWake(int step) => latestWakeInNight(_now(), step);
 
   void setAlarmOn(bool on) => _change((a) => a.copyWith(on: on));
 
@@ -236,10 +240,7 @@ class NightSetupCubit extends Cubit<NightSetupState> {
   void _setAlarm(AlarmPlan alarm) =>
       emit(state.copyWith(alarm: alarm, alarmTooLate: _tooLate(alarm)));
 
-  bool _tooLate(AlarmPlan alarm) {
-    final now = _now();
-    return alarm.on && !ringsInNight(alarm.at(now), now);
-  }
+  bool _tooLate(AlarmPlan alarm) => alarm.on && !rings(alarm.wake);
 
   /// On the minute, when [ringsInNight] can change for a wake in minutes.
   void _tickEachMinute() {

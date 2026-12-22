@@ -12,6 +12,8 @@
   "nightSettingsSection": "Son",
   "nightSleepGoal": "Objectiu de son",
   "nightWakeUpBy": "Despertar abans de",
+  "nightWakeOutOfRange": "L'hora de despertar ha de ser entre les {earliest} i les {latest}.",
+  "nightGoalTooLong": "L'objectiu de son pot ser de {longest} com a màxim.",
   "nightBed": "Anar a dormir",
   "nightBedSubtitle": "Segons el teu objectiu i la finestra intel·ligent",
   "nightSave": "Desa"

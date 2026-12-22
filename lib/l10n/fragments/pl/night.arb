@@ -12,6 +12,8 @@
   "nightSettingsSection": "Sen",
   "nightSleepGoal": "Cel snu",
   "nightWakeUpBy": "Pobudka do",
+  "nightWakeOutOfRange": "Pobudka musi być między {earliest} a {latest}.",
+  "nightGoalTooLong": "Cel snu może wynosić najwyżej {longest}.",
   "nightBed": "Pora snu",
   "nightBedSubtitle": "Z twojego celu i okna budzenia",
   "nightSave": "Zapisz"

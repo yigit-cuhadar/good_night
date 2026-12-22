@@ -116,6 +116,8 @@
   "onboardingNeverAfter": "ไม่ปลุกหลัง {wake}",
   "onboardingSetAlarm": "ตั้งปลุก",
   "onboardingWakeSheetMessage": "ปลุกอัจฉริยะอาจปลุกเร็วขึ้น แต่ไม่ช้ากว่าเดิม",
+  "onboardingWakeOutOfRange": "เวลาตื่นต้องอยู่ระหว่าง {earliest} ถึง {latest}",
+  "onboardingBedOutOfRange": "เวลาเข้านอนต้องอยู่ระหว่าง {earliest} ถึง {latest}",
   "onboardingFirstMixTitle": "นี่คือเสียงที่เล่นอยู่",
   "onboardingFirstMixBody": "ปรับให้เป็นของคุณ: ลากเสียงเข้าหรือออก แตะเพื่อปรับระดับเสียง คุณจะได้ยินทันที และจะบันทึกเป็นมิกซ์แรกของคุณ",
   "onboardingNudgeOff": "ปิดการเตือนก่อนนอน",

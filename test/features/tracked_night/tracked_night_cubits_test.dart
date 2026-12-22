@@ -655,26 +655,17 @@ void main() {
         expect(cubit.state.alarmTooLate, isTrue);
       });
 
-      blocTest<NightSetupCubit, NightSetupState>(
-        'the wheel settles on the latest wake that rings',
-        build: build,
-        act: (cubit) => cubit.loadAlarm(),
-        verify: (cubit) {
-          expect(cubit.settleWake(6 * 60 + 55, 5), 6 * 60 + 55);
-          expect(cubit.settleWake(7 * 60, 5), 6 * 60 + 55);
-          expect(cubit.settleWake(12 * 60, 5), 6 * 60 + 55);
-        },
-      );
-
-      blocTest<NightSetupCubit, NightSetupState>(
-        'the wheel is free with the alarm off',
-        build: build,
-        act: (cubit) async {
-          await cubit.loadAlarm();
-          cubit.setAlarmOn(false);
-        },
-        verify: (cubit) => expect(cubit.settleWake(12 * 60, 5), 12 * 60),
-      );
+      test('a wake is judged as from a night started now', () {
+        final cubit = build();
+        addTearDown(cubit.close);
+        evening = DateTime(2026, 12, 6, 16, 59);
+        expect(cubit.rings(6 * 60 + 55), isTrue);
+        expect(cubit.rings(7 * 60), isFalse);
+        expect(cubit.latestWake(5), 6 * 60 + 55);
+        evening = DateTime(2026, 12, 6, 17);
+        expect(cubit.rings(7 * 60), isTrue);
+        expect(cubit.latestWake(5), 7 * 60);
+      });
     });
 
     blocTest<NightSetupCubit, NightSetupState>(

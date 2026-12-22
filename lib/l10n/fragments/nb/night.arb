@@ -12,6 +12,8 @@
   "nightSettingsSection": "Søvn",
   "nightSleepGoal": "Søvnmål",
   "nightWakeUpBy": "Våkne innen",
+  "nightWakeOutOfRange": "Oppvåkningen må være mellom {earliest} og {latest}.",
+  "nightGoalTooLong": "Søvnmålet kan være maks {longest}.",
   "nightBed": "Leggetid",
   "nightBedSubtitle": "Fra målet ditt og det smarte vinduet",
   "nightSave": "Lagre"

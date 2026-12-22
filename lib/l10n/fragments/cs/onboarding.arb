@@ -116,6 +116,8 @@
   "onboardingNeverAfter": "Nikdy po {wake}.",
   "onboardingSetAlarm": "Nastavit budík",
   "onboardingWakeSheetMessage": "Chytré buzení může zazvonit dřív, nikdy později.",
+  "onboardingWakeOutOfRange": "Vstávání musí být mezi {earliest} a {latest}.",
+  "onboardingBedOutOfRange": "Čas spánku musí být mezi {earliest} a {latest}.",
   "onboardingFirstMixTitle": "Tohle tu celou dobu hrálo.",
   "onboardingFirstMixBody": "Uprav si ho: přetáhni zvuk dovnitř nebo ven, klepnutím nastavíš hlasitost. Hned to slyšíš a uloží se to jako tvůj první mix.",
   "onboardingNudgeOff": "Připomínka vypnutá",

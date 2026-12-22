@@ -9,6 +9,7 @@
   "trackedNightAlarmNotificationsOff": "Οι ειδοποιήσεις είναι ανενεργές: «Αναβολή» και «Διακοπή» μόνο μέσα στην εφαρμογή.",
   "trackedNightNoAlarmTonight": "Χωρίς ξυπνητήρι απόψε. Τελείωσε εσύ τη νύχτα το πρωί.",
   "trackedNightWakeSheetMessage": "Το έξυπνο ξύπνημα μπορεί να χτυπήσει νωρίτερα, ποτέ αργότερα.",
+  "trackedNightWakeTooLate": "{hours, plural, one{Μπορεί να χτυπήσει το πολύ 1 ώρα αφού ξεκινήσεις. Τώρα, το αργότερο στις {latest}.} other{Μπορεί να χτυπήσει το πολύ {hours} ώρες αφού ξεκινήσεις. Τώρα, το αργότερο στις {latest}.}}",
   "trackedNightSave": "Αποθήκευση",
   "trackedNightCheckInOpenFailedTitle": "Δεν ήταν δυνατό το άνοιγμα της νύχτας",
   "trackedNightCheckInOpenFailedMessage": "Γύρνα πίσω και δοκίμασε ξανά.",

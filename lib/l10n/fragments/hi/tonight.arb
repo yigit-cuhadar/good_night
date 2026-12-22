@@ -20,5 +20,6 @@
   "tonightEstimated": "फ़ोन से अनुमानित",
   "tonightTargetsSaveFailed": "आपके नींद के लक्ष्य सेव नहीं हो सके।",
   "tonightBedSheetTitle": "सोने का समय",
+  "tonightBedOutOfRange": "सोने का समय {earliest} और {latest} के बीच होना चाहिए।",
   "tonightSave": "सेव करें"
 }

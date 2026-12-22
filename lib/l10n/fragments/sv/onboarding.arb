@@ -116,6 +116,8 @@
   "onboardingNeverAfter": "Aldrig efter {wake}.",
   "onboardingSetAlarm": "Ställ alarm",
   "onboardingWakeSheetMessage": "Smart väckning kan ringa tidigare, aldrig senare.",
+  "onboardingWakeOutOfRange": "Uppvaknandet måste vara mellan {earliest} och {latest}.",
+  "onboardingBedOutOfRange": "Läggdags måste vara mellan {earliest} och {latest}.",
   "onboardingFirstMixTitle": "Det här är vad som har spelats.",
   "onboardingFirstMixBody": "Gör den till din: dra in eller ut ett ljud, tryck på det för att ställa in volymen. Du hör det direkt, och det sparas som din första mix.",
   "onboardingNudgeOff": "Påminnelse om läggdags av",

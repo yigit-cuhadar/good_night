@@ -12,6 +12,8 @@
   "nightSettingsSection": "Tidur",
   "nightSleepGoal": "Matlamat tidur",
   "nightWakeUpBy": "Bangun sebelum",
+  "nightWakeOutOfRange": "Waktu bangun mesti antara {earliest} dan {latest}.",
+  "nightGoalTooLong": "Matlamat tidur paling lama {longest}.",
   "nightBed": "Waktu tidur",
   "nightBedSubtitle": "Daripada matlamat dan tetingkap pintar anda",
   "nightSave": "Simpan"

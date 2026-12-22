@@ -99,12 +99,27 @@ class SleepSettingsSection extends StatelessWidget {
           title: sheetContext.l10n.nightSleepGoal,
           onClose: () => Navigator.pop(sheetContext),
           actionLabel: sheetContext.l10n.nightSave,
-          onAction: () => Navigator.pop(sheetContext, picked),
-          child: GnDurationWheel(
-            value: picked,
-            min: const Duration(minutes: UserTargets.shortestGoal),
-            max: const Duration(minutes: UserTargets.longestGoal),
-            onChanged: (goal) => setState(() => picked = goal),
+          onAction: UserTargets.offersGoal(picked.inMinutes)
+              ? () => Navigator.pop(sheetContext, picked)
+              : null,
+          child: Column(
+            spacing: 14,
+            children: [
+              GnDurationWheel(
+                value: picked,
+                min: const Duration(minutes: UserTargets.shortestGoal),
+                max: const Duration(minutes: UserTargets.longestGoal),
+                onChanged: (goal) => setState(() => picked = goal),
+              ),
+              GnLimitLine(
+                sheetContext.l10n.nightGoalTooLong(
+                  gnFormatDuration(
+                    const Duration(minutes: UserTargets.longestGoal),
+                  ),
+                ),
+                shown: !UserTargets.offersGoal(picked.inMinutes),
+              ),
+            ],
           ),
         ),
       ),

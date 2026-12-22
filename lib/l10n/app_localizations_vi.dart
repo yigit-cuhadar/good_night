@@ -1860,6 +1860,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get nightWakeUpBy => 'Thức dậy trước';
 
   @override
+  String nightWakeOutOfRange(String earliest, String latest) {
+    return 'Giờ dậy phải từ $earliest đến $latest.';
+  }
+
+  @override
+  String nightGoalTooLong(String longest) {
+    return 'Mục tiêu giấc ngủ tối đa là $longest.';
+  }
+
+  @override
   String get nightBed => 'Đi ngủ';
 
   @override
@@ -2351,6 +2361,16 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get onboardingWakeSheetMessage =>
       'Đánh thức thông minh có thể reo sớm hơn, không bao giờ muộn hơn.';
+
+  @override
+  String onboardingWakeOutOfRange(String earliest, String latest) {
+    return 'Giờ dậy phải từ $earliest đến $latest.';
+  }
+
+  @override
+  String onboardingBedOutOfRange(String earliest, String latest) {
+    return 'Giờ ngủ phải từ $earliest đến $latest.';
+  }
 
   @override
   String get onboardingFirstMixTitle => 'Đây là những gì đang phát.';
@@ -4016,6 +4036,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get tonightBedSheetTitle => 'Giờ ngủ';
 
   @override
+  String tonightBedOutOfRange(String earliest, String latest) {
+    return 'Giờ ngủ phải từ $earliest đến $latest.';
+  }
+
+  @override
   String get tonightSave => 'Lưu';
 
   @override
@@ -4061,6 +4086,17 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get trackedNightWakeSheetMessage =>
       'Đánh thức thông minh có thể reo sớm hơn, không bao giờ muộn hơn.';
+
+  @override
+  String trackedNightWakeTooLate(int hours, String latest) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other:
+          'Chỉ có thể reo tối đa $hours giờ sau khi bắt đầu. Bây giờ muộn nhất là $latest.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get trackedNightSave => 'Lưu';

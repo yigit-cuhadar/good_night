@@ -6,6 +6,7 @@ import '../../../core/widgets/gn_tappable.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../alarm/domain/alarm_plan.dart';
 import '../../alarm/domain/alarm_settings.dart';
+import 'wake_sheet.dart';
 
 /// A clock time of [minutes] after midnight, as the phone shows it.
 String formatWake(BuildContext context, int minutes) => gnFormatTime(
@@ -21,8 +22,7 @@ int smartFrom(int wake, Duration window) =>
 /// which opens a wheel sheet; the switch that turns it off for tonight
 /// and keeps the time; the window chips and the window's line, or why the
 /// time cannot ring when it is [tooLate]; with [notificationsOff], a quiet
-/// line with Turn on at its bottom (Studio › A9 A). The wheel settles where
-/// [settleWake] says.
+/// line with Turn on at its bottom (Studio › A9 A).
 class AlarmCard extends StatelessWidget {
   const AlarmCard({
     super.key,
@@ -32,7 +32,8 @@ class AlarmCard extends StatelessWidget {
     required this.onTurnOnNotifications,
     required this.onOn,
     required this.onWake,
-    required this.settleWake,
+    required this.rings,
+    required this.latestWake,
     required this.onWindow,
   });
 
@@ -47,9 +48,9 @@ class AlarmCard extends StatelessWidget {
   /// Minutes after midnight.
   final ValueChanged<int> onWake;
 
-  /// The wake the wheel settles on for a picked one, on the wheel's
-  /// [GnTimeWheel.minuteStep]-minute clock; both in minutes after midnight.
-  final int Function(int wake, int step) settleWake;
+  /// What the wheel sheet judges by ([pickNightWake]).
+  final bool Function(int wake) rings;
+  final int Function(int step) latestWake;
 
   /// Null is Off.
   final ValueChanged<Duration?> onWindow;
@@ -166,29 +167,11 @@ class AlarmCard extends StatelessWidget {
   }
 
   Future<void> _pickWake(BuildContext context) async {
-    TimeOfDay settled(int wake) {
-      final minutes = settleWake(wake, GnTimeWheel.minuteStep);
-      return TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60);
-    }
-
-    var picked = settled(alarm.wake);
-    final wake = await presentGnSheet<int>(
+    final wake = await pickNightWake(
       context,
-      builder: (sheetContext) => StatefulBuilder(
-        builder: (sheetContext, setState) => GnBottomSheet(
-          title: context.l10n.trackedNightWakeUpBy,
-          message: context.l10n.trackedNightWakeSheetMessage,
-          onClose: () => Navigator.pop(sheetContext),
-          actionLabel: context.l10n.trackedNightSave,
-          onAction: () =>
-              Navigator.pop(sheetContext, picked.hour * 60 + picked.minute),
-          child: GnTimeWheel(
-            value: picked,
-            onChanged: (time) =>
-                setState(() => picked = settled(time.hour * 60 + time.minute)),
-          ),
-        ),
-      ),
+      wake: alarm.wake,
+      rings: rings,
+      latestWake: latestWake,
     );
     if (wake != null) onWake(wake);
   }

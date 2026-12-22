@@ -12,6 +12,8 @@
   "nightSettingsSection": "수면",
   "nightSleepGoal": "수면 목표",
   "nightWakeUpBy": "기상 시간",
+  "nightWakeOutOfRange": "기상 시간은 {earliest}에서 {latest} 사이여야 해요.",
+  "nightGoalTooLong": "수면 목표는 최대 {longest}까지예요.",
   "nightBed": "취침",
   "nightBedSubtitle": "수면 목표와 스마트 알람 구간으로 계산해요",
   "nightSave": "저장"

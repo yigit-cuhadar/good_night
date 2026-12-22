@@ -21,6 +21,27 @@
     "description": "How long the sleeper aims to sleep."
   },
   "nightWakeUpBy": "Wake up by",
+  "nightWakeOutOfRange": "The wake time must be between {earliest} and {latest}.",
+  "@nightWakeOutOfRange": {
+    "description": "Under the wheel while its time is not offered: two clock times.",
+    "placeholders": {
+      "earliest": {
+        "type": "String"
+      },
+      "latest": {
+        "type": "String"
+      }
+    }
+  },
+  "nightGoalTooLong": "The sleep goal can be at most {longest}.",
+  "@nightGoalTooLong": {
+    "description": "Under the wheel while its goal is too long. longest: a duration, 12 h.",
+    "placeholders": {
+      "longest": {
+        "type": "String"
+      }
+    }
+  },
   "nightBed": "Bed",
   "@nightBed": {
     "description": "The target bed time."

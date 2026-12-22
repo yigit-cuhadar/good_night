@@ -12,6 +12,8 @@
   "nightSettingsSection": "Søvn",
   "nightSleepGoal": "Søvnmål",
   "nightWakeUpBy": "Vågn senest",
+  "nightWakeOutOfRange": "Vågnetiden skal være mellem {earliest} og {latest}.",
+  "nightGoalTooLong": "Søvnmålet kan højst være {longest}.",
   "nightBed": "Sengetid",
   "nightBedSubtitle": "Ud fra dit mål og smarte vindue",
   "nightSave": "Gem"

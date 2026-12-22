@@ -72,15 +72,31 @@ void main() {
       }
     });
 
-    test('outside them is the nearer of the shortest and the longest', () {
-      // 03:00 would be 3 h 30: the shortest, 4 h (02:30).
-      expect(goal(3 * 60), UserTargets.shortestGoal);
-      // 18:00 would be 12 h 30: the longest, 12 h (18:30).
-      expect(goal(18 * 60), UserTargets.longestGoal);
-      // 08:00 would be 22 h 30, a bed after the wake: 4 h is nearer.
-      expect(goal(8 * 60), UserTargets.shortestGoal);
-      // 12:00 would be 18 h 30: 12 h is nearer.
-      expect(goal(12 * 60), UserTargets.longestGoal);
+    test('is not offered outside 4 to 12 hours', () {
+      bool offered(int bed) => UserTargets.offersGoal(goal(bed));
+      expect(offered(18 * 60 + 25), isFalse);
+      expect(offered(18 * 60 + 30), isTrue);
+      expect(offered(2 * 60 + 30), isTrue);
+      expect(offered(2 * 60 + 35), isFalse);
+      // The window's start, and a bed after the wake.
+      expect(offered(6 * 60 + 30), isFalse);
+      expect(offered(12 * 60), isFalse);
+    });
+
+    test('the beds offered are the ends of that, by wake and window', () {
+      expect(bedsOffered(wake: 7 * 60, window: window), (
+        earliest: 18 * 60 + 30,
+        latest: 2 * 60 + 30,
+      ));
+      // Both before midnight, and both after it.
+      expect(bedsOffered(wake: 4 * 60, window: window), (
+        earliest: 15 * 60 + 30,
+        latest: 23 * 60 + 30,
+      ));
+      expect(bedsOffered(wake: 12 * 60, window: AlarmSettings.off), (
+        earliest: 0,
+        latest: 8 * 60,
+      ));
     });
   });
 
@@ -174,6 +190,24 @@ void main() {
         // 06:30 less 30 minutes and 7 h.
         await SaveTargetBedTime(targets, settings)(23 * 60);
         verifyNever(() => targets.save(any()));
+      });
+
+      test('refuses a bed whose goal is not offered', () async {
+        // 06:30 less 30 minutes: 18:00 to 02:00.
+        for (final bed in [17 * 60 + 55, 2 * 60 + 5]) {
+          expect(
+            (await SaveTargetBedTime(targets, settings)(bed)).failureOrNull,
+            SaveTargetBedTime.outOfRange,
+          );
+        }
+        verifyNever(() => targets.save(any()));
+        for (final bed in [18 * 60, 2 * 60]) {
+          expect(
+            (await SaveTargetBedTime(targets, settings)(bed)).isOk,
+            isTrue,
+          );
+        }
+        verify(() => targets.save(any())).called(2);
       });
 
       test('fails with the targets, and on a time off the clock', () async {
@@ -297,19 +331,30 @@ void main() {
     });
   });
 
-  group('wakeInReach', () {
-    test('keeps a wake that rings', () {
-      expect(wakeInReach(7 * 60, DateTime(2026, 12, 6, 21, 30), 5), 7 * 60);
-    });
-
-    test("settles a later one on the step before the 14 hours' end", () {
-      final start = DateTime(2026, 12, 6, 21, 33, 40);
-      expect(wakeInReach(12 * 60, start, 5), 11 * 60 + 30);
+  group('latestWakeInNight', () {
+    test('is the end itself on a step, else the step before it', () {
+      expect(latestWakeInNight(DateTime(2026, 12, 6, 21, 30), 5), 11 * 60 + 30);
       expect(
-        ringsInNight(const AlarmPlan(wake: 11 * 60 + 30).at(start), start),
-        isTrue,
+        latestWakeInNight(DateTime(2026, 12, 6, 21, 33, 40), 5),
+        11 * 60 + 30,
       );
     });
+
+    // Starts before and after 10:00, so that the 14 hours end on the same day
+    // and on the next.
+    for (final start in [
+      DateTime(2026, 12, 6, 9, 12),
+      DateTime(2026, 12, 6, 21, 33, 40),
+      DateTime(2026, 12, 7, 1, 58),
+    ]) {
+      test('from $start it rings, and the step after it does not', () {
+        bool rings(int wake) =>
+            ringsInNight(AlarmPlan(wake: wake).at(start), start);
+        final latest = latestWakeInNight(start, 5);
+        expect(rings(latest), isTrue);
+        expect(rings((latest + 5) % (24 * 60)), isFalse);
+      });
+    }
   });
 
   group('SetNightAlarm', () {

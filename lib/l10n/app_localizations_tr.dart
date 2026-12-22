@@ -1890,6 +1890,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get nightWakeUpBy => 'En geç uyanma';
 
   @override
+  String nightWakeOutOfRange(String earliest, String latest) {
+    return 'Uyanma saati $earliest ile $latest arasında olmalı.';
+  }
+
+  @override
+  String nightGoalTooLong(String longest) {
+    return 'Uyku hedefi en fazla $longest olabilir.';
+  }
+
+  @override
   String get nightBed => 'Yatış';
 
   @override
@@ -2383,6 +2393,16 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get onboardingWakeSheetMessage =>
       'Akıllı uyandırma daha erken çalabilir, asla daha geç değil.';
+
+  @override
+  String onboardingWakeOutOfRange(String earliest, String latest) {
+    return 'Uyanma saati $earliest ile $latest arasında olmalı.';
+  }
+
+  @override
+  String onboardingBedOutOfRange(String earliest, String latest) {
+    return 'Yatış saati $earliest ile $latest arasında olmalı.';
+  }
 
   @override
   String get onboardingFirstMixTitle => 'Şimdiye kadar çalan buydu.';
@@ -4070,6 +4090,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get tonightBedSheetTitle => 'Yatış saati';
 
   @override
+  String tonightBedOutOfRange(String earliest, String latest) {
+    return 'Yatış saati $earliest ile $latest arasında olmalı.';
+  }
+
+  @override
   String get tonightSave => 'Kaydet';
 
   @override
@@ -4116,6 +4141,19 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get trackedNightWakeSheetMessage =>
       'Akıllı uyandırma daha erken çalabilir, asla daha geç değil.';
+
+  @override
+  String trackedNightWakeTooLate(int hours, String latest) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other:
+          'Başlattıktan en fazla $hours saat sonra çalabilir. Şu an en geç saat $latest.',
+      one:
+          'Başlattıktan en fazla 1 saat sonra çalabilir. Şu an en geç saat $latest.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get trackedNightSave => 'Kaydet';

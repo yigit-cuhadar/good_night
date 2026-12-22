@@ -20,5 +20,6 @@
   "tonightEstimated": "Szacunek z telefonu",
   "tonightTargetsSaveFailed": "Nie udało się zapisać twoich celów snu.",
   "tonightBedSheetTitle": "Pora snu",
+  "tonightBedOutOfRange": "Pora snu musi być między {earliest} a {latest}.",
   "tonightSave": "Zapisz"
 }

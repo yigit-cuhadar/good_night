@@ -30,23 +30,22 @@ SleepTargets scoringTargets(UserTargets targets, Duration window) =>
 
 /// The sleep goal that makes [bed] the target bed time ([targetBedTime])
 /// with [wake] and the smart [window], all in minutes after midnight but
-/// the window. A goal outside the goals offered becomes the nearer of
-/// the shortest and the longest, nearer as a bed on the clock, so the bed
-/// it gives is the one closest to [bed].
-int goalForBed(int bed, {required int wake, required Duration window}) {
-  final goal = (wake - window.inMinutes - bed) % _minutesPerDay;
-  if (goal >= UserTargets.shortestGoal && goal <= UserTargets.longestGoal) {
-    return goal;
-  }
-  int apart(int a, int b) {
-    final d = (a - b).abs();
-    return d < _minutesPerDay - d ? d : _minutesPerDay - d;
-  }
+/// the window. It may be one not offered ([UserTargets.offersGoal]).
+int goalForBed(int bed, {required int wake, required Duration window}) =>
+    (wake - window.inMinutes - bed) % _minutesPerDay;
 
-  return apart(goal, UserTargets.shortestGoal) <=
-          apart(goal, UserTargets.longestGoal)
-      ? UserTargets.shortestGoal
-      : UserTargets.longestGoal;
+/// The target beds that the longest and the shortest goal offered give with
+/// [wake] and the smart [window], minutes after midnight.
+({int earliest, int latest}) bedsOffered({
+  required int wake,
+  required Duration window,
+}) {
+  int bed(int goal) =>
+      targetBedTime(UserTargets(goalMinutes: goal, wakeTime: wake), window);
+  return (
+    earliest: bed(UserTargets.longestGoal),
+    latest: bed(UserTargets.shortestGoal),
+  );
 }
 
 /// [targetBedTime] of the default targets and window: 22:30.
@@ -60,13 +59,11 @@ final defaultTargetBedTime = targetBedTime(
 bool ringsInNight(DateTime at, DateTime start) =>
     !at.isAfter(start.add(longestNight));
 
-/// [wake] in minutes after local midnight, or when it would ring after the
-/// night started at [start] ends itself, the latest wake on a [step]-minute
-/// clock that still rings.
-int wakeInReach(int wake, DateTime start, int step) {
-  if (ringsInNight(AlarmPlan(wake: wake).at(start), start)) return wake;
-  final latest = start.add(longestNight);
-  final minutes = latest.hour * 60 + latest.minute;
+/// The latest wake on a [step]-minute clock that still rings in a night
+/// started at [start], in minutes after local midnight.
+int latestWakeInNight(DateTime start, int step) {
+  final end = start.add(longestNight);
+  final minutes = end.hour * 60 + end.minute;
   return minutes - minutes % step;
 }
 

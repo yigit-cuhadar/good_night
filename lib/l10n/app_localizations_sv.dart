@@ -1889,6 +1889,16 @@ class AppLocalizationsSv extends AppLocalizations {
   String get nightWakeUpBy => 'Vakna senast';
 
   @override
+  String nightWakeOutOfRange(String earliest, String latest) {
+    return 'Uppvaknandet måste vara mellan $earliest och $latest.';
+  }
+
+  @override
+  String nightGoalTooLong(String longest) {
+    return 'Sömnmålet kan vara högst $longest.';
+  }
+
+  @override
   String get nightBed => 'Läggdags';
 
   @override
@@ -2383,6 +2393,16 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get onboardingWakeSheetMessage =>
       'Smart väckning kan ringa tidigare, aldrig senare.';
+
+  @override
+  String onboardingWakeOutOfRange(String earliest, String latest) {
+    return 'Uppvaknandet måste vara mellan $earliest och $latest.';
+  }
+
+  @override
+  String onboardingBedOutOfRange(String earliest, String latest) {
+    return 'Läggdags måste vara mellan $earliest och $latest.';
+  }
 
   @override
   String get onboardingFirstMixTitle => 'Det här är vad som har spelats.';
@@ -4073,6 +4093,11 @@ class AppLocalizationsSv extends AppLocalizations {
   String get tonightBedSheetTitle => 'Läggdags';
 
   @override
+  String tonightBedOutOfRange(String earliest, String latest) {
+    return 'Läggdags måste vara mellan $earliest och $latest.';
+  }
+
+  @override
   String get tonightSave => 'Spara';
 
   @override
@@ -4119,6 +4144,19 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get trackedNightWakeSheetMessage =>
       'Smart väckning kan ringa tidigare, aldrig senare.';
+
+  @override
+  String trackedNightWakeTooLate(int hours, String latest) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other:
+          'Kan ringa högst $hours timmar efter att du startat. Just nu senast $latest.',
+      one:
+          'Kan ringa högst 1 timme efter att du startat. Just nu senast $latest.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get trackedNightSave => 'Spara';

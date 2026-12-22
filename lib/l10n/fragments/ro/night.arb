@@ -12,6 +12,8 @@
   "nightSettingsSection": "Somn",
   "nightSleepGoal": "Obiectiv de somn",
   "nightWakeUpBy": "Trezire până la",
+  "nightWakeOutOfRange": "Ora de trezire trebuie să fie între {earliest} și {latest}.",
+  "nightGoalTooLong": "Obiectivul de somn poate fi de cel mult {longest}.",
   "nightBed": "Culcare",
   "nightBedSubtitle": "După obiectiv și fereastra inteligentă",
   "nightSave": "Salvează"

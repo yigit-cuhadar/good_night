@@ -20,5 +20,6 @@
   "tonightEstimated": "Dianggarkan daripada telefon",
   "tonightTargetsSaveFailed": "Tidak dapat menyimpan sasaran tidur anda.",
   "tonightBedSheetTitle": "Waktu tidur",
+  "tonightBedOutOfRange": "Waktu tidur mesti antara {earliest} dan {latest}.",
   "tonightSave": "Simpan"
 }

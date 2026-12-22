@@ -9,6 +9,7 @@
   "trackedNightAlarmNotificationsOff": "Les notificacions estan desactivades: Posposa i Atura només a l'app.",
   "trackedNightNoAlarmTonight": "Sense alarma aquesta nit. Acaba tu mateix la nit al matí.",
   "trackedNightWakeSheetMessage": "El despertador intel·ligent pot sonar abans, mai després.",
+  "trackedNightWakeTooLate": "{hours, plural, =1{Pot sonar com a màxim 1 hora després de començar. Ara, a les {latest} com a molt tard.} other{Pot sonar com a màxim {hours} hores després de començar. Ara, a les {latest} com a molt tard.}}",
   "trackedNightSave": "Desa",
   "trackedNightCheckInOpenFailedTitle": "No s'ha pogut obrir la nit",
   "trackedNightCheckInOpenFailedMessage": "Torna enrere i torna-ho a provar.",

@@ -12,6 +12,8 @@
   "nightSettingsSection": "Uyku",
   "nightSleepGoal": "Uyku hedefi",
   "nightWakeUpBy": "En geç uyanma",
+  "nightWakeOutOfRange": "Uyanma saati {earliest} ile {latest} arasında olmalı.",
+  "nightGoalTooLong": "Uyku hedefi en fazla {longest} olabilir.",
   "nightBed": "Yatış",
   "nightBedSubtitle": "Hedefine ve akıllı aralığına göre",
   "nightSave": "Kaydet"

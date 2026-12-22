@@ -20,5 +20,6 @@
   "tonightEstimated": "Procjena s telefona",
   "tonightTargetsSaveFailed": "Spremanje tvojih ciljeva spavanja nije uspjelo.",
   "tonightBedSheetTitle": "Lijeganje",
+  "tonightBedOutOfRange": "Lijeganje mora biti između {earliest} i {latest}.",
   "tonightSave": "Spremi"
 }

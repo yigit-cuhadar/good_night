@@ -116,6 +116,8 @@
   "onboardingNeverAfter": "لا يرنّ أبدًا بعد {wake}.",
   "onboardingSetAlarm": "ضبط المنبّه",
   "onboardingWakeSheetMessage": "الاستيقاظ الذكي قد يرنّ أبكر، ولا يتأخر أبدًا.",
+  "onboardingWakeOutOfRange": "يجب أن يكون موعد الاستيقاظ بين {earliest} و{latest}.",
+  "onboardingBedOutOfRange": "يجب أن يكون موعد النوم بين {earliest} و{latest}.",
   "onboardingFirstMixTitle": "هذا ما كان يُعزف.",
   "onboardingFirstMixBody": "اجعله لك: اسحب صوتًا إلى الداخل أو الخارج، وانقر عليه لضبط مستواه. تسمعه فورًا، ويُحفظ كمزيجك الأول.",
   "onboardingNudgeOff": "تنبيه النوم متوقف",

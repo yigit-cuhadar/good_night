@@ -9,6 +9,7 @@
   "trackedNightAlarmNotificationsOff": "Meldingen staan uit: Snooze en Stop alleen in de app.",
   "trackedNightNoAlarmTonight": "Geen wekker vannacht. Beëindig de nacht 's ochtends zelf.",
   "trackedNightWakeSheetMessage": "Slim wekken kan eerder afgaan, nooit later.",
+  "trackedNightWakeTooLate": "{hours, plural, one{Kan hooguit {hours} uur na de start afgaan. Nu uiterlijk om {latest}.} other{Kan hooguit {hours} uur na de start afgaan. Nu uiterlijk om {latest}.}}",
   "trackedNightSave": "Bewaar",
   "trackedNightCheckInOpenFailedTitle": "De nacht kon niet worden geopend",
   "trackedNightCheckInOpenFailedMessage": "Ga terug en probeer het opnieuw.",

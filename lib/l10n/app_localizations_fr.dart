@@ -1906,6 +1906,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get nightWakeUpBy => 'Réveil au plus tard';
 
   @override
+  String nightWakeOutOfRange(String earliest, String latest) {
+    return 'Le réveil doit être entre $earliest et $latest.';
+  }
+
+  @override
+  String nightGoalTooLong(String longest) {
+    return 'L\'objectif de sommeil est de $longest au plus.';
+  }
+
+  @override
   String get nightBed => 'Coucher';
 
   @override
@@ -2403,6 +2413,16 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get onboardingWakeSheetMessage =>
       'Le réveil intelligent peut sonner plus tôt, jamais plus tard.';
+
+  @override
+  String onboardingWakeOutOfRange(String earliest, String latest) {
+    return 'Le réveil doit être entre $earliest et $latest.';
+  }
+
+  @override
+  String onboardingBedOutOfRange(String earliest, String latest) {
+    return 'Le coucher doit être entre $earliest et $latest.';
+  }
 
   @override
   String get onboardingFirstMixTitle => 'Voici ce qui jouait.';
@@ -4104,6 +4124,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tonightBedSheetTitle => 'Coucher';
 
   @override
+  String tonightBedOutOfRange(String earliest, String latest) {
+    return 'Le coucher doit être entre $earliest et $latest.';
+  }
+
+  @override
   String get tonightSave => 'Enregistrer';
 
   @override
@@ -4150,6 +4175,19 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get trackedNightWakeSheetMessage =>
       'Le réveil intelligent peut sonner plus tôt, jamais plus tard.';
+
+  @override
+  String trackedNightWakeTooLate(int hours, String latest) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other:
+          'Peut sonner au plus $hours heures après le début. Maintenant, au plus tard à $latest.',
+      one:
+          'Peut sonner au plus $hours heure après le début. Maintenant, au plus tard à $latest.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get trackedNightSave => 'Enregistrer';

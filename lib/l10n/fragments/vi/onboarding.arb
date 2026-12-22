@@ -116,6 +116,8 @@
   "onboardingNeverAfter": "Không bao giờ sau {wake}.",
   "onboardingSetAlarm": "Đặt báo thức",
   "onboardingWakeSheetMessage": "Đánh thức thông minh có thể reo sớm hơn, không bao giờ muộn hơn.",
+  "onboardingWakeOutOfRange": "Giờ dậy phải từ {earliest} đến {latest}.",
+  "onboardingBedOutOfRange": "Giờ ngủ phải từ {earliest} đến {latest}.",
   "onboardingFirstMixTitle": "Đây là những gì đang phát.",
   "onboardingFirstMixBody": "Biến nó thành của bạn: kéo âm thanh vào hoặc ra, chạm để chỉnh âm lượng. Bạn nghe ngay, và nó được lưu thành bản phối đầu tiên.",
   "onboardingNudgeOff": "Đã tắt nhắc giờ ngủ",

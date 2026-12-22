@@ -9,6 +9,7 @@
   "trackedNightAlarmNotificationsOff": "Bildirimler kapalı: Ertele ve Durdur yalnızca uygulamada.",
   "trackedNightNoAlarmTonight": "Bu gece alarm yok. Sabah geceyi kendin bitir.",
   "trackedNightWakeSheetMessage": "Akıllı uyandırma daha erken çalabilir, asla daha geç değil.",
+  "trackedNightWakeTooLate": "{hours, plural, =1{Başlattıktan en fazla 1 saat sonra çalabilir. Şu an en geç saat {latest}.} other{Başlattıktan en fazla {hours} saat sonra çalabilir. Şu an en geç saat {latest}.}}",
   "trackedNightSave": "Kaydet",
   "trackedNightCheckInOpenFailedTitle": "Gece açılamadı",
   "trackedNightCheckInOpenFailedMessage": "Geri dönüp tekrar dene.",

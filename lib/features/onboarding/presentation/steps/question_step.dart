@@ -16,6 +16,7 @@ class QuestionStep extends StatelessWidget {
     required this.children,
     required this.onContinue,
     this.action,
+    this.note,
   });
 
   final String title;
@@ -24,6 +25,10 @@ class QuestionStep extends StatelessWidget {
 
   /// Continue when null.
   final String? action;
+
+  /// Above the action, so it shows wherever the answers are scrolled: why the
+  /// action is off.
+  final Widget? note;
 
   /// Null until the question is answered.
   final VoidCallback? onContinue;
@@ -49,6 +54,7 @@ class QuestionStep extends StatelessWidget {
       ],
       actions: BottomActions(
         children: [
+          ?note,
           GnButton(
             label: action ?? context.l10n.onboardingContinue,
             fullWidth: true,

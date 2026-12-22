@@ -9,6 +9,7 @@
   "trackedNightAlarmNotificationsOff": "Powiadomienia są wyłączone: Drzemka i Wyłącz tylko w aplikacji.",
   "trackedNightNoAlarmTonight": "Dziś bez budzika. Rano zakończ noc samodzielnie.",
   "trackedNightWakeSheetMessage": "Inteligentne budzenie może zadzwonić wcześniej, nigdy później.",
+  "trackedNightWakeTooLate": "{hours, plural, =1{Może dzwonić najpóźniej 1 godzinę po starcie. Teraz najpóźniej o {latest}.} few{Może dzwonić najpóźniej {hours} godziny po starcie. Teraz najpóźniej o {latest}.} many{Może dzwonić najpóźniej {hours} godzin po starcie. Teraz najpóźniej o {latest}.} other{Może dzwonić najpóźniej {hours} godziny po starcie. Teraz najpóźniej o {latest}.}}",
   "trackedNightSave": "Zapisz",
   "trackedNightCheckInOpenFailedTitle": "Nie udało się otworzyć nocy",
   "trackedNightCheckInOpenFailedMessage": "Wróć i spróbuj ponownie.",

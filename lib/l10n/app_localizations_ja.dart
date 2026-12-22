@@ -1826,6 +1826,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get nightWakeUpBy => '起床時刻';
 
   @override
+  String nightWakeOutOfRange(String earliest, String latest) {
+    return '起床時刻は$earliestから$latestのあいだで選べます。';
+  }
+
+  @override
+  String nightGoalTooLong(String longest) {
+    return '睡眠時間の目標は最長$longestです。';
+  }
+
+  @override
   String get nightBed => '就寝';
 
   @override
@@ -2305,6 +2315,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get onboardingWakeSheetMessage => 'スマート起床は早めに鳴ることはあっても、遅れることはありません。';
+
+  @override
+  String onboardingWakeOutOfRange(String earliest, String latest) {
+    return '起床時刻は$earliestから$latestのあいだで選べます。';
+  }
+
+  @override
+  String onboardingBedOutOfRange(String earliest, String latest) {
+    return '就寝時刻は$earliestから$latestのあいだで選べます。';
+  }
 
   @override
   String get onboardingFirstMixTitle => '流れていたのはこの音です。';
@@ -3915,6 +3935,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get tonightBedSheetTitle => '就寝時刻';
 
   @override
+  String tonightBedOutOfRange(String earliest, String latest) {
+    return '就寝時刻は$earliestから$latestのあいだで選べます。';
+  }
+
+  @override
   String get tonightSave => '保存';
 
   @override
@@ -3958,6 +3983,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get trackedNightWakeSheetMessage => 'スマート起床は早めに鳴ることはあっても、遅れることはありません。';
+
+  @override
+  String trackedNightWakeTooLate(int hours, String latest) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '開始から最長$hours時間後までしか鳴らせません。今なら$latestがいちばん遅い時刻です。',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get trackedNightSave => '保存';

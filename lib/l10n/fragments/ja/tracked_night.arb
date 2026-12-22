@@ -9,6 +9,7 @@
   "trackedNightAlarmNotificationsOff": "通知がオフです：スヌーズと停止はアプリ内でのみ使えます。",
   "trackedNightNoAlarmTonight": "今夜はアラームなし。朝、ご自身で夜を終えてください。",
   "trackedNightWakeSheetMessage": "スマート起床は早めに鳴ることはあっても、遅れることはありません。",
+  "trackedNightWakeTooLate": "{hours, plural, other{開始から最長{hours}時間後までしか鳴らせません。今なら{latest}がいちばん遅い時刻です。}}",
   "trackedNightSave": "保存",
   "trackedNightCheckInOpenFailedTitle": "夜を開けませんでした",
   "trackedNightCheckInOpenFailedMessage": "戻って、もう一度お試しください。",

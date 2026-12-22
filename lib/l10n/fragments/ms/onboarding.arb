@@ -116,6 +116,8 @@
   "onboardingNeverAfter": "Tidak pernah selepas {wake}.",
   "onboardingSetAlarm": "Tetapkan penggera",
   "onboardingWakeSheetMessage": "Bangun pintar mungkin berbunyi lebih awal, tidak pernah lebih lewat.",
+  "onboardingWakeOutOfRange": "Waktu bangun mesti antara {earliest} dan {latest}.",
+  "onboardingBedOutOfRange": "Waktu tidur mesti antara {earliest} dan {latest}.",
   "onboardingFirstMixTitle": "Inilah yang sedang dimainkan.",
   "onboardingFirstMixBody": "Jadikan milik anda: seret bunyi masuk atau keluar, ketik untuk menetapkan kelantangannya. Anda mendengarnya serta-merta, dan ia disimpan sebagai campuran pertama anda.",
   "onboardingNudgeOff": "Peringatan waktu tidur dimatikan",

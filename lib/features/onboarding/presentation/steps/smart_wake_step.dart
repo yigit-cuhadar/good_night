@@ -300,22 +300,19 @@ class _Panel extends StatelessWidget {
     );
   }
 
-  /// The time wheel loops through the day; a time outside the wakes
-  /// offered (Studio › D2b A) pulls it back to the nearest end.
+  /// The time wheel turns freely; while the time on it is outside the wakes
+  /// offered (Studio › D2b A), a line names them and Save is off.
   static Future<void> _pickWake(
     BuildContext context,
     UserTargets targets,
     ValueChanged<int> onPicked,
   ) async {
-    TimeOfDay offered(int minutes) {
-      final wake = minutes.clamp(
-        UserTargets.earliestWake,
-        UserTargets.latestWake,
-      );
-      return TimeOfDay(hour: wake ~/ 60, minute: wake % 60);
-    }
-
-    var picked = offered(targets.wakeTime);
+    final use24h = gnUse24h(context);
+    String clock(int minutes) => gnFormatTime(
+      TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60),
+      use24h: use24h,
+    );
+    var picked = targets.wakeTime;
     final wake = await presentGnSheet<int>(
       context,
       builder: (sheetContext) => StatefulBuilder(
@@ -324,12 +321,25 @@ class _Panel extends StatelessWidget {
           message: context.l10n.onboardingWakeSheetMessage,
           onClose: () => Navigator.pop(sheetContext),
           actionLabel: context.l10n.onboardingSave,
-          onAction: () =>
-              Navigator.pop(sheetContext, picked.hour * 60 + picked.minute),
-          child: GnTimeWheel(
-            value: picked,
-            onChanged: (time) =>
-                setState(() => picked = offered(time.hour * 60 + time.minute)),
+          onAction: UserTargets.offersWake(picked)
+              ? () => Navigator.pop(sheetContext, picked)
+              : null,
+          child: Column(
+            spacing: 14,
+            children: [
+              GnTimeWheel(
+                value: TimeOfDay(hour: picked ~/ 60, minute: picked % 60),
+                onChanged: (time) =>
+                    setState(() => picked = time.hour * 60 + time.minute),
+              ),
+              GnLimitLine(
+                context.l10n.onboardingWakeOutOfRange(
+                  clock(UserTargets.earliestWake),
+                  clock(UserTargets.latestWake),
+                ),
+                shown: !UserTargets.offersWake(picked),
+              ),
+            ],
           ),
         ),
       ),

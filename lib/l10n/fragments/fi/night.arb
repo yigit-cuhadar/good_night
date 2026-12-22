@@ -12,6 +12,8 @@
   "nightSettingsSection": "Uni",
   "nightSleepGoal": "Unitavoite",
   "nightWakeUpBy": "Herää viimeistään",
+  "nightWakeOutOfRange": "Heräämisajan on oltava klo {earliest}–{latest}.",
+  "nightGoalTooLong": "Unitavoite voi olla enintään {longest}.",
   "nightBed": "Nukkumaan",
   "nightBedSubtitle": "Unitavoitteesi ja älyikkunasi mukaan",
   "nightSave": "Tallenna"

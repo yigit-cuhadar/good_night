@@ -9,6 +9,7 @@
   "trackedNightAlarmNotificationsOff": "Сповіщення вимкнено: «Відкласти» і «Стоп» лише в застосунку.",
   "trackedNightNoAlarmTonight": "Цієї ночі без будильника. Уранці заверши ніч власноруч.",
   "trackedNightWakeSheetMessage": "Розумне пробудження може задзвонити раніше, але не пізніше.",
+  "trackedNightWakeTooLate": "{hours, plural, one{Може дзвонити щонайпізніше через {hours} годину після старту. Зараз найпізніший час — {latest}.} few{Може дзвонити щонайпізніше через {hours} години після старту. Зараз найпізніший час — {latest}.} many{Може дзвонити щонайпізніше через {hours} годин після старту. Зараз найпізніший час — {latest}.} other{Може дзвонити щонайпізніше через {hours} години після старту. Зараз найпізніший час — {latest}.}}",
   "trackedNightSave": "Зберегти",
   "trackedNightCheckInOpenFailedTitle": "Не вдалося відкрити ніч",
   "trackedNightCheckInOpenFailedMessage": "Повернися й спробуй ще раз.",

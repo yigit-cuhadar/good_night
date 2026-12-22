@@ -20,5 +20,6 @@
   "tonightEstimated": "Estimat de telefon",
   "tonightTargetsSaveFailed": "Nu am putut salva obiectivele de somn.",
   "tonightBedSheetTitle": "Ora de culcare",
+  "tonightBedOutOfRange": "Ora de culcare trebuie să fie între {earliest} și {latest}.",
   "tonightSave": "Salvează"
 }

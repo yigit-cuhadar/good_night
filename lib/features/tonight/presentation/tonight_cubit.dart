@@ -19,6 +19,7 @@ class TonightState extends Equatable {
     this.targets = defaultTargets,
     this.targetsKnown = false,
     int? bedTime,
+    this.bedKnown = false,
     this.nights = const [],
     this.measurement = (watch: PlanWatch.none, measured: Measured.phone),
     this.saveFailure,
@@ -27,11 +28,23 @@ class TonightState extends Equatable {
   final UserTargets targets;
 
   /// Whether [targets] are the stored ones, not the defaults shown until
-  /// they are read: only then can the card's times be picked.
+  /// they are read: only then can the card's wake be picked.
   final bool targetsKnown;
 
   /// The target bed time ([targetBedTime]), minutes after midnight.
   final int bedTime;
+
+  /// Whether [bedTime] is the stored targets' and window's, not the default
+  /// shown until they are read: the bed is picked only with [targetsKnown]
+  /// and this, as [window] is worked back from both.
+  final bool bedKnown;
+
+  /// The smart window [bedTime] is counted with.
+  Duration get window => Duration(
+    minutes:
+        (targets.wakeTime - targets.goalMinutes - bedTime) %
+        Duration.minutesPerDay,
+  );
 
   /// Yesterday's and today's nights, newest first.
   final List<Night> nights;
@@ -54,6 +67,7 @@ class TonightState extends Equatable {
     UserTargets? targets,
     bool? targetsKnown,
     int? bedTime,
+    bool? bedKnown,
     List<Night>? nights,
     Measurement? measurement,
     Failure? Function()? saveFailure,
@@ -61,6 +75,7 @@ class TonightState extends Equatable {
     targets: targets ?? this.targets,
     targetsKnown: targetsKnown ?? this.targetsKnown,
     bedTime: bedTime ?? this.bedTime,
+    bedKnown: bedKnown ?? this.bedKnown,
     nights: nights ?? this.nights,
     measurement: measurement ?? this.measurement,
     saveFailure: saveFailure == null ? this.saveFailure : saveFailure(),
@@ -71,6 +86,7 @@ class TonightState extends Equatable {
     targets,
     targetsKnown,
     bedTime,
+    bedKnown,
     nights,
     measurement,
     saveFailure,
@@ -115,7 +131,7 @@ class TonightCubit extends Cubit<TonightState> {
     );
     // A failed read keeps the default bed time.
     _bedTime ??= _watchBedTime().listen(
-      (bed) => emit(state.copyWith(bedTime: bed)),
+      (bed) => emit(state.copyWith(bedTime: bed, bedKnown: true)),
       onError: (Object _) {},
     );
     await _nights?.cancel();

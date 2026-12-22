@@ -12,6 +12,8 @@
   "nightSettingsSection": "睡眠",
   "nightSleepGoal": "睡眠目标",
   "nightWakeUpBy": "起床时间",
+  "nightWakeOutOfRange": "起床时间必须在 {earliest} 到 {latest} 之间。",
+  "nightGoalTooLong": "睡眠目标最长为 {longest}。",
   "nightBed": "就寝",
   "nightBedSubtitle": "根据你的目标和智能时段计算",
   "nightSave": "保存"

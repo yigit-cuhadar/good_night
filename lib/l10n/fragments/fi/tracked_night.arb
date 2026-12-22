@@ -9,6 +9,7 @@
   "trackedNightAlarmNotificationsOff": "Ilmoitukset ovat pois päältä: Torkku ja Lopeta vain sovelluksessa.",
   "trackedNightNoAlarmTonight": "Ei herätystä tänä yönä. Lopeta yö itse aamulla.",
   "trackedNightWakeSheetMessage": "Älykäs herätys voi soida aiemmin, ei koskaan myöhemmin.",
+  "trackedNightWakeTooLate": "{hours, plural, one{Voi soida enintään 1 tunti aloituksesta. Nyt viimeistään klo {latest}.} other{Voi soida enintään {hours} tuntia aloituksesta. Nyt viimeistään klo {latest}.}}",
   "trackedNightSave": "Tallenna",
   "trackedNightCheckInOpenFailedTitle": "Yötä ei voitu avata",
   "trackedNightCheckInOpenFailedMessage": "Palaa takaisin ja yritä uudelleen.",

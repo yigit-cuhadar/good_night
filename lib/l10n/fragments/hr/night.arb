@@ -12,6 +12,8 @@
   "nightSettingsSection": "Spavanje",
   "nightSleepGoal": "Cilj spavanja",
   "nightWakeUpBy": "Buđenje do",
+  "nightWakeOutOfRange": "Buđenje mora biti između {earliest} i {latest}.",
+  "nightGoalTooLong": "Cilj spavanja može biti najviše {longest}.",
   "nightBed": "Lijeganje",
   "nightBedSubtitle": "Prema tvom cilju i pametnom prozoru",
   "nightSave": "Spremi"

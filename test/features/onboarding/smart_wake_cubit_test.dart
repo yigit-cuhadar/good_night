@@ -149,25 +149,6 @@ void main() {
       expect(cubit.state.bed, 23 * 60);
       await cubit.close();
     });
-
-    blocTest<SmartWakeCubit, SmartWakeState>(
-      'is held to the D2b A wakes, 04:00 to 12:00, ends included',
-      build: build,
-      seed: () => loaded,
-      act: (cubit) => cubit
-        ..setWake(3 * 60 + 55)
-        ..setWake(4 * 60)
-        ..setWake(12 * 60 + 5)
-        ..setWake(12 * 60),
-      expect: () => [
-        loaded.copyWith(
-          targets: const UserTargets(goalMinutes: 8 * 60, wakeTime: 4 * 60),
-        ),
-        loaded.copyWith(
-          targets: const UserTargets(goalMinutes: 8 * 60, wakeTime: 12 * 60),
-        ),
-      ],
-    );
   });
 
   group('window', () {

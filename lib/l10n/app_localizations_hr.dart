@@ -1915,6 +1915,16 @@ class AppLocalizationsHr extends AppLocalizations {
   String get nightWakeUpBy => 'Buđenje do';
 
   @override
+  String nightWakeOutOfRange(String earliest, String latest) {
+    return 'Buđenje mora biti između $earliest i $latest.';
+  }
+
+  @override
+  String nightGoalTooLong(String longest) {
+    return 'Cilj spavanja može biti najviše $longest.';
+  }
+
+  @override
   String get nightBed => 'Lijeganje';
 
   @override
@@ -2415,6 +2425,16 @@ class AppLocalizationsHr extends AppLocalizations {
   @override
   String get onboardingWakeSheetMessage =>
       'Pametno buđenje može zazvoniti ranije, nikad kasnije.';
+
+  @override
+  String onboardingWakeOutOfRange(String earliest, String latest) {
+    return 'Buđenje mora biti između $earliest i $latest.';
+  }
+
+  @override
+  String onboardingBedOutOfRange(String earliest, String latest) {
+    return 'Lijeganje mora biti između $earliest i $latest.';
+  }
 
   @override
   String get onboardingFirstMixTitle => 'Ovo je ono što je sviralo.';
@@ -4144,6 +4164,11 @@ class AppLocalizationsHr extends AppLocalizations {
   String get tonightBedSheetTitle => 'Lijeganje';
 
   @override
+  String tonightBedOutOfRange(String earliest, String latest) {
+    return 'Lijeganje mora biti između $earliest i $latest.';
+  }
+
+  @override
   String get tonightSave => 'Spremi';
 
   @override
@@ -4191,6 +4216,21 @@ class AppLocalizationsHr extends AppLocalizations {
   @override
   String get trackedNightWakeSheetMessage =>
       'Pametno buđenje može zazvoniti ranije, nikad kasnije.';
+
+  @override
+  String trackedNightWakeTooLate(int hours, String latest) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other:
+          'Može zvoniti najviše $hours sati nakon početka. Sada najkasnije u $latest.',
+      few:
+          'Može zvoniti najviše $hours sata nakon početka. Sada najkasnije u $latest.',
+      one:
+          'Može zvoniti najviše $hours sat nakon početka. Sada najkasnije u $latest.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get trackedNightSave => 'Spremi';

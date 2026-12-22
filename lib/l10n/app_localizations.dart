@@ -3120,6 +3120,18 @@ abstract class AppLocalizations {
   /// **'Wake up by'**
   String get nightWakeUpBy;
 
+  /// Under the wheel while its time is not offered: two clock times.
+  ///
+  /// In en, this message translates to:
+  /// **'The wake time must be between {earliest} and {latest}.'**
+  String nightWakeOutOfRange(String earliest, String latest);
+
+  /// Under the wheel while its goal is too long. longest: a duration, 12 h.
+  ///
+  /// In en, this message translates to:
+  /// **'The sleep goal can be at most {longest}.'**
+  String nightGoalTooLong(String longest);
+
   /// The target bed time.
   ///
   /// In en, this message translates to:
@@ -3893,6 +3905,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Smart wake may ring earlier, never later.'**
   String get onboardingWakeSheetMessage;
+
+  /// Under the wheel while its time is not offered: two clock times.
+  ///
+  /// In en, this message translates to:
+  /// **'The wake time must be between {earliest} and {latest}.'**
+  String onboardingWakeOutOfRange(String earliest, String latest);
+
+  /// Under the wheel while its time is not offered: two clock times.
+  ///
+  /// In en, this message translates to:
+  /// **'The bed time must be between {earliest} and {latest}.'**
+  String onboardingBedOutOfRange(String earliest, String latest);
 
   /// No description provided for @onboardingFirstMixTitle.
   ///
@@ -6175,6 +6199,12 @@ abstract class AppLocalizations {
   /// **'Bed time'**
   String get tonightBedSheetTitle;
 
+  /// Under the wheel while its bed gives a sleep goal that is not offered: the earliest and the latest bed for the wake time.
+  ///
+  /// In en, this message translates to:
+  /// **'The bed time must be between {earliest} and {latest}.'**
+  String tonightBedOutOfRange(String earliest, String latest);
+
   /// No description provided for @tonightSave.
   ///
   /// In en, this message translates to:
@@ -6240,6 +6270,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Smart wake may ring earlier, never later.'**
   String get trackedNightWakeSheetMessage;
+
+  /// Under the wheel while the alarm's time cannot ring: it is too long after the night starts. latest: a clock time, the latest that rings in a night started now.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours, plural, =1{Can ring at most 1 hour after you start. The latest time now is {latest}.} other{Can ring at most {hours} hours after you start. The latest time now is {latest}.}}'**
+  String trackedNightWakeTooLate(int hours, String latest);
 
   /// No description provided for @trackedNightSave.
   ///

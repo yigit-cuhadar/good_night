@@ -27,6 +27,7 @@ export 'gn_tab_bar.dart';
 export 'gn_time_format.dart';
 export 'gn_top_bar.dart';
 export 'gn_wheel.dart';
+export 'limit_line.dart';
 export 'listening_ring.dart';
 export 'metric.dart';
 export 'mood_slider.dart';

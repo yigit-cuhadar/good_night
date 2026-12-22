@@ -12,6 +12,8 @@
   "nightSettingsSection": "النوم",
   "nightSleepGoal": "هدف النوم",
   "nightWakeUpBy": "الاستيقاظ بحلول",
+  "nightWakeOutOfRange": "يجب أن يكون موعد الاستيقاظ بين {earliest} و{latest}.",
+  "nightGoalTooLong": "أقصى هدف للنوم هو {longest}.",
   "nightBed": "موعد النوم",
   "nightBedSubtitle": "من هدفك ونافذة الاستيقاظ الذكي",
   "nightSave": "حفظ"

@@ -20,5 +20,6 @@
   "tonightEstimated": "Arvioitu puhelimella",
   "tonightTargetsSaveFailed": "Unitavoitteitasi ei voitu tallentaa.",
   "tonightBedSheetTitle": "Nukkumaanmeno",
+  "tonightBedOutOfRange": "Nukkumaanmenon on oltava klo {earliest}–{latest}.",
   "tonightSave": "Tallenna"
 }

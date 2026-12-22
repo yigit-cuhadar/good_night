@@ -9,6 +9,7 @@
   "trackedNightAlarmNotificationsOff": "Notifikasi nonaktif: Tunda dan Hentikan hanya di aplikasi.",
   "trackedNightNoAlarmTonight": "Tidak ada alarm malam ini. Akhiri sendiri malammu di pagi hari.",
   "trackedNightWakeSheetMessage": "Bangun pintar bisa berbunyi lebih awal, tidak pernah lebih lambat.",
+  "trackedNightWakeTooLate": "{hours, plural, other{Paling lambat bisa berbunyi {hours} jam setelah kamu mulai. Sekarang paling lambat pukul {latest}.}}",
   "trackedNightSave": "Simpan",
   "trackedNightCheckInOpenFailedTitle": "Tidak bisa membuka malam",
   "trackedNightCheckInOpenFailedMessage": "Kembali dan coba lagi.",

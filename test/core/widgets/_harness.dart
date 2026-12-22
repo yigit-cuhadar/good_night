@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_haptics/forge_haptics.dart';
 import 'package:good_night/core/design/design.dart';
 import 'package:good_night/core/l10n/l10n.dart';
+import 'package:good_night/core/widgets/gn_wheel.dart';
 import 'package:good_night/features/haptics/presentation/haptics.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -79,3 +80,14 @@ Widget gnHarness(
     ),
   ),
 );
+
+/// Turns the page's [column]th wheel column by [rows], later ones up. The
+/// sheet or page under it competes for the drag, whose slop is then lost to
+/// the wheel.
+Future<void> turnWheel(WidgetTester tester, int column, int rows) async {
+  await tester.drag(
+    find.byType(GnWheelColumn).at(column),
+    Offset(0, -gnWheelRow * rows - kDragSlopDefault * rows.sign),
+  );
+  await tester.pumpAndSettle();
+}

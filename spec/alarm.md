@@ -57,8 +57,9 @@
   moon, the bedtime reminder, a new manual night's bed and the score's
   regularity all use this bed.
 - Tonight's Bed picks a bed on a time wheel (TT): the goal becomes wake −
-  window − bed, the wake staying (`SaveTargetBedTime`). A goal outside 4 to
-  12 hours saves the nearer end, and the card shows the bed that gives.
+  window − bed, the wake staying (`SaveTargetBedTime`). While that goal is
+  outside 4 to 12 hours, a line names the earliest and the latest bed for the
+  wake and window, and Save is off.
 - Windows are 10, 20, 30 (default) or 45 minutes, or Off, kept as a zero
   window (`AlarmSettings.off`): the alarm then rings at the wake time and the
   target bed is wake − goal.
@@ -70,10 +71,14 @@
 - Each night starts at the wake target, switched on, with Settings' window.
   The time, window and switch changed in Night setup hold for that night only.
 - An alarm more than 14 hours after Start cannot be set, as capture ends
-  itself then and nothing would ring (`longestNight`). The wheel settles back
-  to the latest time that rings. A wake target already past it shows a line
+  itself then and nothing would ring (`longestNight`): its sheet names the
+  latest time that rings. A wake target already past it shows a line
   and keeps Start off until the time is moved, the alarm is turned off or the
   clock brings it within reach; it is never shortened silently.
+- No wheel in the app turns back by itself: hour and minute are set one after
+  the other, so only the whole time is judged. While it cannot be used, a line
+  under the wheel says why and Save is off (`GnLimitLine`); on onboarding's
+  page it stands over Continue, in sight on a small phone.
 - With the alarm on, Start first asks for notifications if never asked, before
   the microphone. Refused, then or before, a sheet offers Turn on (the app's
   page in Settings; the night does not start) and Start anyway, which sets the

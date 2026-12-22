@@ -1929,6 +1929,16 @@ class AppLocalizationsUk extends AppLocalizations {
   String get nightWakeUpBy => 'Підйом до';
 
   @override
+  String nightWakeOutOfRange(String earliest, String latest) {
+    return 'Підйом має бути між $earliest і $latest.';
+  }
+
+  @override
+  String nightGoalTooLong(String longest) {
+    return 'Мета сну — не більше $longest.';
+  }
+
+  @override
   String get nightBed => 'Відбій';
 
   @override
@@ -2430,6 +2440,16 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get onboardingWakeSheetMessage =>
       'Розумне пробудження може задзвонити раніше, але не пізніше.';
+
+  @override
+  String onboardingWakeOutOfRange(String earliest, String latest) {
+    return 'Підйом має бути між $earliest і $latest.';
+  }
+
+  @override
+  String onboardingBedOutOfRange(String earliest, String latest) {
+    return 'Відбій має бути між $earliest і $latest.';
+  }
 
   @override
   String get onboardingFirstMixTitle => 'Ось що зараз грало.';
@@ -4193,6 +4213,11 @@ class AppLocalizationsUk extends AppLocalizations {
   String get tonightBedSheetTitle => 'Відбій';
 
   @override
+  String tonightBedOutOfRange(String earliest, String latest) {
+    return 'Відбій має бути між $earliest і $latest.';
+  }
+
+  @override
   String get tonightSave => 'Зберегти';
 
   @override
@@ -4241,6 +4266,23 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get trackedNightWakeSheetMessage =>
       'Розумне пробудження може задзвонити раніше, але не пізніше.';
+
+  @override
+  String trackedNightWakeTooLate(int hours, String latest) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other:
+          'Може дзвонити щонайпізніше через $hours години після старту. Зараз найпізніший час — $latest.',
+      many:
+          'Може дзвонити щонайпізніше через $hours годин після старту. Зараз найпізніший час — $latest.',
+      few:
+          'Може дзвонити щонайпізніше через $hours години після старту. Зараз найпізніший час — $latest.',
+      one:
+          'Може дзвонити щонайпізніше через $hours годину після старту. Зараз найпізніший час — $latest.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get trackedNightSave => 'Зберегти';

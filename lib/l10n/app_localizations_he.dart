@@ -1892,6 +1892,16 @@ class AppLocalizationsHe extends AppLocalizations {
   String get nightWakeUpBy => 'השכמה עד';
 
   @override
+  String nightWakeOutOfRange(String earliest, String latest) {
+    return 'שעת ההשכמה צריכה להיות בין $earliest ל-$latest.';
+  }
+
+  @override
+  String nightGoalTooLong(String longest) {
+    return 'יעד השינה יכול להיות $longest לכל היותר.';
+  }
+
+  @override
   String get nightBed => 'שעת שינה';
 
   @override
@@ -2388,6 +2398,16 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get onboardingWakeSheetMessage =>
       'השכמה חכמה עשויה לצלצל מוקדם יותר, אף פעם לא מאוחר יותר.';
+
+  @override
+  String onboardingWakeOutOfRange(String earliest, String latest) {
+    return 'שעת ההשכמה צריכה להיות בין $earliest ל-$latest.';
+  }
+
+  @override
+  String onboardingBedOutOfRange(String earliest, String latest) {
+    return 'שעת השינה צריכה להיות בין $earliest ל-$latest.';
+  }
 
   @override
   String get onboardingFirstMixTitle => 'זה מה שהתנגן עד עכשיו.';
@@ -4093,6 +4113,11 @@ class AppLocalizationsHe extends AppLocalizations {
   String get tonightBedSheetTitle => 'שעת שינה';
 
   @override
+  String tonightBedOutOfRange(String earliest, String latest) {
+    return 'שעת השינה צריכה להיות בין $earliest ל-$latest.';
+  }
+
+  @override
   String get tonightSave => 'שמירה';
 
   @override
@@ -4140,6 +4165,20 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get trackedNightWakeSheetMessage =>
       'השכמה חכמה עשויה לצלצל מוקדם יותר, אף פעם לא מאוחר יותר.';
+
+  @override
+  String trackedNightWakeTooLate(int hours, String latest) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other:
+          'יכול לצלצל לכל היותר $hours שעות אחרי ההתחלה. כרגע, לכל המאוחר ב-$latest.',
+      two:
+          'יכול לצלצל לכל היותר שעתיים אחרי ההתחלה. כרגע, לכל המאוחר ב-$latest.',
+      one: 'יכול לצלצל לכל היותר שעה אחרי ההתחלה. כרגע, לכל המאוחר ב-$latest.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get trackedNightSave => 'שמירה';

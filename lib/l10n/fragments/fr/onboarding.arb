@@ -116,6 +116,8 @@
   "onboardingNeverAfter": "Jamais après {wake}.",
   "onboardingSetAlarm": "Régler l'alarme",
   "onboardingWakeSheetMessage": "Le réveil intelligent peut sonner plus tôt, jamais plus tard.",
+  "onboardingWakeOutOfRange": "Le réveil doit être entre {earliest} et {latest}.",
+  "onboardingBedOutOfRange": "Le coucher doit être entre {earliest} et {latest}.",
   "onboardingFirstMixTitle": "Voici ce qui jouait.",
   "onboardingFirstMixBody": "Personnalise-le : glisse un son dedans ou dehors, touche-le pour régler son volume. Tu l'entends tout de suite, et il est enregistré comme ton premier mix.",
   "onboardingNudgeOff": "Rappel du coucher désactivé",

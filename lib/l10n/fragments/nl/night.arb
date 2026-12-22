@@ -12,6 +12,8 @@
   "nightSettingsSection": "Slaap",
   "nightSleepGoal": "Slaapdoel",
   "nightWakeUpBy": "Wakker uiterlijk",
+  "nightWakeOutOfRange": "De wektijd moet tussen {earliest} en {latest} liggen.",
+  "nightGoalTooLong": "Het slaapdoel kan hooguit {longest} zijn.",
   "nightBed": "Bed",
   "nightBedSubtitle": "Uit je doel en slimme venster",
   "nightSave": "Bewaar"

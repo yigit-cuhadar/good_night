@@ -9,6 +9,7 @@
   "trackedNightAlarmNotificationsOff": "Upozornenia sú vypnuté: Odložiť a Vypnúť len v aplikácii.",
   "trackedNightNoAlarmTonight": "Dnes bez budíka. Ráno ukonči noc sám.",
   "trackedNightWakeSheetMessage": "Chytré budenie môže zazvoniť skôr, nikdy neskôr.",
+  "trackedNightWakeTooLate": "{hours, plural, one{Môže zvoniť najneskôr 1 hodinu po štarte. Teraz najneskôr o {latest}.} few{Môže zvoniť najneskôr {hours} hodiny po štarte. Teraz najneskôr o {latest}.} many{Môže zvoniť najneskôr {hours} hodiny po štarte. Teraz najneskôr o {latest}.} other{Môže zvoniť najneskôr {hours} hodín po štarte. Teraz najneskôr o {latest}.}}",
   "trackedNightSave": "Uložiť",
   "trackedNightCheckInOpenFailedTitle": "Noc sa nepodarilo otvoriť",
   "trackedNightCheckInOpenFailedMessage": "Vráť sa a skús to znova.",

@@ -116,6 +116,8 @@
   "onboardingNeverAfter": "Mai dopo le {wake}.",
   "onboardingSetAlarm": "Imposta sveglia",
   "onboardingWakeSheetMessage": "La sveglia smart può suonare prima, mai dopo.",
+  "onboardingWakeOutOfRange": "L'ora della sveglia deve essere tra le {earliest} e le {latest}.",
+  "onboardingBedOutOfRange": "L'ora di letto deve essere tra le {earliest} e le {latest}.",
   "onboardingFirstMixTitle": "Ecco cosa stava suonando.",
   "onboardingFirstMixBody": "Rendilo tuo: trascina un suono dentro o fuori, toccalo per regolarne il volume. Lo senti subito e viene salvato come il tuo primo mix.",
   "onboardingNudgeOff": "Promemoria della nanna disattivato",
