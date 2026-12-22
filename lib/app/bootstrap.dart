@@ -68,6 +68,62 @@ const remoteConfigDefaults = <String, Object>{
   ...AppGateModule.remoteConfigDefaults,
 };
 
+/// The app's features in the order they register: some start work as they
+/// do, over those before them.
+const appModules = <FeatureModule>[
+  // Values fetched in a session apply from the next launch.
+  RemoteConfigModule(
+    defaults: remoteConfigDefaults,
+    backend: FirebaseRemoteConfigBackend(
+      minimumFetchInterval: remoteConfigFetchInterval,
+    ),
+  ),
+  GateModule(),
+  // Everyone starts as a guest; linking is offered in Settings.
+  AuthModule(guestStart: true, signOutAfterReinstall: true),
+  // Every event, user property and screen the app logs.
+  AnalyticsModule(),
+  DeviceModule(),
+  // Every install, guests included, with its push token (forge_messaging).
+  DevicesModule(devices: AnnouncementsModule.devices),
+  HapticsModule(),
+  AppHapticsModule(),
+  LanguageModule(),
+  AppAccountModule(),
+  ProfileModule(),
+  FeedbackModule(),
+  AppReviewModule(),
+  CaptureModule(),
+  NightModule(),
+  InsightsModule(),
+  SunModule(),
+  // Before the tracked night, which keeps nights as it registers.
+  AppSunModule(),
+  AlarmModule(),
+  ReminderModule(),
+  OnboardingModule(),
+  SubscriptionModule(),
+  AnnouncementsModule(),
+  SoundsModule(),
+  SoundscapeModule(),
+  // Before the tracked night, which keeps nights through its hold.
+  TrainingModule(),
+  MusicBedModule(),
+  TrackedNightModule(),
+  // The night's lock screen, over the tracked night.
+  NightActivityModule(),
+  // The sounds' lock screen, over the player and the music bed.
+  SoundsActivityModule(),
+  // Sleep, its stages and the night's vitals from Apple Health or
+  // Health Connect, imported after the tracked night's recovery starts.
+  HealthModule(readsSleep: true),
+  HealthImportModule(),
+  // The nights' and settings' cloud backup, over the night store and
+  // the clips' backup.
+  BackupModule(),
+  AlarmDebugModule(),
+];
+
 /// Composition root: every feature module is registered here.
 Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -84,59 +140,7 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
   sl
     ..registerSingleton<AppEnv>(env)
     ..registerSingleton<Telemetry>(telemetry);
-  registerModules(const [
-    // Values fetched in a session apply from the next launch.
-    RemoteConfigModule(
-      defaults: remoteConfigDefaults,
-      backend: FirebaseRemoteConfigBackend(
-        minimumFetchInterval: remoteConfigFetchInterval,
-      ),
-    ),
-    GateModule(),
-    // Everyone starts as a guest; linking is offered in Settings.
-    AuthModule(guestStart: true, signOutAfterReinstall: true),
-    // Every event, user property and screen the app logs.
-    AnalyticsModule(),
-    DeviceModule(),
-    // Every install, guests included, with its push token (forge_messaging).
-    DevicesModule(devices: AnnouncementsModule.devices),
-    HapticsModule(),
-    AppHapticsModule(),
-    LanguageModule(),
-    AppAccountModule(),
-    ProfileModule(),
-    FeedbackModule(),
-    AppReviewModule(),
-    CaptureModule(),
-    NightModule(),
-    InsightsModule(),
-    SunModule(),
-    // Before the tracked night, which keeps nights as it registers.
-    AppSunModule(),
-    AlarmModule(),
-    ReminderModule(),
-    OnboardingModule(),
-    SubscriptionModule(),
-    AnnouncementsModule(),
-    SoundsModule(),
-    SoundscapeModule(),
-    // Before the tracked night, which keeps nights through its hold.
-    TrainingModule(),
-    MusicBedModule(),
-    TrackedNightModule(),
-    // The night's lock screen, over the tracked night.
-    NightActivityModule(),
-    // The sounds' lock screen, over the player and the music bed.
-    SoundsActivityModule(),
-    // Sleep, its stages and the night's vitals from Apple Health or
-    // Health Connect, imported after the tracked night's recovery starts.
-    HealthModule(readsSleep: true),
-    HealthImportModule(),
-    // The nights' and settings' cloud backup, over the night store and
-    // the clips' backup.
-    BackupModule(),
-    AlarmDebugModule(),
-  ]);
+  registerModules(appModules);
   // A new user is followed before anything is logged for them.
   sl<AccountAnalytics>();
   await sl<RemoteConfigRepository>().initialize();
