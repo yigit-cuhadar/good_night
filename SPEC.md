@@ -323,8 +323,12 @@ Picked by the owner, none of it built; the looks and what each replaces are in
 - **Tags** for the "What affects your sleep" answers without one (`tagOf`).
 - **"Your first nights"**, opened by the trial reminder.
 - **Clips in the backup**: those of a night deleted offline stay on the server
-  until the account goes when a guest session follows; a nap and a night of
-  one day on two phones share their ids from `e000`.
+  until the account goes when a guest session follows; those of one day on two
+  phones share their ids from `e000`; a second phone does not get a new
+  night's while the replaced one's wait to be removed there.
+- **A replaced night**: one whose log could not be deleted comes back if the
+  night that took its day is deleted within three days; and a night's segments
+  do not reach the training store when those of the nap it replaced had.
 - **One name per night**, the evening it began; today the Journal shows its
   wake day, and the report names a start after midnight by the new day.
 - **The night log leaves the phone once uploaded**: once the training store has
