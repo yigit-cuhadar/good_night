@@ -44,7 +44,7 @@ class SoundsLockScreenCubit extends Cubit<SoundsActivity?> {
   }) : super(null) {
     _following = _watch().listen(_follow);
     _presses = presses().listen(
-      (press) => _pressed = _pressed.then((_) => _onPress(press)),
+      (press) => _pressed = _pressed.then((_) => _applyPress(press)),
     );
     // A named mix saved, renamed or deleted may title the mix playing.
     _namedMixes = named().listen(
@@ -157,6 +157,17 @@ class SoundsLockScreenCubit extends Cubit<SoundsActivity?> {
     });
   }
 
+  /// Never throws: the presses after it would wait for it forever.
+  Future<void> _applyPress(SoundsActivityPress press) async {
+    try {
+      await _onPress(press);
+    } catch (e, s) {
+      Log.e('sounds activity', '${press.action.name} not applied', e, s);
+    } finally {
+      press.handled();
+    }
+  }
+
   Future<void> _onPress(SoundsActivityPress press) async {
     final playback = _watch.now;
     final shown = state;
@@ -206,7 +217,6 @@ class SoundsLockScreenCubit extends Cubit<SoundsActivity?> {
       case SoundsActivityAction.pause || SoundsActivityAction.play:
         _sync(shown, again: true);
     }
-    press.handled();
   }
 
   @override

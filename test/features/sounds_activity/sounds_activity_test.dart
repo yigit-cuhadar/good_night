@@ -307,6 +307,20 @@ void main() {
       await cubit.close();
     });
 
+    test('a press that throws does not hold back the next', () async {
+      final cubit = create();
+      player.playback = _playing(nightGarden.mix);
+      await pumpEventQueue();
+      await press(SoundsActivityAction.pause);
+      player.hold = Completer()..future.ignore();
+      player.hold!.completeError(StateError('x'));
+      await press(SoundsActivityAction.play);
+      player.hold = null;
+      await press(SoundsActivityAction.play);
+      expect(player.playback.status, SoundPlaybackStatus.playing);
+      await cubit.close();
+    });
+
     test('Stop removes them at once and stops them', () async {
       final cubit = create();
       player.playback = _playing(nightGarden.mix);
