@@ -16,9 +16,20 @@ interface to `forge_sleep`.
 - An interruption (a call, another app's audio) pauses it and marks a gap; it
   resumes after. At launch an unfinished log is recovered and flagged
   interrupted.
-- When a night ends, the audio session is put back as the night found it, so
-  nothing after it inherits play-and-record in measurement mode, which plays
-  quiet.
+- On iOS it records in measurement mode, which plays the app's own sounds far
+  below their level. So while capture's sounds are muted for one
+  (`setSoundsMuted`: the soundscape, a clip, the alarm) the session is in the
+  default mode, and goes back 3 s after the last one. A holder of the mute
+  must therefore be playing from the speaker.
+- The recording comes before the loudness, as an app whose recording stops is
+  suspended and its alarm with it. A refused default mode leaves the night in
+  measurement mode. With the phone locked the mode changes only if the
+  recording ran on through the last change (every Start makes one): else a
+  locked phone keeps the mode it has, so an alarm rings quietly, and after
+  sounds that ended nothing is cut until the app is opened.
+- Epochs with the app's own sounds are marked `playing`: their levels stay out
+  of the noise floor and the night's mean noise.
+- When a night ends, the audio session is put back as the night found it.
 
 ## Sounds of the night
 

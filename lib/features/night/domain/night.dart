@@ -118,8 +118,8 @@ class WakeAlarm extends Equatable {
 
 /// What a phone night heard, kept in its summary so a night restored
 /// without its events still has it: minutes of snoring, coughs, stretches
-/// of talking, and the mean of its epochs' sound levels in dBFS (null
-/// without epochs).
+/// of talking, and the mean sound level in dBFS of its epochs without the
+/// app's own sounds (null without any).
 class SoundSummary extends Equatable {
   const SoundSummary({
     required this.snoringMinutes,

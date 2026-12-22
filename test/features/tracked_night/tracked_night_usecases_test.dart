@@ -92,7 +92,6 @@ void main() {
   late MockSunOfDay sun;
   late _TonightTags tonightTags;
   late FakeNightPlays plays;
-  late FakePlayer player;
   late _MockTrainingHold training;
   late _MockDropReplaced dropReplaced;
   late _MockRecordNightKept recordKept;
@@ -127,7 +126,6 @@ void main() {
     lock = NightSoundsLock();
     tonightTags = _TonightTags();
     plays = FakeNightPlays();
-    player = FakePlayer();
     training = _MockTrainingHold();
     when(() => training.hold(any(), any())).thenAnswer((_) async {});
     when(() => training.release(any())).thenAnswer((_) async {});
@@ -233,7 +231,7 @@ void main() {
     });
 
     StartNight startNight() =>
-        StartNight(capture, setAlarm, alarm, tonightTags, holdSounds, player);
+        StartNight(capture, setAlarm, alarm, tonightTags, holdSounds);
 
     test('sets the alarm, then starts capture', () async {
       expect((await startNight()((alarm: plan, tags: {}))).isOk, isTrue);
@@ -253,13 +251,6 @@ void main() {
           .thenAnswer((_) async => const Err(UnknownFailure('audio')));
       await startNight()((alarm: plan, tags: {}));
       verifyNever(() => holdSounds());
-      expect(player.calls, isEmpty);
-    });
-
-    test('plays the sounds at the night\'s level, set or not', () async {
-      player.result = const Err(UnknownFailure('x'));
-      expect((await startNight()((alarm: plan, tags: {}))).isOk, isTrue);
-      expect(player.calls, ['setNightLevel true']);
     });
 
     test("keeps the tags with the session's log name", () async {
@@ -362,7 +353,6 @@ void main() {
       training,
       dropReplaced,
       recordKept,
-      player,
       now: () => now,
     );
 
@@ -483,11 +473,12 @@ void main() {
       expect(ended.night.updatedAt, now);
       verifyInOrder([() => capture.stop(), () => capture.readLog(path)]);
       verify(() => nights.save(ended.night)).called(1);
-      expect(player.calls, ['setNightLevel false']);
     });
 
-    test('keeps its sounds and their summary with the night', () async {
+    test('keeps its sounds and their summary with the night, the noise '
+        'without what the app played', () async {
       final log = nightLog(
+        playing: 30,
         events: [
           soundLine('snoring', seconds: 15),
           soundLine('snoring', at: 4000, seconds: 14),
@@ -912,37 +903,14 @@ void main() {
           .thenAnswer((_) async => const Err(UnknownFailure('x')));
       expect((await endNight()()).failureOrNull, isA<UnknownFailure>());
       verifyNever(() => capture.readLog(any()));
-      expect(player.calls, ['setNightLevel false', 'setNightLevel true']);
-    });
-
-    test('plays the sounds as mixed before capture stops', () async {
-      when(() => capture.readLog(path)).thenAnswer((_) async => Ok(nightLog()));
-      dayHolds(null);
-      when(() => capture.stop()).thenAnswer((_) async {
-        expect(player.calls, ['setNightLevel false']);
-        return const Ok(null);
-      });
-      expect((await endNight()()).isOk, isTrue);
-      expect(player.calls, ['setNightLevel false']);
     });
   });
 
   group('DiscardNight', () {
     test('cancels the alarm, then discards the session', () async {
       when(() => capture.discard()).thenAnswer((_) async => const Ok(null));
-      expect((await DiscardNight(capture, alarm, player)()).isOk, isTrue);
+      expect((await DiscardNight(capture, alarm)()).isOk, isTrue);
       verifyInOrder([() => alarm.cancel(), () => capture.discard()]);
-      expect(player.calls, ['setNightLevel false']);
-    });
-
-    test('a night not discarded records on at its level', () async {
-      when(() => capture.discard())
-          .thenAnswer((_) async => const Err(UnknownFailure('x')));
-      expect(
-        (await DiscardNight(capture, alarm, player)()).failureOrNull,
-        isA<UnknownFailure>(),
-      );
-      expect(player.calls, ['setNightLevel false', 'setNightLevel true']);
     });
   });
 

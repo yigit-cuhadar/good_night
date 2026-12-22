@@ -31,9 +31,8 @@ it passes; a failure becomes an item under `SPEC.md` › Open.
   from the lock screen starts them again, then Stop.
 - Stop on a sounds' card left by a killed app removes it at once (the
   Runner's own `SoundsActions.end()`; on the simulator Dart's clear hid it).
-- The alarm's loudness while capturing (if too quiet, `mode: .default` in
-  `forge_night_capture`), and whether Bluetooth headphones take it when
-  capture is not running.
+- The alarm on a locked phone rings as loud during a night as without one, and
+  whether Bluetooth headphones take it when capture is not running.
 
 **Health and Apple Watch**
 - A watch night in the Journal and its report (REM lane, Sources, vitals),
@@ -84,9 +83,11 @@ it passes; a failure becomes an item under `SPEC.md` › Open.
 - Night setup's mixer sheet (the grabber and title band drag it closed or
   back open; the chips, orbs and controls never move it), Sleep mode's
   control with the time left, the report's shaded lane the next morning.
-- By ear, sounds playing when Start is pressed sound as loud after it as
-  before, and again once the night ends; a loud mix at full volume does not
-  distort (`iosNightLevel`).
+- By ear, sounds playing when Start is pressed, and sounds started during a
+  night, are as loud as without one, and again once it ends. The phone's log
+  of `forge_night_capture` says "The microphone ran on through the change"
+  after every `Audio session changed`, also when the timer ends with the phone
+  locked, and the night log has no `gap` line.
 - By ear, a scatter sound's gaps at frequency 1 and 5; by hand, tap against
   drag and the pinch; the tab's frame rate; the crossfade between scenes.
 - The library offline: a first launch (the line, "Gathering the night's

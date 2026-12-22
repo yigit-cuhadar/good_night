@@ -30,7 +30,7 @@ class TrackedNightModule implements FeatureModule {
       ..registerLazySingleton<TonightTagsRepository>(
         () => DriftTonightTagsRepository(sl()),
       )
-      ..registerFactory(() => StartNight(sl(), sl(), sl(), sl(), sl(), sl()))
+      ..registerFactory(() => StartNight(sl(), sl(), sl(), sl(), sl()))
       ..registerFactory(() => AlarmNotificationsRefused(sl()))
       ..registerFactory(() => AskAlarmNotifications(sl(), sl()))
       ..registerFactory(() => GetNightStart(sl()))
@@ -52,10 +52,9 @@ class TrackedNightModule implements FeatureModule {
           sl(),
           sl(),
           sl(),
-          sl(),
         ),
       )
-      ..registerFactory(() => DiscardNight(sl(), sl(), sl()))
+      ..registerFactory(() => DiscardNight(sl(), sl()))
       ..registerFactory(() => SmartWake(sl(), sl()))
       ..registerFactory(
         () => RecordRecoveredNights(
