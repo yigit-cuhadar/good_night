@@ -159,7 +159,9 @@ A catalog update must never leave a mix that played offline without its files:
 - The alarm stops them as it starts to ring (`StopSoundsForAlarm`); a timer's
   fade already running ends them itself. A snooze stays silent (the owner's
   choice): their card is gone and Sleep mode hides its control while the
-  alarm rings or is snoozed.
+  alarm rings or is snoozed. Only a card paused on the lock screen before the
+  ring stays; Play on it is the user's own press, so they sound in the snooze
+  and stop at the next ring.
 - The hold also keeps them at their mixed level on iOS (`spec/night-capture.md`
   › The session).
 - When they played is kept for that night's log in the settings row
