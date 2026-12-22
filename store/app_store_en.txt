@@ -1,9 +1,9 @@
 App Store listing, English (en-US), for version 1.0. Enter it with that
 version and the screenshots of design/canvas/store-screenshots.html. The
-keywords repeat no word of the name or subtitle: the App Store already
-matches those. The App Privacy answers and the age rating are in
-store/app_store_declarations.txt. The URLs go live with the legal pages
-(SPEC, Open › Waits on the owner).
+keywords repeat no word of the name or subtitle, as the App Store already
+matches those, except "sleep", which the owner keeps. The App Privacy answers
+and the age rating are in store/app_store_declarations.txt. The URLs go live
+with the legal pages (SPEC, Open › Waits on the owner).
 
 Limits: name 30, subtitle 30, promotional text 170, keywords 100 (commas,
 no spaces after them), description 4000, subscription description 55.
@@ -15,7 +15,7 @@ SUBTITLE
 Smart alarm & snore recorder
 
 KEYWORDS
-snoring,music,relax,white,noise,rain,sounds,cycle,stages,score,bedtime,insights,calm,journal,rem
+sleep,snoring,music,relax,white,noise,rain,sounds,cycle,stages,score,bedtime,calm,journal,rem
 
 PROMOTIONAL TEXT
 Put your phone on the bed. In the morning, see how you slept and what the room heard, and wake in your lightest sleep with a gently rising alarm.

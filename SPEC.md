@@ -9,16 +9,17 @@ has it.
 - **State**: every v1 feature is built and on main; none is released. What has
   not been seen working yet is in `spec/checks.md`, most of it waiting for a
   night on the owner's iPhone.
-- **TestFlight**: build 178 (1.0.0) is with the internal group and attached
-  to version 1.0.0.
+- **TestFlight**: build 201 (1.0.0) is with the internal group and attached
+  to version 1.0.0, which is not submitted yet.
 - **Backend**: prod is set up as dev, but for `sendSupportReply` and a
   sound model (`spec/release.md` › Prod, still to do).
 - **Next**:
-  1. Sending 1.0.0 to App Review (Open › An agent can do now). The owner has
-     already said to submit it once everything is filled.
+  1. Sending 1.0.0 to App Review (Open › An agent can do now), once the owner
+     has checked build 201 on the iPhone. They have already said to submit it
+     once everything is filled.
   2. Tune `forge_sleep` on the owner's noted nights.
-- **Waits on the owner**: nights on the iPhone, the legal review (Open › Waits
-  on the owner).
+- **Waits on the owner**: build 201's checks and nights on the iPhone, the
+  legal review (Open › Waits on the owner).
 - **Waits outside**: Apple's trader verification, Google Play's closed test
   (Open › Waits outside).
 
@@ -43,6 +44,7 @@ wake in a light phase, check in and read the report.
   term from its keywords (the goal is as many downloads as possible). The
   subtitle is "Smart alarm & snore recorder" in its locale's words.
   The en-US name keeps its 6 free characters: no word worth them fits.
+  The en-US keywords keep "sleep", though the name has it (the owner's call).
 - App Store licence: the app's own Terms (`legal/terms.html`, with Apple's
   minimum EULA terms in section 11) as the custom EULA, for every territory.
 - App Store offer codes: none for now (the owner); when a channel needs them,
@@ -236,11 +238,11 @@ Everything still open, each item once; an item goes when done.
 ### An agent can do now
 
 - **Sending 1.0.0 to App Review**, in this order:
-  1. The store screenshots' upload, below. A change to the app after build
-     178 needs a new build from `main` (the forge's `tools/ios_upload.sh`,
-     GoodNight's own RevenueCat key, `spec/release.md`), attached in its
-     place.
-  2. Only once the screenshots are in: on the website, Add for Review on the
+  1. The owner's checks of build 201 on the iPhone (`spec/checks.md` › On the
+     owner's iPhone). A change to the app after it needs a new build from
+     `main` (the forge's `tools/ios_upload.sh`, GoodNight's own RevenueCat
+     key, `spec/release.md`), attached in its place.
+  2. Only after them: on the website, Add for Review on the
      version and on each of the two subscriptions' own pages, so all three
      stand in one draft submission (a first subscription goes only with a new
      version, whose page has no section for it; the API cannot do it). The
@@ -257,22 +259,18 @@ Everything still open, each item once; an item goes when done.
      Apple takes it only for a released app, and it can be edited but not
      withdrawn).
 - **App Store Connect, what is left** (everything else is entered): the
-  Finnish description, reworded in `store/app_store_fi.txt` since it was
-  entered (the forge's `tools/asc_listing.py`); the three custom product
-  pages (`store/custom_product_pages.json`, drafts with
-  their texts in 50 locales) need their screenshots, then keywords once a
+  three custom product pages (`store/custom_product_pages.json`, drafts with
+  their texts in 50 locales) need their screenshots, which the owner has not
+  approved yet (`workflow/store-screenshots.md`), then keywords once a
   version is live (Apple takes them only from a live version's keywords),
   then a submission. TestFlight's What to Test goes with each build. After
   approval: the offers below, the cancel page's retention message, product
   page optimization. No privacy choices URL (no such page); no app preview
   video; no in-app event until there is something timely in the app (the
   first major update), as Apple's guidelines take no app launch.
-- **Store screenshots**: the captures in all 33 languages and the 36 composed
-  sets are done, approved by the owner, and on branch `store-assets`. Left: the
-  upload to version 1.0.0, with the owner's go-ahead, by the Upload section of
-  `workflow/store-screenshots.md`. Neither store takes a version or a listing
-  without screenshots. The header and search image are set on 1.0.0
-  and go to App Review with it.
+- **Google Play's screenshots and feature graphic** are not drawn, and Play
+  takes no listing without them. The App Store's are too tall for it
+  (`workflow/store-screenshots.md` › Ask the owner).
 - **Seen while capturing, not looked into**: every launch logs "guard:
   TimeoutException after 0:00:20", by the code most likely forge_sun's
   rough location fix on a simulator without a location, so the sky may come
