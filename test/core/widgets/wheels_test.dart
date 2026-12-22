@@ -211,6 +211,130 @@ void main() {
     });
   });
 
+  group('two columns turned at once', () {
+    /// Both first columns by two rows, each crossing its rows in the same
+    /// frames as the other.
+    Future<void> turnBoth(WidgetTester tester, int first, int second) async {
+      final fingers = [
+        for (final (pointer, column) in [(11, first), (12, second)])
+          await tester.startGesture(
+            tester.getCenter(find.byType(GnWheelColumn).at(column)),
+            pointer: pointer,
+          ),
+      ];
+      for (final step in [20.0, 40.0]) {
+        for (final finger in fingers) {
+          await finger.moveBy(Offset(0, -step));
+        }
+        await tester.pump();
+      }
+      for (final finger in fingers) {
+        await finger.up();
+      }
+      await tester.pumpAndSettle();
+    }
+
+    int row(WidgetTester tester, int column) =>
+        (tester
+                    .widget<ListWheelScrollView>(
+                      find.byType(ListWheelScrollView).at(column),
+                    )
+                    .controller!
+                as FixedExtentScrollController)
+            .selectedItem;
+
+    testWidgets('both keep their rows on the time wheel', (tester) async {
+      var value = const TimeOfDay(hour: 7, minute: 0);
+      await tester.pumpWidget(
+        gnHarness(
+          StatefulBuilder(
+            builder: (context, setState) => GnTimeWheel(
+              value: value,
+              onChanged: (t) => setState(() => value = t),
+            ),
+          ),
+        ),
+      );
+      await turnBoth(tester, 0, 1);
+      expect(value, TimeOfDay(hour: row(tester, 0), minute: 10));
+      expect((row(tester, 0), row(tester, 1)), (9, 2));
+    });
+
+    testWidgets('AM and PM keep theirs beside the hour', (tester) async {
+      var value = const TimeOfDay(hour: 7, minute: 0);
+      await tester.pumpWidget(
+        gnHarness(
+          use24h: false,
+          StatefulBuilder(
+            builder: (context, setState) => GnTimeWheel(
+              value: value,
+              onChanged: (t) => setState(() => value = t),
+            ),
+          ),
+        ),
+      );
+      await turnBoth(tester, 0, 2);
+      expect(value, const TimeOfDay(hour: 21, minute: 0));
+      expect((row(tester, 0), row(tester, 2)), (9, 1));
+    });
+
+    testWidgets('both keep their rows on the duration wheel', (tester) async {
+      var value = const Duration(hours: 7);
+      await tester.pumpWidget(
+        gnHarness(
+          StatefulBuilder(
+            builder: (context, setState) => GnDurationWheel(
+              value: value,
+              min: const Duration(hours: 4),
+              max: const Duration(hours: 12),
+              onChanged: (d) => setState(() => value = d),
+            ),
+          ),
+        ),
+      );
+      await turnBoth(tester, 0, 1);
+      expect(value, const Duration(hours: 9, minutes: 10));
+      expect((row(tester, 0), row(tester, 1)), (5, 2));
+    });
+  });
+
+  testWidgets('a rebuild with an older value moves nothing while a column '
+      'turns, and the wheel shows the value once it rests', (tester) async {
+    var held = const TimeOfDay(hour: 7, minute: 0);
+    final picked = <TimeOfDay>[];
+    late StateSetter rebuild;
+    await tester.pumpWidget(
+      gnHarness(
+        StatefulBuilder(
+          builder: (context, setState) {
+            rebuild = setState;
+            return GnTimeWheel(value: held, onChanged: picked.add);
+          },
+        ),
+      ),
+    );
+    final finger = await tester.startGesture(
+      tester.getCenter(find.byType(GnWheelColumn).at(0)),
+    );
+    await finger.moveBy(const Offset(0, -20));
+    await finger.moveBy(const Offset(0, -20));
+    await tester.pump();
+    expect(picked.last, const TimeOfDay(hour: 8, minute: 0));
+    // Older than the pick, and not even the value it had.
+    rebuild(() => held = const TimeOfDay(hour: 7, minute: 30));
+    await tester.pump();
+    await finger.moveBy(const Offset(0, -40));
+    await tester.pump();
+    expect(picked.last, const TimeOfDay(hour: 9, minute: 0));
+
+    await finger.up();
+    await tester.pumpAndSettle();
+    final hours = tester.widget<GnWheelColumn>(
+      find.byType(GnWheelColumn).at(0),
+    );
+    expect(hours.selected, 7);
+  });
+
   testWidgets('the limit line is read out only while shown, and keeps its '
       'room', (tester) async {
     final semantics = tester.ensureSemantics();

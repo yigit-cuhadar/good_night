@@ -77,7 +77,8 @@
   clock brings it within reach; it is never shortened silently.
 - No wheel in the app turns back by itself: hour and minute are set one after
   the other, so only the whole time is judged. While it cannot be used, a line
-  under the wheel says why and Save is off (`GnLimitLine`).
+  under the wheel says why and Save is off (`GnLimitLine`); on onboarding's
+  page it stands over Continue, in sight on a small phone.
 - With the alarm on, Start first asks for notifications if never asked, before
   the microphone. Refused, then or before, a sheet offers Turn on (the app's
   page in Settings; the night does not start) and Start anyway, which sets the

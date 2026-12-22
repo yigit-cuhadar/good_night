@@ -185,7 +185,7 @@ class _TonightState extends State<_Tonight> {
                         source: _source(state.measurement, l10n),
                         // The stored targets first, so a pick never
                         // starts from the defaults.
-                        onBedTap: !state.targetsKnown
+                        onBedTap: !(state.targetsKnown && state.bedKnown)
                             ? null
                             : () async {
                                 final cubit = context.read<TonightCubit>();

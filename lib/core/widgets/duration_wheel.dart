@@ -28,33 +28,41 @@ class GnDurationWheel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final firstHour = min.inHours;
-    final steps = (value.inMinutes / _minuteStep).round();
-    final hour = steps ~/ _perHour;
-    final minuteIndex = steps % _perHour;
-
-    void change(int hours, int minuteIdx) =>
-        onChanged(Duration(hours: hours, minutes: minuteIdx * _minuteStep));
-
-    return GnWheelFrame(
-      children: [
-        GnWheelColumn(
-          semanticLabel: context.l10n.coreHours,
-          count: max.inHours - firstHour + 1,
-          loop: false,
-          labelOf: (i) => (firstHour + i).toString(),
-          selected: hour - firstHour,
-          onSelected: (i) => change(firstHour + i, minuteIndex),
-        ),
-        GnWheelText(context.l10n.coreHoursUnit, unit: true),
-        GnWheelColumn(
-          semanticLabel: context.l10n.coreMinutes,
-          count: _perHour,
-          labelOf: (i) => (i * _minuteStep).toString().padLeft(2, '0'),
-          selected: minuteIndex,
-          onSelected: (i) => change(hour, i),
-        ),
-        GnWheelText(context.l10n.coreMinutesUnit, unit: true),
-      ],
+    return GnWheel<Duration>(
+      value: value,
+      onChanged: onChanged,
+      columns: (value, change) {
+        final (hour, minuteIndex) = _rows(value);
+        return [
+          GnWheelColumn(
+            semanticLabel: context.l10n.coreHours,
+            count: max.inHours - firstHour + 1,
+            loop: false,
+            labelOf: (i) => (firstHour + i).toString(),
+            selected: hour - firstHour,
+            onSelected: (i) =>
+                change((now) => _length(firstHour + i, _rows(now).$2)),
+          ),
+          GnWheelText(context.l10n.coreHoursUnit, unit: true),
+          GnWheelColumn(
+            semanticLabel: context.l10n.coreMinutes,
+            count: _perHour,
+            labelOf: (i) => (i * _minuteStep).toString().padLeft(2, '0'),
+            selected: minuteIndex,
+            onSelected: (i) => change((now) => _length(_rows(now).$1, i)),
+          ),
+          GnWheelText(context.l10n.coreMinutesUnit, unit: true),
+        ];
+      },
     );
   }
+
+  /// The hour and the minutes' row that show [length].
+  static (int, int) _rows(Duration length) {
+    final steps = (length.inMinutes / _minuteStep).round();
+    return (steps ~/ _perHour, steps % _perHour);
+  }
+
+  static Duration _length(int hours, int minuteIndex) =>
+      Duration(hours: hours, minutes: minuteIndex * _minuteStep);
 }

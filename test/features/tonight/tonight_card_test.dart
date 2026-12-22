@@ -157,7 +157,10 @@ void main() {
           ..add(22 * 60 + 15);
         await pumpEventQueue();
       },
-      verify: (cubit) => expect(cubit.state.bedTime, 22 * 60 + 15),
+      verify: (cubit) {
+        expect(cubit.state.bedTime, 22 * 60 + 15);
+        expect(cubit.state.bedKnown, isTrue);
+      },
     );
 
     test('the smart window is the one the bed was counted with', () {
@@ -181,6 +184,7 @@ void main() {
 
     test('starts on the default bed time, not wake less the goal (23:00)', () {
       expect(TonightState().bedTime, 22 * 60 + 30);
+      expect(TonightState().bedKnown, isFalse);
     });
 
     blocTest<TonightCubit, TonightState>(
@@ -267,7 +271,7 @@ void main() {
           await cubit.setBed(23 * 60);
           await pumpEventQueue();
         },
-        expect: () => [TonightState(bedTime: 23 * 60)],
+        expect: () => [TonightState(bedTime: 23 * 60, bedKnown: true)],
         verify: (_) => verify(() => saveBedTime(23 * 60)).called(1),
       );
 

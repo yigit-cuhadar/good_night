@@ -71,6 +71,14 @@ class _SleepSoFarStepState extends State<SleepSoFarStep> {
       title: l10n.onboardingUsualSleepTitle,
       subtitle: l10n.onboardingUsualSleepSubtitle,
       onContinue: bedOffered && wakeOffered ? next : null,
+      // The same room for both, the bed's first.
+      note: Stack(
+        alignment: Alignment.topCenter,
+        children: [
+          GnLimitLine(_bedLimit(context), shown: !bedOffered),
+          GnLimitLine(_wakeLimit(context), shown: bedOffered && !wakeOffered),
+        ],
+      ),
       children: [
         GnBanner.info(message: l10n.onboardingNoHistory(store)),
         const SizedBox(height: 12),
@@ -93,15 +101,6 @@ class _SleepSoFarStepState extends State<SleepSoFarStep> {
                 onChanged: (wake) => setState(() => _wake = wake),
               ),
             ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        // The same room for both, the bed's first.
-        Stack(
-          alignment: Alignment.topCenter,
-          children: [
-            GnLimitLine(_bedLimit(context), shown: !bedOffered),
-            GnLimitLine(_wakeLimit(context), shown: bedOffered && !wakeOffered),
           ],
         ),
         const SizedBox(height: 12),

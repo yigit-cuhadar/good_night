@@ -12,6 +12,74 @@ import '../design/design.dart';
 const double gnWheelHeight = 200;
 const double gnWheelRow = 40;
 
+/// A wheel whose columns make up one [value], in a [GnWheelFrame]. Two
+/// columns can turn at once and pick a row in the same frame, so a pick
+/// changes the value as it is by then, not as it was last built. While a
+/// column turns, a rebuild with an older [value] moves nothing; once all
+/// rest, the wheel shows [value].
+class GnWheel<T> extends StatefulWidget {
+  const GnWheel({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    required this.columns,
+  });
+
+  final T value;
+  final ValueChanged<T> onChanged;
+
+  /// The frame's children for a value. A column's pick calls `change` with
+  /// what it makes of the value now.
+  final List<Widget> Function(T value, void Function(T Function(T now)) change)
+  columns;
+
+  @override
+  State<GnWheel<T>> createState() => _GnWheelState<T>();
+}
+
+class _GnWheelState<T> extends State<GnWheel<T>> {
+  final _frame = GlobalKey<_GnWheelFrameState>();
+  late T _value = widget.value;
+
+  bool get _turning =>
+      _frame.currentState?._columns.any((column) => column._scrolling) ?? false;
+
+  @override
+  void didUpdateWidget(GnWheel<T> old) {
+    super.didUpdateWidget(old);
+    if (!_turning) _value = widget.value;
+  }
+
+  void _change(T Function(T now) next) {
+    setState(() => _value = next(_value));
+    widget.onChanged(_value);
+  }
+
+  bool _onEnd(ScrollEndNotification _) {
+    _afterFrame(() {
+      if (!mounted || _turning || _value == widget.value) return;
+      setState(() => _value = widget.value);
+    });
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      NotificationListener<ScrollEndNotification>(
+        onNotification: _onEnd,
+        child: GnWheelFrame(
+          key: _frame,
+          children: widget.columns(_value, _change),
+        ),
+      );
+}
+
+/// Runs [then] after a frame, one asked for here: a finger lifted right on a
+/// row ends its scroll without any.
+void _afterFrame(VoidCallback then) => WidgetsBinding.instance
+  ..addPostFrameCallback((_) => then())
+  ..ensureVisualUpdate();
+
 /// The look shared by the time and duration wheels: columns centred on a
 /// sunken band that marks the chosen row. A vertical drag anywhere on it
 /// turns the column nearest the finger, never the page around it.
@@ -166,6 +234,10 @@ class _GnWheelColumnState extends State<GnWheelColumn> {
       FixedExtentScrollController(initialItem: widget.selected);
   bool _scrolling = false;
   bool _moving = false;
+
+  /// The row last picked, which [GnWheelColumn.selected] follows in the
+  /// next build.
+  late int _picked = widget.selected;
   _GnWheelFrameState? _frame;
 
   @override
@@ -198,6 +270,7 @@ class _GnWheelColumnState extends State<GnWheelColumn> {
   @override
   void didUpdateWidget(GnWheelColumn old) {
     super.didUpdateWidget(old);
+    _picked = widget.selected;
     if (!_scrolling) _sync();
   }
 
@@ -206,6 +279,7 @@ class _GnWheelColumnState extends State<GnWheelColumn> {
 
   void _sync() {
     if (!_controller.hasClients || _moving) return;
+    _picked = widget.selected;
     final current = _controller.selectedItem;
     if (_indexOf(current) == widget.selected) return;
     var diff = widget.selected - _indexOf(current);
@@ -226,7 +300,8 @@ class _GnWheelColumnState extends State<GnWheelColumn> {
   void _changed(int item) {
     if (_moving) return;
     final index = _indexOf(item);
-    if (index == widget.selected) return;
+    if (index == _picked) return;
+    _picked = index;
     unawaited(HapticsScope.of(context).play(const SelectionTick()));
     widget.onSelected(index);
   }
@@ -236,7 +311,7 @@ class _GnWheelColumnState extends State<GnWheelColumn> {
       _scrolling = true;
     } else if (n is ScrollEndNotification) {
       _scrolling = false;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
+      _afterFrame(() {
         if (mounted) _sync();
       });
     }

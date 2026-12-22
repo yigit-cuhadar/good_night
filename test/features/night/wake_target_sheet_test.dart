@@ -43,4 +43,61 @@ void main() {
     await tester.pumpAndSettle();
     expect(saved, 12 * 60);
   });
+
+  testWidgets('minutes flung while the hour still turns leave the hour where '
+      'it goes', (tester) async {
+    int hourRow() =>
+        (tester
+                    .widget<ListWheelScrollView>(
+                      find.byType(ListWheelScrollView).first,
+                    )
+                    .controller!
+                as FixedExtentScrollController)
+            .selectedItem;
+
+    for (var gap = 3; gap <= 30; gap += 3) {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(
+        gnHarness(
+          Builder(
+            builder: (context) => TextButton(
+              onPressed: () => pickWakeTarget(context, 5 * 60),
+              child: const Text('Open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      Future<void> frame() => tester.pump(const Duration(milliseconds: 16));
+      await tester.fling(
+        find.byType(GnWheelColumn).at(0),
+        const Offset(0, -80),
+        1300,
+      );
+      for (var i = 0; i < gap; i++) {
+        await frame();
+      }
+      await tester.fling(
+        find.byType(GnWheelColumn).at(1),
+        const Offset(0, -80),
+        3000,
+      );
+      var furthest = hourRow();
+      for (var i = 0; i < 150; i++) {
+        await frame();
+        if (hourRow() > furthest) furthest = hourRow();
+      }
+      await tester.pumpAndSettle();
+      expect(
+        hourRow(),
+        furthest,
+        reason: 'the minutes flung after $gap frames',
+      );
+      expect(
+        tester.widget<GnTimeWheel>(find.byType(GnTimeWheel)).value.hour,
+        furthest % 24,
+      );
+    }
+  });
 }

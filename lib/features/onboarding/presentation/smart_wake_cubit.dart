@@ -125,16 +125,13 @@ class SmartWakeCubit extends Cubit<SmartWakeState> {
     );
   }
 
-  /// [wake] in minutes after midnight, pulled into the wakes offered.
+  /// [wake] in minutes after midnight, one offered ([UserTargets.offersWake]).
   void setWake(int wake) {
     final targets = state.targets;
     if (targets == null || state.saving) return;
     emit(
       state.copyWith(
-        targets: UserTargets(
-          goalMinutes: targets.goalMinutes,
-          wakeTime: _offered(wake),
-        ),
+        targets: UserTargets(goalMinutes: targets.goalMinutes, wakeTime: wake),
       ),
     );
   }
