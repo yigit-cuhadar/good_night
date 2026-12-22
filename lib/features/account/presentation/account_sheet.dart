@@ -133,8 +133,8 @@ class SignedInAccountCard extends StatelessWidget {
 }
 
 /// Signs out once: the page stays until the new guest is created (the
-/// router's `isUserChanging`), and a second sign-out then could end that
-/// guest's session.
+/// router's `isUserChanging`), the row disabled meanwhile, as a second
+/// sign-out could end that guest's session. Failed, it can be tried again.
 class _SignOutRow extends StatefulWidget {
   const _SignOutRow();
 
@@ -146,14 +146,17 @@ class _SignOutRowState extends State<_SignOutRow> {
   bool _signingOut = false;
 
   Future<void> _signOut() async {
-    if (_signingOut) return;
-    _signingOut = true;
+    setState(() => _signingOut = true);
     // Logged before, under the account signing out.
     unawaited(context.read<Analytics>().signOut());
-    _signingOut = (await context.read<AuthCubit>().signOut()).isOk;
+    final result = await context.read<AuthCubit>().signOut();
+    if (mounted && !result.isOk) setState(() => _signingOut = false);
   }
 
   @override
-  Widget build(BuildContext context) =>
-      GnListRow(title: context.l10n.accountSignOut, onTap: _signOut);
+  Widget build(BuildContext context) => GnListRow(
+    title: context.l10n.accountSignOut,
+    enabled: !_signingOut,
+    onTap: _signOut,
+  );
 }
