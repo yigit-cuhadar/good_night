@@ -9,8 +9,8 @@ has it.
 - **State**: every v1 feature is built and on main; none is released. What has
   not been seen working yet is in `spec/checks.md`, most of it waiting for a
   night on the owner's iPhone.
-- **TestFlight**: build 178 (1.0.0) is with the internal group and attached
-  to version 1.0.0.
+- **TestFlight**: build 201 (1.0.0) is with the internal group and attached
+  to version 1.0.0, which is not submitted yet.
 - **Backend**: prod is set up as dev, but for `sendSupportReply` and a
   sound model (`spec/release.md` › Prod, still to do).
 - **Next**:
@@ -43,6 +43,7 @@ wake in a light phase, check in and read the report.
   term from its keywords (the goal is as many downloads as possible). The
   subtitle is "Smart alarm & snore recorder" in its locale's words.
   The en-US name keeps its 6 free characters: no word worth them fits.
+  The en-US keywords keep "sleep", though the name has it (the owner's call).
 - App Store licence: the app's own Terms (`legal/terms.html`, with Apple's
   minimum EULA terms in section 11) as the custom EULA, for every territory.
 - App Store offer codes: none for now (the owner); when a channel needs them,
@@ -237,7 +238,7 @@ Everything still open, each item once; an item goes when done.
 
 - **Sending 1.0.0 to App Review**, in this order:
   1. The store screenshots' upload, below. A change to the app after build
-     178 needs a new build from `main` (the forge's `tools/ios_upload.sh`,
+     201 needs a new build from `main` (the forge's `tools/ios_upload.sh`,
      GoodNight's own RevenueCat key, `spec/release.md`), attached in its
      place.
   2. Only once the screenshots are in: on the website, Add for Review on the

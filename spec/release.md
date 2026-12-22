@@ -10,8 +10,8 @@ ICP filing, a security assessment and an AI content filing), copyright "2026
 Yiğit Çuhadar", "uses third-party content" (the licensed sounds and font), not
 a regulated medical device. App Privacy is published as
 `store/app_store_declarations.txt` says; categories and age rating (4+) come
-from `store/app_store_app_info.json`; the listings of 39 locales are entered
-from `store/`; its 11 store-only locales (`spec/languages.md`) are not yet.
+from `store/app_store_app_info.json`; the listings of all 50 locales
+(`spec/languages.md`) are entered from `store/`.
 New territories are on, Apple silicon Macs and Vision Pro off, the billing
 grace period 16 days for every renewal. After any change of the territories,
 read them back: the website's confirm once switched China on although its box

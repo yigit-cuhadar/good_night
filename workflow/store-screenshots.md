@@ -301,7 +301,7 @@ the folder's content, at its root, and never merges.
      test, merged before anything else;
    - `main` is merged into `store-shots`, the driver build is made again
      and the languages it touched are retaken (`--retake` with them);
-   - a new build of `main` replaces build 178 on version 1.0.0 (the
+   - a new build of `main` replaces the build on version 1.0.0 (the
      forge's `tools/ios_upload.sh`, GoodNight's own RevenueCat key,
      `spec/release.md`), and `SPEC.md`'s TestFlight line follows;
    - the report of the run to the owner lists it. Something odd but not
