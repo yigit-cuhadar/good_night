@@ -304,6 +304,9 @@ Everything still open, each item once; an item goes when done.
 Picked by the owner, none of it built; the looks and what each replaces are in
 `design/decisions.md` › Not built yet.
 
+- **Before the consent text first changes after the release**: compare the
+  stored `healthConsent.version` and show whoever agreed to an older one the
+  consent-only step; today any stored consent counts.
 - **1.0.1, a backup alarm**: AlarmKit (iOS 26), a minute or two after the set
   time, cancelled when the app rings. Tried on the owner's iPhone first; it
   changes `spec/alarm.md` › How it rings.
