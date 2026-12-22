@@ -26,9 +26,11 @@ interface to `forge_sleep`.
   in a direction the recording ran on through before, on the same audio route
   and with no interruption since. Start, and opening the app with nothing
   playing, try both directions, so sounds playing at Start are quiet for about
-  a second. Otherwise a locked phone keeps the mode it has: an alarm then
-  rings quietly, and after sounds that ended the night records and cuts on in
-  the default mode, with a noise floor of its own.
+  a second. Otherwise a locked phone keeps the mode it has: an alarm, or
+  sounds played from the lock screen, are then quiet until the app is opened,
+  and after sounds that ended the night records and cuts on in the default
+  mode, with a noise floor of its own. A change iOS refuses is tried again
+  within 30 seconds, then every minute.
 - When iOS refuses to start the microphone again behind the lock, silence plays
   until it is back or the app is opened, so the app lives, tries every 30
   seconds and rings its alarm. Only then, and not in an interruption: App
