@@ -75,6 +75,7 @@ it passes; a failure becomes an item under `SPEC.md` › Open.
 - Insights on real nights, the Month view's "Days are … than on …" line.
 
 **Soundscapes**
+- A mix saves under a name; touch and hold renames and deletes it.
 - A theme plays on locked with the silent switch on; a 15-minute timer fades
   over 30 s; loops take their crossfade without a click; thunder never repeats
   back to back; First mix changes the bed at once and its pick is the Sounds
