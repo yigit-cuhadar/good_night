@@ -247,6 +247,32 @@ void main() {
     });
   });
 
+  test('a night keeps its Sleep mode when Firebase ends the session, with a '
+      'new guest or without', () {
+    for (final stage in [steps, paywall, done]) {
+      for (final isGuest in [true, false]) {
+        expect(
+          userChangedLocation(
+            onboarding: stage,
+            location: Routes.sleep,
+            guest: isGuest,
+          ),
+          isNull,
+        );
+      }
+      expect(
+        at(Routes.sleep, auth: const Unauthenticated(), stage: stage),
+        isNull,
+      );
+    }
+    for (final entitled in [true, false, null]) {
+      expect(
+        at(Routes.sleep, auth: guest, stage: done, entitled: entitled),
+        isNull,
+      );
+    }
+  });
+
   test("a user change on onboarding's pages moves nothing", () {
     expect(
       userChangedLocation(

@@ -166,6 +166,8 @@ String? gateRedirect(
   };
   final target = switch (auth) {
     AuthUnknown() => Routes.splash,
+    // A night runs on without a user: its page keeps its alarm.
+    Unauthenticated() when location == Routes.sleep => null,
     Unauthenticated() => Routes.startFailed,
     Authenticated() when stage == null || accountDeleted == null =>
       Routes.splash,
@@ -223,12 +225,14 @@ bool _opensBeforeDone(
 /// once onboarding is done, or to the paywall at its stage. In the steps,
 /// the flow stays, and its sign-in moves on to the paywall (Studio › D8 A).
 /// A change made on onboarding's own pages (its sign-in) moves nothing:
-/// the flow goes on from there.
+/// the flow goes on from there. Nor does one during a night (a session
+/// Firebase ended), whose Sleep mode runs its smart wake and its alarm;
+/// leaving it passes [gateRedirect].
 String? userChangedLocation({
   required OnboardingStage? onboarding,
   required String location,
   required bool guest,
-}) => location.startsWith(Routes.onboarding)
+}) => location.startsWith(Routes.onboarding) || location == Routes.sleep
     ? null
     : switch (onboarding) {
         OnboardingStage.steps || null => null,

@@ -133,6 +133,10 @@ class _Kept implements OnboardingRepository {
   }
 
   @override
+  Future<Result<void>> update(Onboarding Function(Onboarding kept) change) =>
+      save(change(now));
+
+  @override
   Stream<Onboarding> watch() async* {
     yield now;
     yield* _changes.stream;
@@ -183,12 +187,17 @@ class _App {
   _App(
     this.tester, {
     AuthUser user = _account,
+    this.authFirst = false,
     OnboardingStage stage = OnboardingStage.done,
     String? consentOwedBy,
   }) : auth = _Auth(user),
        kept = _Kept(stage, consentOwedBy);
 
   final WidgetTester tester;
+
+  /// Whether `AuthCubit` hears of a user before the store's session does;
+  /// the streams promise no order.
+  final bool authFirst;
   final _Auth auth;
   final _Kept kept;
   late final gate = OnboardingGate(WatchOnboarding(kept));
@@ -216,7 +225,17 @@ class _App {
       auth.log.add('push token of ${call.positionalArguments.first} forgotten');
       return const Ok(null);
     });
-    // Bootstrap's order: the store's user follows before the router exists.
+    void followAuth() => cubit = AuthCubit(
+      watchAuthUser: WatchAuthUser(auth),
+      signOut: SignOutForgettingPushToken(
+        auth,
+        GetCurrentUser(auth),
+        forgetPushToken,
+      ),
+      deleteAccount: DeleteAccount(auth),
+      signInAnonymously: SignInAnonymously(auth),
+    );
+    if (authFirst) followAuth();
     final entitlements = EntitlementCubit(
       configure: ConfigurePurchases(store),
       watchEntitlement: WatchEntitlement(store),
@@ -231,16 +250,7 @@ class _App {
       entitlement: entitlements,
     );
     TrialReminderFollower(entitlements, SyncTrialReminder(reminder)).start();
-    cubit = AuthCubit(
-      watchAuthUser: WatchAuthUser(auth),
-      signOut: SignOutForgettingPushToken(
-        auth,
-        GetCurrentUser(auth),
-        forgetPushToken,
-      ),
-      deleteAccount: DeleteAccount(auth),
-      signInAnonymously: SignInAnonymously(auth),
-    );
+    if (!authFirst) followAuth();
     router = buildRouter(
       cubit,
       currentUser: GetCurrentUser(auth),
@@ -280,8 +290,9 @@ class _App {
   /// Onboarding's flow, as its page runs it; the account's consent is read
   /// when [consented] answers.
   Future<OnboardingCubit> openFlow(
-    Completer<Result<StoredProfile>> consented,
-  ) async {
+    Completer<Result<StoredProfile>> consented, {
+    OnboardingStep? opensOn = OnboardingStep.signIn,
+  }) async {
     final notifications = _NotificationAccess();
     when(() => notifications(any())).thenAnswer((_) async => const Ok(true));
     final location = _LocationAccess();
@@ -314,9 +325,10 @@ class _App {
       completing = state.completing;
       if (ended && flow.pastSteps) router.go(Routes.paywall);
     });
-    await flow.load();
+    cubit.stream.listen((_) => flow.accountArrived());
+    unawaited(flow.load());
     await tester.pumpAndSettle();
-    expect(flow.state.step, OnboardingStep.signIn);
+    expect(flow.state.step, opensOn);
     return flow;
   }
 
@@ -495,18 +507,62 @@ void main() {
   });
 
   group('a guest past the steps signs in to an existing account', () {
-    for (final stage in [OnboardingStage.paywall, OnboardingStage.done]) {
-      for (final entitlement in [_App.subscribed, _App.none]) {
-        final who =
-            '${entitlement.isActive ? 'subscribed' : 'lapsed'}, at the '
-            '${stage.name} stage';
-        final next = stage == OnboardingStage.done && entitlement.isActive
-            ? Routes.home
-            : Routes.paywall;
+    for (final (stage, entitlement, authFirst) in [
+      for (final stage in [OnboardingStage.paywall, OnboardingStage.done])
+        for (final entitlement in [_App.subscribed, _App.none])
+          for (final authFirst in [true, false])
+            (stage, entitlement, authFirst),
+    ]) {
+      final who =
+          '${entitlement.isActive ? 'subscribed' : 'lapsed'}, at the '
+          '${stage.name} stage, ${authFirst ? 'auth' : 'the store'} first';
+      final next = stage == OnboardingStage.done && entitlement.isActive
+          ? Routes.home
+          : Routes.paywall;
 
-        testWidgets('$who: the flow stays until its consent is read, and '
-            'not agreed, stays for it', (tester) async {
-          final app = _App(tester, user: _guest, stage: stage);
+      testWidgets('$who: the flow stays until its consent is read, and '
+          'not agreed, stays for it', (tester) async {
+        final app = _App(
+          tester,
+          user: _guest,
+          stage: stage,
+          authFirst: authFirst,
+        );
+        await app.start(_App.none);
+        final consented = Completer<Result<StoredProfile>>();
+        final flow = await app.openFlow(consented);
+        app.moves();
+
+        await app.signInToExisting();
+        unawaited(flow.signedIn());
+        await app.answer('account', entitlement);
+        expect(app.moves(), isEmpty);
+        // Killed now, a relaunch asks for it.
+        expect(app.kept.now.progress.consentOwedBy, _account.id);
+
+        consented.complete(const Ok((consented: false, profile: null)));
+        await tester.pumpAndSettle();
+        expect(app.moves(), isEmpty);
+        expect(flow.state.consentOnly, isTrue);
+
+        await flow.agree();
+        await tester.pumpAndSettle();
+        expect(app.moves(), [next]);
+      });
+
+      testWidgets('$who: agreed before, or unreadable, it goes on', (
+        tester,
+      ) async {
+        for (final read in <Result<StoredProfile>>[
+          const Ok((consented: true, profile: null)),
+          const Err(NetworkFailure()),
+        ]) {
+          final app = _App(
+            tester,
+            user: _guest,
+            stage: stage,
+            authFirst: authFirst,
+          );
           await app.start(_App.none);
           final consented = Completer<Result<StoredProfile>>();
           final flow = await app.openFlow(consented);
@@ -515,44 +571,96 @@ void main() {
           await app.signInToExisting();
           unawaited(flow.signedIn());
           await app.answer('account', entitlement);
-          expect(app.moves(), isEmpty);
-          // Killed now, a relaunch asks for it.
-          expect(app.kept.now.progress.consentOwedBy, _account.id);
-
-          consented.complete(const Ok((consented: false, profile: null)));
-          await tester.pumpAndSettle();
-          expect(app.moves(), isEmpty);
-          expect(flow.state.consentOnly, isTrue);
-
-          await flow.agree();
+          consented.complete(read);
           await tester.pumpAndSettle();
           expect(app.moves(), [next]);
-        });
-
-        testWidgets('$who: agreed before, or unreadable, it goes on', (
-          tester,
-        ) async {
-          for (final read in <Result<StoredProfile>>[
-            const Ok((consented: true, profile: null)),
-            const Err(NetworkFailure()),
-          ]) {
-            final app = _App(tester, user: _guest, stage: stage);
-            await app.start(_App.none);
-            final consented = Completer<Result<StoredProfile>>();
-            final flow = await app.openFlow(consented);
-            app.moves();
-
-            await app.signInToExisting();
-            unawaited(flow.signedIn());
-            await app.answer('account', entitlement);
-            consented.complete(read);
-            await tester.pumpAndSettle();
-            expect(app.moves(), [next]);
-            expect(app.kept.now.progress.consentOwedBy, isNull);
-          }
-        });
-      }
+          expect(app.kept.now.progress.consentOwedBy, isNull);
+        }
+      });
     }
+  });
+
+  testWidgets('its consent read before the store answers, it goes on: a '
+      'lapsed one sees home until then', (tester) async {
+    for (final (stage, moves) in [
+      (OnboardingStage.paywall, [Routes.paywall]),
+      (OnboardingStage.done, [Routes.home, Routes.paywall]),
+    ]) {
+      final app = _App(tester, user: _guest, stage: stage);
+      await app.start(_App.none);
+      final consented = Completer<Result<StoredProfile>>();
+      final flow = await app.openFlow(consented);
+      app.moves();
+
+      await app.signInToExisting();
+      unawaited(flow.signedIn());
+      consented.complete(const Ok((consented: true, profile: null)));
+      await tester.pumpAndSettle();
+      expect(app.front, moves.first);
+      await app.answer('account', _App.none);
+      expect(app.moves(), moves);
+    }
+  });
+
+  testWidgets('killed before its consent was read, a relaunch reads it and '
+      'goes on, asking nothing', (tester) async {
+    for (final (stage, next) in [
+      (OnboardingStage.paywall, Routes.paywall),
+      (OnboardingStage.done, Routes.home),
+    ]) {
+      final app = _App(tester, stage: stage, consentOwedBy: _account.id);
+      await app.start(_App.subscribed);
+      expect(app.front, Routes.onboarding);
+      app.moves();
+      final consented = Completer<Result<StoredProfile>>();
+      final flow = await app.openFlow(consented, opensOn: null);
+      consented.complete(const Ok((consented: true, profile: null)));
+      await tester.pumpAndSettle();
+      expect(flow.state.step, isNull);
+      expect(app.moves(), [next]);
+    }
+  });
+
+  testWidgets('Firebase ends the session during a night: Sleep mode stays '
+      'until the night ends, then onboarding follows', (tester) async {
+    final app = _App(tester);
+    await app.start(_App.subscribed);
+    app.router.go(Routes.sleep);
+    await tester.pumpAndSettle();
+    app.moves();
+
+    app.auth.change(null);
+    await tester.pumpAndSettle();
+    await app.answer('nobody', _App.none);
+    await app.createGuest();
+    await app.answer('guest', _App.none);
+    expect(app.moves(), isEmpty);
+
+    final report = Routes.report(DateTime.utc(2026, 12, 22));
+    app.router.go(report);
+    await tester.pumpAndSettle();
+    app.router.go(Routes.home);
+    await tester.pumpAndSettle();
+    expect(app.moves(), [report, Routes.onboarding]);
+  });
+
+  testWidgets('the same offline, with no guest: Could not start waits for '
+      'the night to end', (tester) async {
+    final app = _App(tester);
+    await app.start(_App.subscribed);
+    app.router.go(Routes.sleep);
+    await tester.pumpAndSettle();
+    app.moves();
+
+    app.auth.change(null);
+    await tester.pumpAndSettle();
+    await app.createGuest(const Err(NetworkFailure()));
+    expect(app.cubit.state, const Unauthenticated());
+    expect(app.moves(), isEmpty);
+
+    app.router.go(Routes.home);
+    await tester.pumpAndSettle();
+    expect(app.moves(), [Routes.startFailed]);
   });
 
   testWidgets('an email change signs the same account back in, before the '
