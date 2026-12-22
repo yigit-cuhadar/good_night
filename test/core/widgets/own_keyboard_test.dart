@@ -106,6 +106,23 @@ void main() {
       );
     });
 
+    testWidgets('a page whose field lost the focus follows the keyboard '
+        'down', (tester) async {
+      useSmallPhone(tester);
+      await tester.pumpWidget(gnHarness(field('Mine')));
+      final body = find.byType(Align).first;
+      double bottom() => tester.getRect(body).bottom;
+      await setKeyboard(tester, gnKeyboard);
+      expect(bottom(), gnSmallPhone.height - gnKeyboard);
+      FocusManager.instance.primaryFocus!.unfocus();
+      await tester.pumpAndSettle();
+      expect(bottom(), gnSmallPhone.height - gnKeyboard);
+      for (final height in [100.0, 0.0]) {
+        await setKeyboard(tester, height);
+        expect(bottom(), gnSmallPhone.height - height);
+      }
+    });
+
     testWidgets('a page makes room for its own field, and again once a '
         'dialog with its own is gone', (tester) async {
       useSmallPhone(tester);

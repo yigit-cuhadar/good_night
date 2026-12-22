@@ -18,6 +18,10 @@ The components are in `lib/core/` and catalogued in `widgetbook/`; picks are in
   (`OwnKeyboard`). Pages get this from the theme's page transitions, the rest
   from `presentGnSheet` and `presentGnDialog`, so a route raised another way
   has to bring its own.
+- `presentGnSheet` opens on the nearest navigator: raised inside a tab, a sheet
+  leaves the tab bar in sight and usable, but a keyboard for it would shrink
+  the tab behind. So a tab asks for text in a dialog, which opens over
+  everything, or on a page of its own.
 - Every scene under a top bar, and every onboarding step, has `TopBarFade`, so
   that Back, Settings and the music button read over the sun or moon.
 
