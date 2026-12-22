@@ -98,7 +98,7 @@ class _Flow extends StatelessWidget {
             context.l10n.onboardingFinishSignInFailed,
             actionLabel: context.l10n.onboardingTryAgain,
             onAction: context.read<OnboardingCubit>().signedIn,
-            error: true,
+            kind: GnSnackbarKind.error,
           ),
           builder: (context, state) {
             final step = state.step;

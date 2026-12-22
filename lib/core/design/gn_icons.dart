@@ -260,4 +260,13 @@ abstract final class GnIcons {
   static const offline = GnIconData(
     '<path d="M8.6 5.7A5.5 5.5 0 0 1 17 9.5a3.8 3.8 0 0 1 2.4 6.8M17 18H7a4.5 4.5 0 0 1-.6-8.96"/><path d="M3 3l18 18"/>',
   );
+
+  /// A snackbar's icons (SB2), bold enough for its small circle: something
+  /// failed, something to know.
+  static const alert = GnIconData(
+    '<path stroke-width="3" d="M12 4.5v9M12 19v.01"/>',
+  );
+  static const notice = GnIconData(
+    '<path stroke-width="3" d="M12 10.5v9M12 5v.01"/>',
+  );
 }

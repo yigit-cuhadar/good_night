@@ -27,7 +27,7 @@ class AlarmSettingsSection extends StatelessWidget {
         state.unreadable
             ? context.l10n.alarmSettingsUnreadable
             : context.l10n.alarmSettingsNotSaved,
-        error: true,
+        kind: GnSnackbarKind.error,
       ),
       builder: (context, state) {
         final cubit = context.read<AlarmSettingsCubit>();

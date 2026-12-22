@@ -50,7 +50,11 @@ class _DeleteAccountView extends StatelessWidget {
           status: DeleteStatus.failed,
           :final failure?,
         )) {
-          showGnSnackbar(context, _failureText(s, failure), error: true);
+          showGnSnackbar(
+            context,
+            _failureText(s, failure),
+            kind: GnSnackbarKind.error,
+          );
         }
       },
       builder: (context, state) {
@@ -115,16 +119,18 @@ class _DeleteAccountView extends StatelessWidget {
                       GnSpace.gutter,
                       GnSpace.md,
                     ),
-                    child: GnButton(
-                      label: partly ? s.finish : title,
-                      kind: GnButtonKind.danger,
-                      fullWidth: true,
-                      busy: deleting,
-                      onPressed: deleting
-                          ? null
-                          : partly
-                          ? cubit.delete
-                          : () => _confirm(context),
+                    child: GnBottomControls(
+                      child: GnButton(
+                        label: partly ? s.finish : title,
+                        kind: GnButtonKind.danger,
+                        fullWidth: true,
+                        busy: deleting,
+                        onPressed: deleting
+                            ? null
+                            : partly
+                            ? cubit.delete
+                            : () => _confirm(context),
+                      ),
                     ),
                   ),
                 ],

@@ -60,7 +60,7 @@ class _SectionState extends State<_Section> {
           state.error!.reading
               ? context.l10n.reminderUnreadable
               : context.l10n.reminderNotSaved,
-          error: true,
+          kind: GnSnackbarKind.error,
         ),
       ),
       BlocListener<ReminderSettingsCubit, ReminderSettingsState>(

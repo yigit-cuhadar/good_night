@@ -65,7 +65,7 @@ class _ConsentStepState extends State<ConsentStep> {
         showGnSnackbar(
           context,
           context.l10n.onboardingConsentFailed,
-          error: true,
+          kind: GnSnackbarKind.error,
         );
       },
       buildWhen: (before, now) =>

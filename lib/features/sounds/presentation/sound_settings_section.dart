@@ -24,7 +24,7 @@ class SoundSettingsSection extends StatelessWidget {
         state.unreadable
             ? context.l10n.soundsSettingsUnreadable
             : context.l10n.soundsSettingsNotSaved,
-        error: true,
+        kind: GnSnackbarKind.error,
       ),
       builder: (context, state) {
         final cubit = context.read<SoundSettingsCubit>();

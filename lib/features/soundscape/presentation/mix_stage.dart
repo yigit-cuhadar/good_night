@@ -136,33 +136,19 @@ Future<void> showMixerSheet(BuildContext context, SoundMixCubit cubit) =>
     presentGnSheet<void>(
       context,
       fixed: true,
-      builder: (sheetContext) {
-        final media = MediaQuery.of(sheetContext);
-        return BlocProvider.value(
-          value: cubit,
-          // The sheet's own messenger, so its notices float over it rather
-          // than behind it on the page's, and above its controls, as on the
-          // tab: the Scaffold places them clear of the bottom view padding.
-          child: MediaQuery(
-            data: media.copyWith(
-              viewPadding: media.viewPadding.copyWith(
-                bottom: media.viewPadding.bottom + MixControls.height,
-              ),
-            ),
-            child: ScaffoldMessenger(
-              child: Scaffold(
-                backgroundColor: Colors.transparent,
-                // `presentGnSheet` makes a keyboard's room.
-                resizeToAvoidBottomInset: false,
-                body: MediaQuery(
-                  data: media,
-                  child: const MixNotices(child: _MixerSheet()),
-                ),
-              ),
-            ),
+      builder: (_) => BlocProvider.value(
+        value: cubit,
+        // The sheet's own messenger, so its notices float over it rather
+        // than behind it on the page's.
+        child: const ScaffoldMessenger(
+          child: Scaffold(
+            backgroundColor: Colors.transparent,
+            // `presentGnSheet` makes a keyboard's room.
+            resizeToAvoidBottomInset: false,
+            body: MixNotices(child: _MixerSheet()),
           ),
-        );
-      },
+        ),
+      ),
     );
 
 class _MixerSheet extends StatelessWidget {

@@ -87,7 +87,7 @@ class _SignInView extends StatelessWidget {
           l10n.onboardingSignInFailed,
           actionLabel: l10n.onboardingTryAgain,
           onAction: context.read<ProviderSignInCubit>().retry,
-          error: true,
+          kind: GnSnackbarKind.error,
         ),
         _ => null,
       },

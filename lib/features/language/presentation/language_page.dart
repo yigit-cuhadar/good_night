@@ -21,8 +21,11 @@ class LanguagePage extends StatelessWidget {
     child: BlocConsumer<LanguageSettingsCubit, LanguageSettingsState>(
       listenWhen: (before, now) =>
           now.failure != null && now.failure != before.failure,
-      listener: (context, _) =>
-          showGnSnackbar(context, context.l10n.languageSaveFailed, error: true),
+      listener: (context, _) => showGnSnackbar(
+        context,
+        context.l10n.languageSaveFailed,
+        kind: GnSnackbarKind.error,
+      ),
       builder: (context, state) {
         final l10n = context.l10n;
         final picked = state.language;

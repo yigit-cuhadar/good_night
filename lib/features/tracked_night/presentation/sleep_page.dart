@@ -175,7 +175,7 @@ class _SleepState extends State<_Sleep>
         showGnSnackbar(
           context,
           context.l10n.trackedNightDiscardFailed,
-          error: true,
+          kind: GnSnackbarKind.error,
         );
       case SleepPhase.asleep || SleepPhase.discarding:
     }
@@ -346,17 +346,22 @@ class _SleepState extends State<_Sleep>
                   left: 24,
                   right: 24,
                   bottom: 44 + MediaQuery.paddingOf(context).bottom / 2,
-                  child: Opacity(
-                    opacity: words,
-                    child: ringing == null
-                        ? GnHoldButton(progress: _hold, onComplete: cubit.held)
-                        : _RingingPills(
-                            alarm: ringing,
-                            canSnooze: state.canSnooze,
-                            hold: _hold,
-                            onSnooze: cubit.snooze,
-                            onStop: cubit.stopAlarm,
-                          ),
+                  child: GnBottomControls(
+                    child: Opacity(
+                      opacity: words,
+                      child: ringing == null
+                          ? GnHoldButton(
+                              progress: _hold,
+                              onComplete: cubit.held,
+                            )
+                          : _RingingPills(
+                              alarm: ringing,
+                              canSnooze: state.canSnooze,
+                              hold: _hold,
+                              onSnooze: cubit.snooze,
+                              onStop: cubit.stopAlarm,
+                            ),
+                    ),
                   ),
                 ),
               ],

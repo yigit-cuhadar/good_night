@@ -81,7 +81,7 @@ class _KeepYourNightsState extends State<_KeepYourNights> {
           AuthFormStatus.failure => showGnSnackbar(
             context,
             context.authStrings.linkFailed,
-            error: true,
+            kind: GnSnackbarKind.error,
           ),
           AuthFormStatus.confirmReplaceGuest => _confirm(),
           // Back to idle after loading: the sign-in went through.

@@ -24,6 +24,10 @@ The components are in `lib/core/` and catalogued in `widgetbook/`; picks are in
   everything, or on a page of its own.
 - Every scene under a top bar, and every onboarding step, has `TopBarFade`, so
   that Back, Settings and the music button read over the sun or moon.
+- A page's bottom controls sit in `GnBottomControls` (`BottomActions` and
+  `AskPanel` have it), or a snackbar covers them.
+- While a screen reader is on, a snackbar with an action stays until used,
+  dismissed or followed by another.
 
 ## Sky and Puff
 
