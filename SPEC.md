@@ -236,10 +236,10 @@ Everything still open, each item once; an item goes when done.
 ### An agent can do now
 
 - **Sending 1.0.0 to App Review**, in this order:
-  1. The upload of the store screenshots, below. A change to the app after
-     build 178 needs a new build from `main` (the forge's
-     `tools/ios_upload.sh`, GoodNight's own RevenueCat key,
-     `spec/release.md`), attached in its place.
+  1. The store screenshots' upload, below. A change to the app after build
+     178 needs a new build from `main` (the forge's `tools/ios_upload.sh`,
+     GoodNight's own RevenueCat key, `spec/release.md`), attached in its
+     place.
   2. Only once the screenshots are in: on the website, Add for Review on the
      version and on each of the two subscriptions' own pages, so all three
      stand in one draft submission (a first subscription goes only with a new
