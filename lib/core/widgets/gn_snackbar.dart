@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/scheduler.dart';
@@ -258,9 +259,11 @@ class SnackbarRingPainter extends CustomPainter {
 }
 
 /// Shows a [GnSnackbar] for four seconds at the page's bottom, above its
-/// [GnBottomControls], the tab bar or the keyboard. The action runs
-/// [onAction] and dismisses it; while a screen reader is on, one with an
-/// action stays until it is used, dismissed or followed by another.
+/// [GnBottomControls], the tab bar or the keyboard. The action dismisses it
+/// and runs [onAction], once at most; it leaves with [context], whose page
+/// the action needs, but for a removal's: that Undo has to work from the
+/// next page too. While a screen reader is on, one with an action stays
+/// until it is used, dismissed or followed by another.
 ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showGnSnackbar(
   BuildContext context,
   String message, {
@@ -269,11 +272,19 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showGnSnackbar(
   VoidCallback? onAction,
 }) {
   final messenger = ScaffoldMessenger.of(context);
-  if (_accessibleNavigation(messenger)) messenger.hideCurrentSnackBar();
-  return messenger.showSnackBar(
+  final queue = _Shown.queues[messenger] ??= [];
+  final shown = _Shown(
+    messenger,
+    hasAction: onAction != null,
+    raisedBy: onAction == null || kind == GnSnackbarKind.removal
+        ? null
+        : context,
+  );
+  if (queue.firstOrNull case final current? when current.held) current.hide();
+  queue.add(shown);
+  final controller = messenger.showSnackBar(
     _FloatingSnackBar(
-      messenger: messenger,
-      time: _ShownTime(),
+      shown: shown,
       card: (remaining) => GnSnackbar(
         message: message,
         kind: kind,
@@ -281,35 +292,52 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showGnSnackbar(
         onAction: onAction == null
             ? null
             : () {
-                messenger.hideCurrentSnackBar();
-                onAction();
+                if (shown.hide()) onAction();
               },
         remaining: remaining,
       ),
-      hasAction: onAction != null,
     ),
     snackBarAnimationStyle: const AnimationStyle(
       duration: Duration(milliseconds: 250),
       reverseDuration: GnMotion.quick,
     ),
   );
+  unawaited(controller.closed.whenComplete(() => queue.remove(shown)));
+  return controller;
 }
 
-/// Read without following it: also asked for outside a build.
-bool _accessibleNavigation(ScaffoldMessengerState messenger) =>
-    messenger.context
-        .getInheritedWidgetOfExactType<MediaQuery>()
-        ?.data
-        .accessibleNavigation ??
-    false;
+/// One snackbar from its call to its end, the same for each page showing it.
+class _Shown {
+  _Shown(this.messenger, {required this.hasAction, required this.raisedBy});
 
-/// When a snackbar's time began, the same for each page showing it.
-class _ShownTime {
+  /// Each messenger's, the one on screen first.
+  static final queues = Expando<List<_Shown>>();
+
+  final ScaffoldMessengerState messenger;
+  final bool hasAction;
+
+  /// It does not outlive this one's element.
+  final BuildContext? raisedBy;
+
   Duration? _start;
+  bool _hidden = false;
+
+  /// Whether it stays past its time: a screen reader is on, and nothing
+  /// waits behind it. Read without following the setting, as it is also
+  /// asked for outside a build.
+  bool get held =>
+      hasAction &&
+      !_hidden &&
+      queues[messenger]!.length == 1 &&
+      (messenger.context
+              .getInheritedWidgetOfExactType<MediaQuery>()
+              ?.data
+              .accessibleNavigation ??
+          false);
 
   static Duration get _now => SchedulerBinding.instance.currentFrameTimeStamp;
 
-  void start() => _start ??= _now;
+  void startTime() => _start ??= _now;
 
   /// The share of [length] gone, from 0 to 1.
   double gone(Duration length) => switch (_start) {
@@ -317,6 +345,14 @@ class _ShownTime {
     final start =>
       ((_now - start).inMicroseconds / length.inMicroseconds).clamp(0, 1),
   };
+
+  /// Sends it away, the one on screen; false when that was done before.
+  bool hide() {
+    if (_hidden) return false;
+    _hidden = true;
+    messenger.hideCurrentSnackBar();
+    return true;
+  }
 }
 
 /// Material's snackbar as the messenger queues, times and announces it,
@@ -325,10 +361,8 @@ class _ShownTime {
 class _FloatingSnackBar extends SnackBar {
   const _FloatingSnackBar({
     super.key,
-    required this.messenger,
-    required this.time,
+    required this.shown,
     required this.card,
-    required this.hasAction,
     super.animation,
   }) : super(
          content: const SizedBox.shrink(),
@@ -336,23 +370,19 @@ class _FloatingSnackBar extends SnackBar {
          duration: const Duration(seconds: 4),
        );
 
-  final ScaffoldMessengerState messenger;
-  final _ShownTime time;
+  final _Shown shown;
   final Widget Function(Animation<double> remaining) card;
-  final bool hasAction;
 
   /// Asked for when its time is up.
   @override
-  bool get persist => hasAction && _accessibleNavigation(messenger);
+  bool get persist => shown.held;
 
   @override
   SnackBar withAnimation(Animation<double> newAnimation, {Key? fallbackKey}) =>
       _FloatingSnackBar(
         key: key ?? fallbackKey,
-        messenger: messenger,
-        time: time,
+        shown: shown,
         card: card,
-        hasAction: hasAction,
         animation: newAnimation,
       );
 
@@ -364,6 +394,7 @@ class _FloatingSnackBarState extends State<SnackBar>
     with SingleTickerProviderStateMixin {
   final _dismissible = UniqueKey();
   late final _bar = widget as _FloatingSnackBar;
+  late final _shown = _bar.shown;
   late final _remaining = AnimationController(
     vsync: this,
     duration: _bar.duration,
@@ -381,6 +412,18 @@ class _FloatingSnackBarState extends State<SnackBar>
   void initState() {
     super.initState();
     _bar.animation!.addStatusListener(_onMoved);
+    if (_shown.raisedBy != null) {
+      WidgetsBinding.instance.addPostFrameCallback(_leaveWithPage);
+    }
+  }
+
+  void _leaveWithPage(Duration _) {
+    if (!mounted) return;
+    if (_shown.raisedBy!.mounted) {
+      WidgetsBinding.instance.addPostFrameCallback(_leaveWithPage);
+    } else {
+      _shown.hide();
+    }
   }
 
   @override
@@ -406,22 +449,22 @@ class _FloatingSnackBarState extends State<SnackBar>
   /// Runs the ring with the messenger's timer, which starts once the card
   /// has come in and no route lies over the messenger's own.
   void _run() {
-    if (!_bar.hasAction || !_bar.animation!.isCompleted) return;
-    final route = ModalRoute.of(_bar.messenger.context);
+    if (!_shown.hasAction || !_bar.animation!.isCompleted) return;
+    final route = ModalRoute.of(_shown.messenger.context);
     if (route != null && !route.isCurrent) return;
-    _bar.time.start();
-    if (_bar.persist) {
+    _shown.startTime();
+    if (_shown.held) {
       _remaining.value = 1;
       return;
     }
-    final gone = _bar.time.gone(_bar.duration);
+    final gone = _shown.gone(_bar.duration);
     if (gone < 1) {
       _remaining.reverse(from: 1 - gone);
     } else {
       // The screen reader that held it is off.
       _remaining.value = 0;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _bar.messenger.hideCurrentSnackBar();
+        if (mounted) _shown.hide();
       });
     }
   }
@@ -436,21 +479,21 @@ class _FloatingSnackBarState extends State<SnackBar>
         GnSpace.sm,
       ),
       child: Hero(
-        tag: _bar.time,
+        tag: _shown,
         transitionOnUserGestures: true,
         child: Material(
           type: MaterialType.transparency,
           child: Semantics(
             container: true,
             liveRegion: true,
-            onDismiss: () => _bar.messenger.removeCurrentSnackBar(
+            onDismiss: () => _shown.messenger.removeCurrentSnackBar(
               reason: SnackBarClosedReason.dismiss,
             ),
             child: Dismissible(
               key: _dismissible,
               direction: DismissDirection.down,
               resizeDuration: null,
-              onDismissed: (_) => _bar.messenger.removeCurrentSnackBar(
+              onDismissed: (_) => _shown.messenger.removeCurrentSnackBar(
                 reason: SnackBarClosedReason.swipe,
               ),
               child: FadeTransition(

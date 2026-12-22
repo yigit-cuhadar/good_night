@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
@@ -13,70 +12,44 @@ class GnBottomControls extends StatefulWidget {
 
   final Widget child;
 
+  /// Those of each [Scaffold], but for a hidden tab's.
+  static final _shown = Expando<Set<State>>();
+
+  /// How far down [scaffold] the highest of them starts; infinite without
+  /// any.
+  static double _topIn(ScaffoldState scaffold) {
+    final page = scaffold.context.findRenderObject();
+    return (_shown[scaffold] ?? const <State>{})
+        .map((controls) => controls.context.findRenderObject()! as RenderBox)
+        .where((box) => box.hasSize && !box.size.isEmpty)
+        .map((box) => box.localToGlobal(Offset.zero, ancestor: page).dy)
+        .fold(double.infinity, math.min);
+  }
+
   @override
   State<GnBottomControls> createState() => _GnBottomControlsState();
 }
 
 class _GnBottomControlsState extends State<GnBottomControls> {
-  _PageControls? _page;
-  ScrollPosition? _scroll;
+  Set<State>? _page;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _page?.remove(this);
     final scaffold = Scaffold.maybeOf(context);
-    _page?._shown.remove(this);
-    _page = scaffold == null ? null : _PageControls.of(scaffold);
-    if (TickerMode.valuesOf(context).enabled) _page?._shown.add(this);
-    _moved();
-    final scroll = Scrollable.maybeOf(context)?.position;
-    if (scroll != _scroll) {
-      _scroll?.removeListener(_moved);
-      _scroll = scroll?..addListener(_moved);
-    }
+    _page = scaffold == null ? null : GnBottomControls._shown[scaffold] ??= {};
+    if (TickerMode.valuesOf(context).enabled) _page?.add(this);
   }
 
   @override
   void dispose() {
-    _scroll?.removeListener(_moved);
-    _page?._shown.remove(this);
-    _moved();
+    _page?.remove(this);
     super.dispose();
   }
 
-  void _moved() => _page?.moved();
-
   @override
-  Widget build(BuildContext context) =>
-      _OnLayout(onLayout: _moved, child: widget.child);
-}
-
-/// The [GnBottomControls] of one [Scaffold]; tells its listeners, after the
-/// frame, that they may have moved.
-class _PageControls extends ChangeNotifier {
-  static final _pages = Expando<_PageControls>();
-
-  static _PageControls of(ScaffoldState scaffold) =>
-      _pages[scaffold] ??= _PageControls();
-
-  final _shown = <_GnBottomControlsState>{};
-  bool _telling = false;
-
-  void moved() {
-    if (_telling || !hasListeners) return;
-    _telling = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _telling = false;
-      notifyListeners();
-    });
-  }
-
-  /// How far down [page] the highest of them starts; infinite without any.
-  double topIn(RenderBox page) => _shown
-      .map((controls) => controls.context.findRenderObject()! as RenderBox)
-      .where((box) => box.hasSize && !box.size.isEmpty)
-      .map((box) => box.localToGlobal(Offset.zero, ancestor: page).dy)
-      .fold(double.infinity, math.min);
+  Widget build(BuildContext context) => widget.child;
 }
 
 /// Holds [child], a snackbar in its [Scaffold]'s place for it, above the
@@ -94,7 +67,6 @@ class AboveBottomControls extends StatefulWidget {
 class _AboveBottomControlsState extends State<AboveBottomControls> {
   final _child = GlobalKey();
   late final ScaffoldState _scaffold = Scaffold.of(context);
-  late final _PageControls _page = _PageControls.of(_scaffold);
   double? _lift;
   // It comes in at its place, and moves only when the controls do.
   Duration _duration = Duration.zero;
@@ -102,36 +74,29 @@ class _AboveBottomControlsState extends State<AboveBottomControls> {
   @override
   void initState() {
     super.initState();
-    _page.addListener(_measure);
+    WidgetsBinding.instance.addPostFrameCallback(_follow);
   }
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // The keyboard or the screen's size may move either.
-    MediaQuery.viewInsetsOf(context);
-    MediaQuery.sizeOf(context);
-    _page.moved();
-  }
-
-  @override
-  void dispose() {
-    _page.removeListener(_measure);
-    super.dispose();
-  }
-
-  void _measure() {
+  /// Measures after every frame while it shows, as whatever moves the
+  /// controls draws one; it asks for none itself.
+  void _follow(Duration _) {
     if (!mounted) return;
-    final page = _scaffold.context.findRenderObject()! as RenderBox;
+    WidgetsBinding.instance.addPostFrameCallback(_follow);
     final place = context.findRenderObject()! as RenderBox;
     final bottom = place
-        .localToGlobal(Offset(0, place.size.height), ancestor: page)
+        .localToGlobal(
+          Offset(0, place.size.height),
+          ancestor: _scaffold.context.findRenderObject(),
+        )
         .dy;
     final room =
         bottom -
         MediaQuery.viewPaddingOf(_scaffold.context).top -
         _child.currentContext!.size!.height;
-    final lift = math.max(0.0, math.min(bottom - _page.topIn(page), room));
+    final lift = math.max(
+      0.0,
+      math.min(bottom - GnBottomControls._topIn(_scaffold), room),
+    );
     if (lift == _lift) return;
     setState(() {
       _duration = _lift == null ? Duration.zero : GnMotion.quick;
@@ -145,31 +110,4 @@ class _AboveBottomControlsState extends State<AboveBottomControls> {
     padding: EdgeInsets.only(bottom: _lift ?? 0),
     child: KeyedSubtree(key: _child, child: widget.child),
   );
-}
-
-/// Calls [onLayout] whenever [child] is laid out.
-class _OnLayout extends SingleChildRenderObjectWidget {
-  const _OnLayout({required this.onLayout, required super.child});
-
-  final VoidCallback onLayout;
-
-  @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _RenderOnLayout(onLayout);
-
-  @override
-  void updateRenderObject(BuildContext context, _RenderOnLayout renderObject) =>
-      renderObject.onLayout = onLayout;
-}
-
-class _RenderOnLayout extends RenderProxyBox {
-  _RenderOnLayout(this.onLayout);
-
-  VoidCallback onLayout;
-
-  @override
-  void performLayout() {
-    super.performLayout();
-    onLayout();
-  }
 }

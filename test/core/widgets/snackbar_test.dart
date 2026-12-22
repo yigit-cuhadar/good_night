@@ -79,11 +79,12 @@ void main() {
     WidgetTester tester, {
     String message = 'Mix deleted.',
     String? action = 'Undo',
+    GnSnackbarKind kind = GnSnackbarKind.removal,
   }) async {
     showGnSnackbar(
       tester.element(find.byType(Scaffold).last),
       message,
-      kind: GnSnackbarKind.removal,
+      kind: kind,
       actionLabel: action,
       onAction: action == null ? null : () => undone++,
     );
@@ -109,6 +110,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(undone, 1);
     expect(card, findsNothing);
+  });
+
+  testWidgets('a double tap runs the action once', (tester) async {
+    await open(tester, const Scaffold());
+    await show(tester);
+    final undo = tester.getCenter(find.text('Undo'));
+    await tester.tapAt(undo);
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(card, findsOneWidget);
+    await tester.tapAt(undo);
+    await tester.pumpAndSettle();
+    expect(undone, 1);
   });
 
   testWidgets('without an action it has no ring and stays four seconds', (
@@ -164,6 +177,43 @@ void main() {
     expect(card, findsNothing);
   });
 
+  /// A page over the first one, its snackbar of [kind] raised, then left.
+  Future<void> leave(WidgetTester tester, GnSnackbarKind kind) async {
+    await open(tester, const Scaffold(key: Key('first')));
+    final navigator = Navigator.of(tester.element(find.byType(Scaffold)));
+    unawaited(
+      navigator.push(MaterialPageRoute<void>(builder: (_) => const Scaffold())),
+    );
+    await tester.pumpAndSettle();
+    await show(tester, kind: kind);
+    expect(card, findsWidgets);
+    navigator.pop();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 181));
+    await tester.pump();
+  }
+
+  for (final reader in [false, true]) {
+    group('leaving the page that raised it, screen reader $reader,', () {
+      setUp(() => screenReader.value = reader);
+
+      testWidgets('ends one whose action needs the page', (tester) async {
+        await leave(tester, GnSnackbarKind.error);
+        expect(card, findsNothing);
+      });
+
+      testWidgets("keeps a removal's Undo", (tester) async {
+        await leave(tester, GnSnackbarKind.removal);
+        await tester.tap(find.text('Undo'));
+        await tester.pumpAndSettle();
+        expect(undone, 1);
+        expect(card, findsNothing);
+      });
+    });
+  }
+
   group('with a screen reader', () {
     setUp(() => screenReader.value = true);
 
@@ -187,6 +237,30 @@ void main() {
       await show(tester, message: 'Mix saved.', action: null);
       expect(find.text('Mix deleted.'), findsNothing);
       expect(find.text('Mix saved.'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+      expect(card, findsNothing);
+    });
+
+    testWidgets('one without an action keeps its time, the next waits', (
+      tester,
+    ) async {
+      await open(tester, const Scaffold());
+      await show(tester, message: 'Mix saved.', action: null);
+      await show(tester);
+      await show(tester, message: 'Night deleted.', action: null);
+      expect(find.text('Mix saved.'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pump();
+      await tester.pump(entrance);
+      expect(find.text('Mix deleted.'), findsOneWidget);
+      // One waits behind it, so it does not stay.
+      await tester.pump(const Duration(seconds: 2));
+      expect(remaining(tester), closeTo(.5, .01));
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pump();
+      await tester.pump(entrance);
+      expect(find.text('Night deleted.'), findsOneWidget);
       await tester.pump(const Duration(seconds: 4));
       await tester.pumpAndSettle();
       expect(card, findsNothing);
@@ -270,6 +344,134 @@ void main() {
       await tester.pump();
       await tester.pump(GnMotion.quick);
       expect(tester.getRect(card).bottom, 844 - 34 - 8);
+    });
+
+    for (final (how, move) in <(String, Widget Function(double, Widget))>[
+      (
+        'something under them grows',
+        (at, controls) => Column(
+          children: [
+            const Spacer(),
+            controls,
+            SizedBox(height: 50 + 80 * at),
+          ],
+        ),
+      ),
+      (
+        'their panel rises',
+        (at, controls) => Align(
+          alignment: Alignment.bottomCenter,
+          child: Align(
+            alignment: Alignment.topCenter,
+            heightFactor: .8 + .2 * at,
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 100),
+              child: controls,
+            ),
+          ),
+        ),
+      ),
+      (
+        'they are slid',
+        (at, controls) => Align(
+          alignment: Alignment.bottomCenter,
+          child: Transform.translate(
+            offset: Offset(0, -60 - 80 * at),
+            child: controls,
+          ),
+        ),
+      ),
+    ]) {
+      testWidgets('8 px above them as $how', (tester) async {
+        final at = ValueNotifier(0.0);
+        final child = controls();
+        await open(
+          tester,
+          Scaffold(
+            body: ValueListenableBuilder(
+              valueListenable: at,
+              builder: (_, at, _) => move(at, child),
+            ),
+          ),
+        );
+        await show(tester);
+        expect(gap(tester), closeTo(8, .01));
+        final before = tester.getRect(card).bottom;
+        at.value = 1;
+        await tester.pump();
+        await tester.pump();
+        await tester.pump(GnMotion.quick);
+        expect(gap(tester), closeTo(8, .01));
+        expect(tester.getRect(card).bottom, lessThan(before));
+      });
+    }
+
+    testWidgets('clear of the taps beside and under it', (tester) async {
+      final taps = <String>[];
+      Widget tappable(String name, Widget child) => GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => taps.add(name),
+        child: child,
+      );
+      await open(
+        tester,
+        Scaffold(
+          body: tappable(
+            'page',
+            Column(
+              children: [
+                const Spacer(),
+                tappable('controls', controls()),
+                const SizedBox(height: 50),
+              ],
+            ),
+          ),
+        ),
+      );
+      await show(tester);
+      final rect = tester.getRect(card);
+      await tester.tapAt(rect.centerLeft - const Offset(9, 0));
+      await tester.tapAt(rect.bottomCenter + const Offset(0, 4));
+      await tester.tap(find.byKey(button));
+      await tester.tapAt(rect.bottomCenter + const Offset(0, 90));
+      expect(taps, ['page', 'page', 'controls', 'page']);
+      expect(card, findsOneWidget);
+    });
+
+    testWidgets("above the open tab's controls as the tab changes", (
+      tester,
+    ) async {
+      final tab = ValueNotifier(0);
+      await open(
+        tester,
+        Scaffold(
+          body: ValueListenableBuilder(
+            valueListenable: tab,
+            builder: (_, tab, _) => IndexedStack(
+              index: tab,
+              children: [
+                TickerMode(
+                  enabled: tab == 0,
+                  child: Align(
+                    alignment: Alignment.bottomCenter,
+                    child: controls(height: 90),
+                  ),
+                ),
+                const SizedBox.expand(),
+              ],
+            ),
+          ),
+        ),
+      );
+      await show(tester);
+      expect(gap(tester), 8);
+      for (final (to, bottom) in [(1, 844.0 - 34 - 8), (0, 844.0 - 90 - 8)]) {
+        tab.value = to;
+        await tester.pump();
+        await tester.pump();
+        await tester.pump(GnMotion.quick);
+        expect(tester.getRect(card).bottom, bottom);
+      }
     });
 
     testWidgets('at the bottom while they are scrolled away', (tester) async {

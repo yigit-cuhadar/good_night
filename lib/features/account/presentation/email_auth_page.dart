@@ -285,7 +285,7 @@ class _EmailFormState extends State<_EmailForm> {
                     GnSpace.gutter,
                     GnSpace.md,
                   ),
-                  child: _TermsLine(),
+                  child: GnBottomControls(child: _TermsLine()),
                 ),
               ],
             ),
@@ -488,32 +488,35 @@ class _CheckYourEmailViewState extends State<_CheckYourEmailView> {
                   GnSpace.gutter,
                   GnSpace.md,
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    GnButton(
-                      label: state.resendIn > 0
-                          ? context.l10n.authResendIn('${state.resendIn}')
-                          : s.resendEmail,
-                      kind: GnButtonKind.secondary,
-                      fullWidth: true,
-                      busy: state.status == EmailVerificationStatus.sending,
-                      onPressed: state.resendIn == 0 && !state.isBusy
-                          ? cubit.resend
-                          : null,
-                    ),
-                    GnButton(
-                      label: s.useAnotherAccount,
-                      kind: GnButtonKind.text,
-                      onPressed: state.isBusy ? null : _changeEmail,
-                    ),
-                    GnButton(
-                      label: s.signOutInstead,
-                      kind: GnButtonKind.text,
-                      busy: state.status == EmailVerificationStatus.signingOut,
-                      onPressed: state.isBusy ? null : cubit.signOut,
-                    ),
-                  ],
+                child: GnBottomControls(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      GnButton(
+                        label: state.resendIn > 0
+                            ? context.l10n.authResendIn('${state.resendIn}')
+                            : s.resendEmail,
+                        kind: GnButtonKind.secondary,
+                        fullWidth: true,
+                        busy: state.status == EmailVerificationStatus.sending,
+                        onPressed: state.resendIn == 0 && !state.isBusy
+                            ? cubit.resend
+                            : null,
+                      ),
+                      GnButton(
+                        label: s.useAnotherAccount,
+                        kind: GnButtonKind.text,
+                        onPressed: state.isBusy ? null : _changeEmail,
+                      ),
+                      GnButton(
+                        label: s.signOutInstead,
+                        kind: GnButtonKind.text,
+                        busy:
+                            state.status == EmailVerificationStatus.signingOut,
+                        onPressed: state.isBusy ? null : cubit.signOut,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
