@@ -69,13 +69,30 @@ the folder's content, at its root, and never merges.
   overwrite a picture changed here and not committed.
 - After a capture or a compose, look at what changed, then save it:
 
-      git -C store/screenshots status --short
+      git -C store/screenshots status -sb
       git -C store/screenshots add -A
       git -C store/screenshots commit -m "<what changed>"
       git -C store/screenshots push
 
-  A push behind origin is refused: `git -C store/screenshots pull
-  --rebase`, which stops at a picture both changed, then push again.
+  - The status must open with `## store-assets...origin/store-assets`.
+    Any other branch there means a plain folder, where these commands
+    would commit and push the app's own repo: stop.
+  - ` D` is a picture a failed retake deleted (`--retake` deletes before
+    it shoots), and `add -A` would delete it from the branch. Bring it
+    back with `git -C store/screenshots restore <file>`, unless it is
+    meant to go.
+  - A push behind origin is refused: `git -C store/screenshots pull
+    --rebase`, then push again. The rebase stops at a picture both
+    changed and leaves origin's in the folder; `add -A` there would drop
+    the one made here. To keep that one ("theirs" in a rebase is the
+    commit made here):
+
+        git -C store/screenshots checkout --theirs <file>
+        git -C store/screenshots add <file>
+        GIT_EDITOR=true git -C store/screenshots rebase --continue
+
+    `git -C store/screenshots rebase --abort` goes back to before the
+    pull.
 - The branch's own `.gitignore` keeps out the app's `*.log`, which print
   its App Check debug token (the repo is public), and the lock frames
   `capture.py` refused.
@@ -85,7 +102,9 @@ the folder's content, at its root, and never merges.
   refuses while a picture there is not committed (the logs go with it).
 - Do the same before removing a checkout that has the folder. Git does
   not look inside it then: `git worktree remove` of the checkout deletes
-  its uncommitted pictures without a word.
+  its uncommitted pictures without a word. The branch then still counts
+  as used there (`prunable` in `git worktree list`) and cannot be added
+  elsewhere until `git worktree prune`.
 
 ## Traps
 
@@ -304,11 +323,11 @@ the folder's content, at its root, and never merges.
 
 ## Upload, from `main` once merged
 
-In the checkout of `main`, first bring the pictures up to date, always:
+In the checkout of `main`, first bring the pictures up to date:
 `git -C store/screenshots pull --ff-only`, or take the folder over from
-the checkout that composed them (Where the pictures live). Then
-`git -C store/screenshots status -sb` must show no change and nothing
-ahead or behind.
+the checkout that composed them (Where the pictures live). `upload.sh`
+refuses a folder that is not the worktree of `store-assets`, has changes
+or is not level with origin.
 
 `tool/store/upload.sh` sends every set to each App Store locale that
 shows it, with the forge's `tools/asc_screenshots.py`, retrying a dropped
@@ -356,3 +375,6 @@ working with the user):
 Clear the status bar (`xcrun simctl status_bar <udid> clear`; every run
 sets it again), shut the simulator down (`xcrun simctl shutdown <udid>`),
 then delete the worktree's `build/` and its `DerivedData/Runner-*` entry.
+Before removing the worktree itself, run `git worktree remove
+store/screenshots` in it: removing it with the folder inside deletes
+uncommitted pictures silently.

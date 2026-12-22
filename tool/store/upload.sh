@@ -9,6 +9,7 @@
 # Each locale's set is replaced. A set is an app language or es-MX, fr-CA,
 # pt-PT; en also goes to en-GB, en-AU, en-CA and the 11 store-only locales.
 # --dry-run asks App Store Connect what would change and changes nothing.
+# Both refuse pictures that are not as on origin's branch store-assets.
 set -uo pipefail
 
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
@@ -18,7 +19,7 @@ DISPLAY=APP_IPHONE_67 # 6.9" iPhone
 ORDER="report wake clip sounds insights factors lock journal" # compose.py ORDER
 ALL="en ar ca cs da de el es fi fr he hi hr hu id it ja ko ms nb nl pl pt ro ru sk sv th tr uk vi zh-Hans zh-Hant es-MX fr-CA pt-PT"
 
-usage() { sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
+usage() { sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
 
 locales_of() {
   case $1 in
@@ -58,6 +59,18 @@ EOF
   shift
 done
 ((${#sets[@]})) || usage
+
+# In a plain folder git would answer for the app's repo around it.
+pics=$ROOT/store/screenshots
+refuse() { echo "store/screenshots $1 (workflow/store-screenshots.md, Where the pictures live)" >&2; exit 1; }
+up=$(git -C "$pics" rev-parse --show-cdup 2>/dev/null) && [ -z "$up" ] &&
+  [ "$(git -C "$pics" symbolic-ref -q --short HEAD)" = store-assets ] ||
+  refuse "is not a worktree on branch store-assets: add it, or finish its rebase"
+changed=$(git -C "$pics" status --porcelain --untracked-files=all) && [ -z "$changed" ] ||
+  refuse "has changes: commit and push them, or restore the pictures"
+git -C "$pics" fetch -q origin store-assets || refuse "could not be compared with origin: try again"
+[ "$(git -C "$pics" rev-parse HEAD)" = "$(git -C "$pics" rev-parse FETCH_HEAD)" ] ||
+  refuse "is not level with origin's store-assets: pull --ff-only, or push"
 
 failed=()
 for set in "${sets[@]}"; do
