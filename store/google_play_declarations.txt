@@ -85,8 +85,11 @@ App activity
 
 App info and performance
 - Crash logs: Analytics; optional (same switch).
-- Diagnostics: App functionality, Analytics; optional. Device model, OS
-  and app version with crash reports and feedback.
+- Diagnostics: App functionality, Analytics; required. Device model, OS
+  and app version with crash reports and feedback (optional), and the
+  night log in the training store: device model, battery, charging,
+  interruptions and when the app played a sound. The notes on the audio
+  are iOS only; if Android writes them, App interactions is required too.
 
 Device or other IDs
 - Device or other IDs: App functionality (App Check, Remote Config),

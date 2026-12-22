@@ -2095,7 +2095,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get onboardingConsentWhereBody =>
-      'Setiap malam dicadangkan ke akunmu dan membantu melatih model tidur GoodNight.';
+      'Setiap malam dicadangkan ke akunmu dan membantu melatih model tidur GoodNight. Pelatihan juga menerima catatan teknis, seperti kapan aplikasi terbuka atau memutar suara, gangguan seperti panggilan, dan volume ponselmu.';
 
   @override
   String get onboardingConsentAnalyticsTitle =>

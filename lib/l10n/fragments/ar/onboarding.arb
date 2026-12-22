@@ -48,7 +48,7 @@
   "onboardingConsentProcessTitle": "ما الذي نعالجه",
   "onboardingConsentProcessBody": "حركتك وأصوات غرفتك ليلًا، وإجاباتك، و{store} إن سمحت بذلك.",
   "onboardingConsentWhereTitle": "إلى أين تذهب",
-  "onboardingConsentWhereBody": "تُنسخ كل ليلة احتياطيًا إلى حسابك وتساعد في تدريب نموذج النوم في GoodNight.",
+  "onboardingConsentWhereBody": "تُنسخ كل ليلة احتياطيًا إلى حسابك وتساعد في تدريب نموذج النوم في GoodNight. وتُرسل إلى التدريب أيضًا ملاحظات تقنية، مثل متى كان التطبيق مفتوحًا أو شغّل صوتًا، والمقاطعات كالمكالمات، ومستوى صوت هاتفك.",
   "onboardingConsentAnalyticsTitle": "تقارير الاستخدام والأعطال مفعّلة",
   "onboardingConsentAnalyticsBody": "مرتبطة بمعرّف عشوائي لا باسمك. الموافقة تضيف نتائج الليالي التي يقيسها هاتفك ومصدر كل ليلة، ولا قيمًا من {store} ولا تسجيلات أبدًا. يمكنك إيقافها من الإعدادات.",
   "onboardingConsentAgree": "موافقة ومتابعة",

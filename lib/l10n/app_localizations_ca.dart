@@ -2137,7 +2137,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get onboardingConsentWhereBody =>
-      'Cada nit es desa en una còpia de seguretat al teu compte i ajuda a entrenar el model de son de GoodNight.';
+      'Cada nit es desa en una còpia de seguretat al teu compte i ajuda a entrenar el model de son de GoodNight. L\'entrenament també rep notes tècniques, com ara quan l\'app estava oberta o reproduïa un so, interrupcions com les trucades i el volum del teu telèfon.';
 
   @override
   String get onboardingConsentAnalyticsTitle =>

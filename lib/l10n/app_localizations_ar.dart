@@ -2173,7 +2173,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get onboardingConsentWhereBody =>
-      'تُنسخ كل ليلة احتياطيًا إلى حسابك وتساعد في تدريب نموذج النوم في GoodNight.';
+      'تُنسخ كل ليلة احتياطيًا إلى حسابك وتساعد في تدريب نموذج النوم في GoodNight. وتُرسل إلى التدريب أيضًا ملاحظات تقنية، مثل متى كان التطبيق مفتوحًا أو شغّل صوتًا، والمقاطعات كالمكالمات، ومستوى صوت هاتفك.';
 
   @override
   String get onboardingConsentAnalyticsTitle =>

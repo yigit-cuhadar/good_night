@@ -48,7 +48,7 @@
   "onboardingConsentProcessTitle": "Co zpracováváme",
   "onboardingConsentProcessBody": "Jak se v noci hýbeš a jak zní tvůj pokoj, tvoje odpovědi a, pokud to povolíš, {store}.",
   "onboardingConsentWhereTitle": "Kam to jde",
-  "onboardingConsentWhereBody": "Každá noc se zálohuje na tvůj účet a pomáhá trénovat spánkový model GoodNight.",
+  "onboardingConsentWhereBody": "Každá noc se zálohuje na tvůj účet a pomáhá trénovat spánkový model GoodNight. K trénování jdou i technické poznámky, například kdy byla aplikace otevřená nebo přehrála zvuk, přerušení jako hovory a hlasitost tvého telefonu.",
   "onboardingConsentAnalyticsTitle": "Statistiky používání a hlášení pádů jsou zapnuté",
   "onboardingConsentAnalyticsBody": "Spojené s náhodným ID, ne se jménem. Souhlasem přidáš i výsledky nocí, které měří telefon, a odkud každá noc pochází, nikdy hodnoty z {store} ani nahrávky. Vypnout je můžeš v Nastavení.",
   "onboardingConsentAgree": "Souhlasím a pokračuji",

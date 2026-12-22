@@ -2116,7 +2116,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get onboardingConsentWhereBody =>
-      'Jokainen yö varmuuskopioidaan tilillesi ja auttaa kouluttamaan GoodNightin unimallia.';
+      'Jokainen yö varmuuskopioidaan tilillesi ja auttaa kouluttamaan GoodNightin unimallia. Koulutukseen menee myös teknisiä merkintöjä, kuten milloin sovellus oli auki tai toisti äänen, keskeytykset kuten puhelut ja puhelimesi äänenvoimakkuus.';
 
   @override
   String get onboardingConsentAnalyticsTitle =>

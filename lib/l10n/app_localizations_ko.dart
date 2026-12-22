@@ -2042,7 +2042,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get onboardingConsentWhereBody =>
-      '매일 밤 기록은 계정에 백업되고 GoodNight 수면 모델의 학습에 쓰여요.';
+      '매일 밤 기록은 계정에 백업되고 GoodNight 수면 모델의 학습에 쓰여요. 학습에는 기술 메모도 함께 쓰여요. 앱이 열려 있거나 소리를 재생한 때, 통화 같은 중단, 휴대폰 볼륨 등이에요.';
 
   @override
   String get onboardingConsentAnalyticsTitle => '사용 및 충돌 보고서가 켜져 있어요';

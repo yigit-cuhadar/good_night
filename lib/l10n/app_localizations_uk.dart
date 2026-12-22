@@ -2151,7 +2151,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get onboardingConsentWhereBody =>
-      'Кожна ніч зберігається у твоєму акаунті й допомагає навчати модель сну GoodNight.';
+      'Кожна ніч зберігається у твоєму акаунті й допомагає навчати модель сну GoodNight. Для навчання передаються й технічні нотатки: наприклад, коли застосунок був відкритий або відтворював звук, переривання на кшталт дзвінків і гучність телефона.';
 
   @override
   String get onboardingConsentAnalyticsTitle =>

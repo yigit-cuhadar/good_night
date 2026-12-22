@@ -48,7 +48,7 @@
   "onboardingConsentProcessTitle": "Yang kami proses",
   "onboardingConsentProcessBody": "Cara kamu bergerak dan suara di kamarmu pada malam hari, jawabanmu, dan, jika kamu izinkan, {store}.",
   "onboardingConsentWhereTitle": "Ke mana datanya",
-  "onboardingConsentWhereBody": "Setiap malam dicadangkan ke akunmu dan membantu melatih model tidur GoodNight.",
+  "onboardingConsentWhereBody": "Setiap malam dicadangkan ke akunmu dan membantu melatih model tidur GoodNight. Pelatihan juga menerima catatan teknis, seperti kapan aplikasi terbuka atau memutar suara, gangguan seperti panggilan, dan volume ponselmu.",
   "onboardingConsentAnalyticsTitle": "Analitik penggunaan dan laporan error aktif",
   "onboardingConsentAnalyticsBody": "Terhubung ke ID acak, bukan namamu. Dengan setuju, hasil malam yang diukur ponselmu dan asal setiap malam juga ikut, tapi tidak pernah nilai dari {store} atau rekaman. Kamu bisa mematikannya di Pengaturan.",
   "onboardingConsentAgree": "Setuju dan lanjutkan",

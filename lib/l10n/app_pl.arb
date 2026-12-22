@@ -553,7 +553,7 @@
   "onboardingConsentProcessTitle": "Co przetwarzamy",
   "onboardingConsentProcessBody": "Jak się ruszasz i jak brzmi twój pokój w nocy, twoje odpowiedzi oraz, jeśli zezwolisz, {store}.",
   "onboardingConsentWhereTitle": "Dokąd trafiają",
-  "onboardingConsentWhereBody": "Każda noc trafia do kopii na twoim koncie i pomaga trenować model snu GoodNight.",
+  "onboardingConsentWhereBody": "Każda noc trafia do kopii na twoim koncie i pomaga trenować model snu GoodNight. Do trenowania trafiają też notatki techniczne, np. kiedy aplikacja była otwarta lub odtwarzała dźwięk, przerwania takie jak połączenia i głośność telefonu.",
   "onboardingConsentAnalyticsTitle": "Statystyki użycia i raporty awarii są włączone",
   "onboardingConsentAnalyticsBody": "Powiązane z losowym ID, nie z imieniem. Zgoda dodaje też wyniki nocy mierzonych przez telefon i źródło każdej nocy, nigdy wartości z {store} ani nagrania. Możesz je wyłączyć w Ustawieniach.",
   "onboardingConsentAgree": "Zgadzam się i dalej",

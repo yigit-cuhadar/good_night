@@ -2138,7 +2138,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get onboardingConsentWhereBody =>
-      'Svaka noć sprema se kao sigurnosna kopija na tvoj račun i pomaže u treniranju GoodNightova modela spavanja.';
+      'Svaka noć sprema se kao sigurnosna kopija na tvoj račun i pomaže u treniranju GoodNightova modela spavanja. Za treniranje se šalju i tehničke bilješke, primjerice kad je aplikacija bila otvorena ili je reproducirala zvuk, prekidi poput poziva i glasnoća tvog telefona.';
 
   @override
   String get onboardingConsentAnalyticsTitle =>

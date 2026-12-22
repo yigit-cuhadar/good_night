@@ -12,7 +12,14 @@ estimate. Who may read it and how it is set up per project:
   - `night.json.gz`, the manifest (`trainingManifest`): the night's times,
     stages, source and flags, the vitals without wrist temperature, each sound
     with its model and label, and the night log as written. No score,
-    check-in, note, tags or alarm.
+    check-in, user's note, tags or alarm settings.
+- The log's `note` lines (iOS) go with it (the owner's choice): when the app
+  came to the front and left it, interruptions, when it played a sound of its
+  own, from which the alarm's time can be told, the microphone's modes and
+  stops, the kind of audio route, the volume and iOS's error texts, which are
+  in the phone's language. They hold no name, id or text of the user's. The
+  consent and `legal/privacy.html` say so: a new kind of note must fit those
+  words, or they change first.
 - Every night goes, wearable-only and manual ones with a manifest alone. A
   night or clip deleted before upload still goes, and a night with Save clips
   off still sends its segments (the owner's choices).

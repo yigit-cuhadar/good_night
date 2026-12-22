@@ -2100,7 +2100,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get onboardingConsentWhereBody =>
-      'Setiap malam disandarkan ke akaun anda dan membantu melatih model tidur GoodNight.';
+      'Setiap malam disandarkan ke akaun anda dan membantu melatih model tidur GoodNight. Latihan itu juga menerima nota teknikal, seperti bila apl dibuka atau memainkan bunyi, gangguan seperti panggilan dan kelantangan telefon anda.';
 
   @override
   String get onboardingConsentAnalyticsTitle =>

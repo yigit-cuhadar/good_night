@@ -48,7 +48,7 @@
   "onboardingConsentProcessTitle": "Chúng tôi xử lý gì",
   "onboardingConsentProcessBody": "Cách bạn cử động và âm thanh trong phòng vào ban đêm, câu trả lời của bạn và, nếu bạn cho phép, {store}.",
   "onboardingConsentWhereTitle": "Dữ liệu đi đâu",
-  "onboardingConsentWhereBody": "Mỗi đêm được sao lưu vào tài khoản của bạn và giúp huấn luyện mô hình giấc ngủ của GoodNight.",
+  "onboardingConsentWhereBody": "Mỗi đêm được sao lưu vào tài khoản của bạn và giúp huấn luyện mô hình giấc ngủ của GoodNight. Việc huấn luyện cũng nhận các ghi chú kỹ thuật, như khi nào ứng dụng đang mở hoặc phát âm thanh, các gián đoạn như cuộc gọi và âm lượng điện thoại của bạn.",
   "onboardingConsentAnalyticsTitle": "Phân tích sử dụng và báo cáo lỗi đang bật",
   "onboardingConsentAnalyticsBody": "Gắn với một ID ngẫu nhiên, không phải tên bạn. Khi đồng ý, kết quả các đêm do điện thoại đo và nguồn của mỗi đêm cũng được thêm vào, nhưng không bao giờ có giá trị từ {store} hay bản ghi âm. Bạn có thể tắt trong Cài đặt.",
   "onboardingConsentAgree": "Đồng ý và tiếp tục",

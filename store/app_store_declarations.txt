@@ -1,5 +1,6 @@
 App Store Connect declarations for GoodNight 1.0. App Privacy, content
-rights and the regulated medical device answer are entered (2026-12-16);
+rights and the regulated medical device answer are entered (2026-12-16),
+but for what is marked NOT ENTERED;
 the age rating is entered by the forge's App Store Connect tools. Each answer says where in the code or SPEC it comes from; a
 line marked OWNER waits on a question in SPEC Open › Waits on the owner.
 The privacy policy (legal/privacy.html) must say the same.
@@ -90,7 +91,11 @@ PURCHASES
   in-app purchases automatically with analytics on.
 
 USAGE DATA
-- Product Interaction. Purposes: Analytics.
+- Product Interaction. Purposes: Analytics, Other Purposes (training; NOT
+  ENTERED).
+  Training store, whatever the analytics switch says: the night log's
+  notes tell when the app was opened and left during a night and when it
+  played a sound (`spec/training-store.md`).
   With analytics on: Google Analytics' automatic events (first open,
   sessions, engagement, app updates, purchases) and the app's own:
   screens opened, onboarding steps, answers to permission requests,
@@ -109,8 +114,12 @@ USAGE DATA
 DIAGNOSTICS
 - Crash Data. Purposes: App Functionality, Analytics.
   Crashlytics, with analytics on (the same switch).
-- Other Diagnostic Data. Purposes: App Functionality, Analytics.
-  Device model, OS and app version with crash reports and feedback.
+- Other Diagnostic Data. Purposes: App Functionality, Analytics, Other
+  Purposes (training; NOT ENTERED).
+  Device model, OS and app version with crash reports and feedback. The
+  night log in the training store: device model, battery, charging, and
+  its notes on the audio (interruptions, the microphone's modes and stops,
+  the kind of route, the volume, iOS's error texts).
 
 OTHER DATA
 - Other Data Types. Purposes: App Functionality.

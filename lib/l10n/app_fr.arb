@@ -553,7 +553,7 @@
   "onboardingConsentProcessTitle": "Ce que nous traitons",
   "onboardingConsentProcessBody": "Tes mouvements et les sons de ta chambre la nuit, tes réponses et, si tu l'autorises, {store}.",
   "onboardingConsentWhereTitle": "Où elles vont",
-  "onboardingConsentWhereBody": "Chaque nuit est sauvegardée sur ton compte et aide à entraîner le modèle de sommeil de GoodNight.",
+  "onboardingConsentWhereBody": "Chaque nuit est sauvegardée sur ton compte et aide à entraîner le modèle de sommeil de GoodNight. L'entraînement reçoit aussi des notes techniques, comme les moments où l'app était ouverte ou jouait un son, les interruptions comme les appels et le volume de ton téléphone.",
   "onboardingConsentAnalyticsTitle": "Statistiques d'utilisation et rapports de plantage activés",
   "onboardingConsentAnalyticsBody": "Liés à un identifiant aléatoire, pas à ton nom. En acceptant, s'y ajoutent les résultats des nuits mesurées par ton téléphone et la provenance de chaque nuit, jamais de valeurs lues dans {store} ni d'enregistrements. Tu peux les désactiver dans Réglages.",
   "onboardingConsentAgree": "Accepter et continuer",

@@ -9,10 +9,10 @@ const trainingManifestVersion = 1;
 
 /// What the training store gets of a night (`spec/training-store.md`): its times, stages and source, the health store's
 /// vitals, its sounds with their models and labels, and its night log
-/// (epochs, segments, events) as written. Nothing else of the night goes:
-/// no score, check-in, note, tags or alarm. [night] is null for a night
-/// deleted before its first manifest: its log alone goes. Times are UTC
-/// ISO 8601.
+/// (epochs, segments, notes on the audio, events) as written. Nothing else
+/// of the night goes: no score, check-in, user's note, tags or alarm
+/// settings. [night] is null for a night deleted before its first manifest:
+/// its log alone goes. Times are UTC ISO 8601.
 Map<String, Object?> trainingManifest({
   required DateTime day,
   required Night? night,

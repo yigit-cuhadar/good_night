@@ -2160,7 +2160,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get onboardingConsentWhereBody =>
-      'Każda noc trafia do kopii na twoim koncie i pomaga trenować model snu GoodNight.';
+      'Każda noc trafia do kopii na twoim koncie i pomaga trenować model snu GoodNight. Do trenowania trafiają też notatki techniczne, np. kiedy aplikacja była otwarta lub odtwarzała dźwięk, przerwania takie jak połączenia i głośność telefonu.';
 
   @override
   String get onboardingConsentAnalyticsTitle =>

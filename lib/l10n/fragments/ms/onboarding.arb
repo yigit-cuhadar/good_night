@@ -48,7 +48,7 @@
   "onboardingConsentProcessTitle": "Apa yang kami proses",
   "onboardingConsentProcessBody": "Cara anda bergerak dan bunyi bilik anda pada waktu malam, jawapan anda dan, jika anda benarkan, {store}.",
   "onboardingConsentWhereTitle": "Ke mana ia pergi",
-  "onboardingConsentWhereBody": "Setiap malam disandarkan ke akaun anda dan membantu melatih model tidur GoodNight.",
+  "onboardingConsentWhereBody": "Setiap malam disandarkan ke akaun anda dan membantu melatih model tidur GoodNight. Latihan itu juga menerima nota teknikal, seperti bila apl dibuka atau memainkan bunyi, gangguan seperti panggilan dan kelantangan telefon anda.",
   "onboardingConsentAnalyticsTitle": "Analitik penggunaan dan laporan ranap dihidupkan",
   "onboardingConsentAnalyticsBody": "Dipautkan kepada ID rawak, bukan nama anda. Bersetuju turut menambah hasil malam yang diukur oleh telefon anda dan sumber setiap malam, tetapi tidak sekali-kali nilai daripada {store} atau rakaman. Anda boleh mematikannya dalam Tetapan.",
   "onboardingConsentAgree": "Setuju dan teruskan",
