@@ -13,8 +13,10 @@ interface to `forge_sleep`.
   are appended to the log every minute, so a kill loses at most that. Swift
   and Kotlin compute them from one recorded fixture with the same expected
   output, so the two cannot drift.
-- An interruption (a call, another app's audio) pauses it and marks a gap; it
-  resumes after. At launch an unfinished log is recovered and flagged
+- An interruption (a call, another app's audio) pauses it; it resumes after.
+  On iOS the epochs go on meanwhile with their movement, which is all the
+  stages use, and only those the app was suspended in are a gap; on Android
+  the whole pause is. At launch an unfinished log is recovered and flagged
   interrupted.
 - On iOS it records in measurement mode, which plays the app's own sounds far
   below their level. So while capture's sounds are muted for one
@@ -25,21 +27,28 @@ interface to `forge_sleep`.
   suspended and its alarm with it. With the phone locked the mode changes only
   in a direction the recording ran on through before, on the same audio route
   and with no interruption since. Start, and opening the app with nothing
-  playing, try both directions, so sounds playing at Start are quiet for about
-  a second. Otherwise a locked phone keeps the mode it has: an alarm, or
-  sounds played from the lock screen, are then quiet until the app is opened,
-  and after sounds that ended the night records and cuts on in the default
-  mode, with a noise floor of its own. A change iOS refuses is tried again
-  within 30 seconds, then every minute.
+  playing, try both: to the default mode and back, about 3 seconds in all, so
+  sounds playing at Start are quiet for about one of them. Locked within the
+  first second or two of that, or after an interruption, or on a route on
+  which it failed twice, the phone keeps the mode it has: an alarm, or sounds
+  played from the lock screen, are then quiet until the app is opened, and
+  after sounds that ended the night records and cuts on in the default mode,
+  with a noise floor of its own. A night without sounds is in measurement mode
+  whenever it is locked. A change iOS refuses is tried again within 30
+  seconds, then every minute.
+- A recording that iOS stops is built again at once, five times in a row at
+  most, then every 30 seconds. One that runs without a sound arriving is left
+  alone, as iOS may refuse a new one behind the lock.
 - When iOS refuses to start the microphone again behind the lock, silence plays
   until it is back or the app is opened, so the app lives, tries every 30
   seconds and rings its alarm. Only then, and not in an interruption: App
   Review refuses apps that play silence to stay alive (2.5.4).
-- Epochs with the app's own sounds are marked `playing`: their levels stay out
-  of the noise floor and the night's mean noise.
-- What happened to the audio is in the night log's `note` lines: every mode
-  tried, whether the recording ran on through it, what it missed, routes,
-  interruptions and the silence.
+- Epochs with the app's own sounds are marked `playing`, and those without the
+  microphone have the level -120: both stay out of the noise floor and the
+  night's mean noise.
+- What happened to the audio is in the night log's `note` lines, 500 at most:
+  every mode tried, whether the recording ran on through it, what it missed,
+  routes, interruptions and the silence.
 - When a night ends, the audio session is put back as the night found it.
 
 ## Sounds of the night

@@ -476,9 +476,10 @@ void main() {
     });
 
     test('keeps its sounds and their summary with the night, the noise '
-        'without what the app played', () async {
+        "without what is not the room's", () async {
       final log = nightLog(
         playing: 30,
+        deaf: 20,
         events: [
           soundLine('snoring', seconds: 15),
           soundLine('snoring', at: 4000, seconds: 14),

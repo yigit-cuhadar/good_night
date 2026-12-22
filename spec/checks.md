@@ -86,9 +86,13 @@ it passes; a failure becomes an item under `SPEC.md` › Open.
 - By ear, sounds playing when Start is pressed (after their first second), and
   sounds started during a night, are as loud as without one, and again once it
   ends. In the night log "The microphone ran on through the change" follows
-  every "Audio session set to", with `options 9`, also when the timer ends and
-  when Play is pressed with the phone locked, and there is no "The audio engine
-  stopped" and no `gap` line.
+  every "Audio session set to" and reads `Speaker`, also when the timer ends
+  and when Play is pressed with the phone locked, and there is no "The audio
+  engine stopped" and no `gap` line.
+- Headphones taken out while sounds play beside a night: they go on from the
+  speaker, not the earpiece.
+- A call during a locked night: the epochs go on or leave a `gap`, none is
+  without a movement for the whole call, and the alarm still rings.
 - On a locked phone the alarm rings, is snoozed from the lock screen and rings
   again, after a night without sounds and after one whose timer ended locked.
 - By ear, a scatter sound's gaps at frequency 1 and 5; by hand, tap against
