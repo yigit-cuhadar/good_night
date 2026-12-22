@@ -95,6 +95,11 @@ it passes; a failure becomes an item under `SPEC.md` › Open.
   without a movement for the whole call, and the alarm still rings.
 - On a locked phone the alarm rings, is snoozed from the lock screen and rings
   again, after a night without sounds and after one whose timer ended locked.
+- The alarm ringing over playing sounds, at its time, by smart wake and again
+  after a snooze: they fade out in about 5 seconds, the tone alone goes on at
+  its level, their Live Activity goes and the night's stays. They stay silent
+  through the snooze; played from the lock screen meanwhile, they stop at the
+  next ring. On both platforms.
 - By ear, a scatter sound's gaps at frequency 1 and 5; by hand, tap against
   drag and the pinch; the tab's frame rate; the crossfade between scenes.
 - The library offline: a first launch (the line, "Gathering the night's

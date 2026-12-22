@@ -89,7 +89,8 @@ class EngineSoundscapePlayer implements SoundscapePlayer {
   Future<Result<void>> setTimer(Duration? timer) => _engine.setTimer(timer);
 
   @override
-  Future<Result<void>> stop() => _engine.stop();
+  Future<Result<void>> stop({Duration? fade}) =>
+      _engine.stop(fade: fade ?? SoundscapeTiming.stopFade);
 
   void _follow(SoundscapeState state) {
     final next = SoundPlayback(

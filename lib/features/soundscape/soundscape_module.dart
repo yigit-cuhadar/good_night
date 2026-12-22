@@ -81,6 +81,7 @@ class SoundscapeModule implements FeatureModule {
       ..registerFactory(() => WatchConnectionBack(sl()))
       ..registerFactory(() => ChangeSounds(sl()))
       ..registerFactory(() => StopSounds(sl()))
+      ..registerFactory(() => StopSoundsForAlarm(sl()))
       ..registerFactory(() => WatchSounds(sl()))
       ..registerLazySingleton<NightPlaysRepository>(
         () => DriftNightPlaysRepository(sl()),

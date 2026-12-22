@@ -232,6 +232,9 @@ class FakePlayer implements SoundscapePlayer {
   final played = <({SoundMix mix, Duration? timer})>[];
   final changed = <SoundMix>[];
   final timers = <Duration?>[];
+
+  /// The fade each stop asked for.
+  final fades = <Duration?>[];
   Completer<void>? hold;
   Result<void> result = const Ok(null);
   final _playbacks = StreamController<SoundPlayback>.broadcast();
@@ -277,7 +280,8 @@ class FakePlayer implements SoundscapePlayer {
   }
 
   @override
-  Future<Result<void>> stop() async {
+  Future<Result<void>> stop({Duration? fade}) async {
+    fades.add(fade);
     final result = await _call('stop');
     if (result is Ok) playback = const SoundPlayback();
     return result;

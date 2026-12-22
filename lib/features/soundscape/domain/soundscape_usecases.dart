@@ -329,6 +329,22 @@ class StopSounds implements UseCase<void, NoParams> {
       _player.stop();
 }
 
+/// Makes way for the alarm as it starts to ring: playing sounds fade out
+/// over [fade] and stop, as they could hide the tone, and stay stopped
+/// until played again. A timer's fade already running ends them itself.
+class StopSoundsForAlarm implements UseCase<void, NoParams> {
+  const StopSoundsForAlarm(this._player);
+  final SoundscapePlayer _player;
+
+  static const fade = Duration(seconds: 5);
+
+  @override
+  Future<Result<void>> call([NoParams params = const NoParams()]) async =>
+      _player.playback.status == SoundPlaybackStatus.playing
+      ? _player.stop(fade: fade)
+      : const Ok(null);
+}
+
 /// What the sounds are doing now, then on every change.
 class WatchSounds {
   const WatchSounds(this._player);

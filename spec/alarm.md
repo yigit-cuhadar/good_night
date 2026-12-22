@@ -45,6 +45,10 @@
   quiet, unless that could stop the recording behind the lock
   (`spec/night-capture.md` › The session). The tone starts before that and
   never waits for it.
+- Each time it starts to ring, at the set time, by smart wake or after a
+  snooze, the app's playing sounds fade out over 5 seconds and stop, as the
+  tone cannot be told from them (`spec/soundscapes.md` › During a night). The
+  alarm takes its mute first, so the session keeps its mode as theirs goes.
 - On iOS a tone that stops is started again within 10 seconds at the volume it
   had reached; on Android from the start of its rise.
 
