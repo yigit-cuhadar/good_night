@@ -1118,6 +1118,7 @@
   "trackedNightDiscard": "Απόρριψη",
   "trackedNightKeepIt": "Να μείνει",
   "trackedNightDiscardFailed": "Δεν ήταν δυνατή η απόρριψη της νύχτας.",
+  "trackedNightNotKept": "Δεν κρατήθηκε: υπάρχει ήδη νύχτα για {day}",
   "trackedNightNoAlarm": "Χωρίς ξυπνητήρι",
   "trackedNightSmartFrom": "Έξυπνο από τις {time}",
   "trackedNightRingsAgainAt": "Χτυπά ξανά στις {time}",

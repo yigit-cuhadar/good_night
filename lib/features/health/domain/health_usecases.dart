@@ -9,6 +9,7 @@ import '../../night/domain/night_repository.dart';
 import '../../night/domain/night_usecases.dart';
 import '../../night/domain/scoring_targets_reader.dart';
 import '../../sun/domain/sun_usecases.dart';
+import '../../tracked_night/domain/replaced_night.dart';
 import 'day_activity.dart';
 import 'health_averages.dart';
 import 'health_import_state.dart';
@@ -42,14 +43,15 @@ class HealthStatus extends Equatable {
   List<Object?> get props => [link, state];
 }
 
-/// What the import writes over the night [existing] its day holds: an
-/// edited night is never touched (the owner's edit wins), nor a phone
-/// night of other sleep (a nap, a mistaken Start), nor a wearable night
-/// the store gives unchanged; a manual night is replaced, keeping its
-/// tags; a phone night of the same sleep is merged, as is a wearable night
-/// read again. Over a day without a night, its [deletion] keeps a night deleted after it
-/// ended away: a wearable's or merged night, or a phone night of the same
-/// sleep. Null when nothing is written.
+/// What the import writes over the night [existing] its day holds: an edited
+/// night is never touched (the owner's edit wins), nor a wearable night the
+/// store gives unchanged; a manual night of the same sleep is replaced,
+/// keeping its tags; a phone night of the same sleep is merged, unless the
+/// store gives only a piece of it ([Night.pieceOf]), as is a wearable night
+/// read again. Of two of other sleep the [longerNight] stays, whole. Over a
+/// day without a night, its [deletion] keeps a night deleted after it ended
+/// away: a wearable's or merged night, or a phone night of the same sleep.
+/// Null when nothing is written.
 Night? importOver(
   Night wearable,
   Night? existing,
@@ -72,23 +74,38 @@ Night? importOver(
     };
   }
   if (existing.edited) return null;
-  switch (existing.source) {
-    case NightSource.manual:
-      return wearable.withTags(existing.tags, updatedAt: wearable.updatedAt);
-    case NightSource.phone when !wearable.overlapsMostly(existing):
-      return null;
-    case NightSource.health || NightSource.merged
-        when existing.sameMeasurement(wearable):
-      return null;
-    case _:
-      return wearable.keeping(existing, updatedAt: now.toUtc());
+  final fromStore =
+      existing.source == NightSource.health ||
+      existing.source == NightSource.merged;
+  if (fromStore && existing.sameMeasurement(wearable)) return null;
+  if (!existing.overlapsMostly(wearable)) {
+    if (!identical(longerNight(existing, wearable), wearable)) return null;
+    if (!fromStore || !_mayBeOf(existing, wearable)) return wearable;
   }
+  if (existing.source == NightSource.phone && wearable.pieceOf(existing)) {
+    return null;
+  }
+  return existing.source == NightSource.manual
+      ? wearable.withTags(existing.tags, updatedAt: wearable.updatedAt)
+      : wearable.keeping(existing, updatedAt: now.toUtc());
 }
 
-/// Imports the health store's nights of the last [days] wake days, each
-/// with its vitals and its day's sun, by [importOver]. Nothing runs before the user connected
-/// the store; without read access (Android) nothing is read. How many
-/// nights were saved; each is logged by [RecordNightKept].
+/// Whether what the phone heard and the user said of the store's night
+/// [existing] may be of [wearable], the longer one it gives now: the first
+/// was then a piece of the night, given while the rest was still on the
+/// watch. Not when [wearable] ended before the phone's session began, nor
+/// when it began after [existing] was last written, which the session's
+/// end and the check-in come before.
+bool _mayBeOf(Night existing, Night wearable) =>
+    wearable.end.isAfter(existing.session ?? existing.start) &&
+    wearable.start.isBefore(existing.updatedAt);
+
+/// Imports the health store's nights of the last [days] wake days, each with
+/// its vitals and its day's sun, by [importOver], but one a day beside its own
+/// holds already; what the phone holds of a night one takes the day of goes
+/// ([DropReplacedNight]). Nothing runs before the user connected the store;
+/// without read access (Android) nothing is read. How many nights were saved;
+/// each is logged by [RecordNightKept].
 ///
 /// One import runs at a time: a call during a run gets one run after it,
 /// shared by every call made meanwhile. [finished] tells each run's end.
@@ -101,6 +118,7 @@ class ImportHealthNights implements UseCase<int, NoParams> {
     this._nights,
     this._targets,
     this._sun,
+    this._dropReplaced,
     this._recordKept, {
     this._now = DateTime.now,
   });
@@ -114,6 +132,7 @@ class ImportHealthNights implements UseCase<int, NoParams> {
   final NightRepository _nights;
   final ScoringTargetsReader _targets;
   final SunOfDay _sun;
+  final DropReplacedNight _dropReplaced;
   final RecordNightKept _recordKept;
   final DateTime Function() _now;
   final _finished = StreamController<void>.broadcast(sync: true);
@@ -178,6 +197,11 @@ class ImportHealthNights implements UseCase<int, NoParams> {
         case Err():
           existing = null;
       }
+      if (existing == null || !existing.overlapsMostly(night)) {
+        final beside = await _heldBeside(night, now);
+        if (beside case Err(:final failure)) return Err(failure);
+        if (beside.valueOrNull!) continue;
+      }
       final NightDeletion? deletion;
       if (existing != null) {
         deletion = null;
@@ -223,11 +247,11 @@ class ImportHealthNights implements UseCase<int, NoParams> {
         if (added case Err(:final failure)) return Err(failure);
         continue;
       }
-      NightSource? before;
+      Night? before;
       final kept = await _nights.upsert(
         night.day,
         (existing, deletion) {
-          before = existing?.source;
+          before = existing;
           return importOver(night, existing, deletion, now);
         },
         vitals: vitals,
@@ -236,7 +260,14 @@ class ImportHealthNights implements UseCase<int, NoParams> {
       switch (kept) {
         case Ok(value: final written?):
           saved++;
-          await _recordKept((before: before, night: written, heard: null));
+          if (before case final held? when held.session != written.session) {
+            await _dropReplaced(held);
+          }
+          await _recordKept((
+            before: sourceBefore(written, before),
+            night: written,
+            heard: null,
+          ));
         case Ok():
           break;
         case Err(:final failure):
@@ -254,6 +285,39 @@ class ImportHealthNights implements UseCase<int, NoParams> {
       if (kept case Err(:final failure)) return Err(failure);
     }
     return Ok(saved);
+  }
+
+  /// Whether the day before or after [night]'s holds the same sleep, or its
+  /// deletion keeps it away: the store's nights are filed by the clock of
+  /// now, so one from before a flight may fall on a neighbour's day.
+  Future<Result<bool>> _heldBeside(Night night, DateTime now) async {
+    for (final by in const [-1, 1]) {
+      final day = DateTime.utc(
+        night.day.year,
+        night.day.month,
+        night.day.day + by,
+      );
+      switch (await _nights.get(day)) {
+        case Ok(:final value):
+          if (value.overlapsMostly(night)) return const Ok(true);
+          continue;
+        case Err(:final failure) when failure is! NotFoundFailure:
+          return Err(failure);
+        case Err():
+          break;
+      }
+      final read = await _nights.deletion(day);
+      if (read case Err(:final failure)) return Err(failure);
+      if (read.valueOrNull case final deletion?
+          when sameSleep(
+                (deletion.start, deletion.end),
+                (night.start, night.end),
+              ) &&
+              importOver(night, null, deletion, now) == null) {
+        return const Ok(true);
+      }
+    }
+    return const Ok(false);
   }
 }
 

@@ -115,6 +115,7 @@
   "trackedNightDiscard": "Renunță",
   "trackedNightKeepIt": "Păstreaz-o",
   "trackedNightDiscardFailed": "Nu am putut renunța la noapte.",
+  "trackedNightNotKept": "Nu am păstrat-o: ai deja o noapte pe {day}",
   "trackedNightNoAlarm": "Fără alarmă",
   "trackedNightSmartFrom": "Trezire inteligentă de la {time}",
   "trackedNightRingsAgainAt": "Sună din nou la {time}",

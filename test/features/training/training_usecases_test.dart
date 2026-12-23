@@ -128,14 +128,36 @@ void main() {
       expect((await queue.get(day)).valueOrNull!.audio, TrainingAudio.pending);
     });
 
-    test('leaves a day whose segments wait or went up alone', () async {
+    test('leaves a day whose segments wait alone', () async {
       await queue.queue(day, audio: true, at: queuedAt);
       files.logs[day] = 'first';
       await hold().hold(day, '/nights/second.jsonl');
       expect(files.logs[day], 'first');
+    });
+
+    test('of a night after one whose segments went up, holds the log '
+        'alone', () async {
+      await queue.queue(day, audio: true, at: queuedAt);
       await queue.setAudio(day, TrainingAudio.uploaded);
+      files.logs[day] = 'first';
       await hold().hold(day, '/nights/second.jsonl');
+      expect(files.logs[day], 'log of /nights/second.jsonl');
       expect(files.segmentFiles, isEmpty);
+      expect((await queue.get(day)).valueOrNull!.audio, TrainingAudio.uploaded);
+    });
+
+    test('of a night replaced nothing waits, and the one that takes its day '
+        'is packed', () async {
+      await hold().hold(day, '/nights/mistaken.jsonl');
+      await files.writeManifest(day, {'night': 'mistaken'});
+      await hold().drop(day);
+      expect((await files.days()).valueOrNull, isEmpty);
+      expect((await queue.get(day)).valueOrNull!.audio, TrainingAudio.none);
+
+      await hold().hold(day, logPath);
+      expect(files.segmentFiles[day], 'zip of $logPath');
+      expect(files.logs[day], 'log of $logPath');
+      expect((await queue.get(day)).valueOrNull!.audio, TrainingAudio.pending);
     });
 
     test('packing that fails queues nothing', () async {
@@ -410,6 +432,24 @@ void main() {
       final third = uploader();
       await Future.wait([first, second, third]);
       verify(() => store.uploadSegments(any(), any())).called(1);
+    });
+
+    test('stop cuts the upload short and ends with the run; the segments '
+        'wait', () async {
+      await phoneNightHeld();
+      final sent = Completer<Result<void>>();
+      when(() => store.uploadSegments(any(), any()))
+          .thenAnswer((_) => sent.future);
+      when(() => store.cancelUpload()).thenAnswer(
+        (_) => sent.complete(const Err(UnknownFailure('cancelled'))),
+      );
+      final uploader = upload();
+      final run = uploader();
+      await untilCalled(() => store.uploadSegments(any(), any()));
+      await uploader.stop().timeout(const Duration(seconds: 5));
+      await run;
+      expect((await queue.get(day)).valueOrNull!.audio, TrainingAudio.pending);
+      expect(files.segmentFiles, isNotEmpty);
     });
   });
 }

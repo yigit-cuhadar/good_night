@@ -99,14 +99,16 @@ class DriftNightRepository implements NightRepository {
       final row = await (_db.select(
         _db.nights,
       )..where((n) => n.day.equals(_key(day)))).getSingleOrNull();
-      final night = switch (row) {
-        null => change(null, null),
-        NightRow(deleted: true) => change(null, _deletion(row)),
-        _ => change(_toNight(row), null),
-      };
+      final held = row == null || row.deleted ? null : _toNight(row);
+      final night = change(
+        held,
+        row != null && row.deleted ? _deletion(row) : null,
+      );
       if (night == null) return null;
       await _db.into(_db.nights).insertOnConflictUpdate(_toRow(night));
-      if (dropVitals) {
+      if (dropVitals ||
+          night.source == NightSource.phone ||
+          held != null && !night.overlapsMostly(held)) {
         await (_db.delete(
           _db.nightVitals,
         )..where((v) => v.day.equals(_key(night.day)))).go();

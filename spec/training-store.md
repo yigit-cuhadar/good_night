@@ -34,8 +34,9 @@ estimate. Who may read it and how it is set up per project:
   `<application support>/training/<day>/` with a copy of its log as it is
   kept, before its sounds are, which may delete files (`NightTrainingHold`). A
   night then not kept takes the hold back.
-- The store takes one set of segments per day: a second phone night of a day
-  whose segments wait or went up sends none.
+- The store takes one set of segments per day. A night that replaces another
+  of its day drops what waits of it and packs its own; when the other's
+  segments went up already, only its log and manifest go.
 - Until the upload, the folder holds a second copy of the clips the user keeps,
   some 25 MB a night.
 
@@ -44,7 +45,8 @@ estimate. Who may read it and how it is set up per project:
 - `UploadTrainingNights` runs at launch once someone is signed in and at every
   return to the foreground, one run at a time, and only once onboarding is
   past the consent. It first queues every night of the last 30 days not queued
-  yet.
+  yet. Nothing goes for an account being deleted
+  (`spec/account-and-backup.md`).
 - Wi-Fi only; over cellular once a night has waited 3 days.
 - Each run builds a night's manifest again and uploads it when it changed, for
   7 days after it was created, so labels and a wearable's night merged in

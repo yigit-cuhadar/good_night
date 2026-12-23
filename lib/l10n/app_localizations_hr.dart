@@ -4626,6 +4626,11 @@ class AppLocalizationsHr extends AppLocalizations {
   String get trackedNightDiscardFailed => 'Odbacivanje noći nije uspjelo.';
 
   @override
+  String trackedNightNotKept(String day) {
+    return 'Nije zadržano: za $day već imaš noć';
+  }
+
+  @override
   String get trackedNightNoAlarm => 'Bez alarma';
 
   @override

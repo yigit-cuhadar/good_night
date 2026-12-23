@@ -115,6 +115,7 @@
   "trackedNightDiscard": "Hylkää",
   "trackedNightKeepIt": "Säilytä",
   "trackedNightDiscardFailed": "Yötä ei voitu hylätä.",
+  "trackedNightNotKept": "Ei säilytetty: sinulla on jo yö päivälle {day}",
   "trackedNightNoAlarm": "Ei herätystä",
   "trackedNightSmartFrom": "Älykäs klo {time} alkaen",
   "trackedNightRingsAgainAt": "Soi uudelleen klo {time}",

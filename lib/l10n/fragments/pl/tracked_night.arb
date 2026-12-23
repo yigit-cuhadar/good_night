@@ -115,6 +115,7 @@
   "trackedNightDiscard": "Odrzuć",
   "trackedNightKeepIt": "Zachowaj",
   "trackedNightDiscardFailed": "Nie udało się odrzucić nocy.",
+  "trackedNightNotKept": "Nie zachowano: masz już noc w dniu {day}",
   "trackedNightNoAlarm": "Bez budzika",
   "trackedNightSmartFrom": "Budzenie od {time}",
   "trackedNightRingsAgainAt": "Zadzwoni znowu o {time}",

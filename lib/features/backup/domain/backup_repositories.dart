@@ -7,11 +7,19 @@ import '../../night/domain/night_repository.dart';
 /// A night as exported, with the vitals the device read for it.
 typedef ExportedNight = ({Night night, SleepVitals? vitals});
 
-/// A user's nights in the cloud backup, tombstones included.
+/// A backup's nights, tombstones included, and the [unreadable] days: a
+/// night is there but not read, as a later version of the app may write it.
+typedef CloudNights = ({List<NightEntry> nights, Set<DateTime> unreadable});
+
+/// A user's nights in the cloud backup.
 abstract interface class CloudNightRepository {
-  /// Every night [uid]'s backup holds; one that cannot be read is left
-  /// out.
-  Future<Result<List<NightEntry>>> fetch(String uid);
+  /// Every night [uid]'s backup holds. [fromServer] fails without the
+  /// server; otherwise the device's cache, which may be empty, answers for
+  /// it.
+  Future<Result<CloudNights>> fetch(String uid, {required bool fromServer});
+
+  /// As [fetch] from the server, of [days] only.
+  Future<Result<CloudNights>> fetchDays(String uid, Set<DateTime> days);
 
   /// Writes [entry] over whatever [uid]'s backup holds on its day.
   Future<Result<void>> put(String uid, NightEntry entry);
@@ -20,7 +28,11 @@ abstract interface class CloudNightRepository {
 /// A user's synced settings in the cloud backup: each group's value, as
 /// the device's `settings` table holds it.
 abstract interface class CloudSettingsRepository {
-  Future<Result<Map<String, String>>> fetch(String uid);
+  /// [fromServer] as in [CloudNightRepository.fetch].
+  Future<Result<Map<String, String>>> fetch(
+    String uid, {
+    required bool fromServer,
+  });
 
   Future<Result<void>> put(String uid, String group, String value);
 }
@@ -32,7 +44,8 @@ typedef MixValues = ({Map<String, String> values, Set<String> unreadable});
 /// A user's named mixes in the cloud backup, by id, each as the device's
 /// JSON ([SyncedMixRepository]).
 abstract interface class CloudMixRepository {
-  Future<Result<MixValues>> fetch(String uid);
+  /// [fromServer] as in [CloudNightRepository.fetch].
+  Future<Result<MixValues>> fetch(String uid, {required bool fromServer});
 
   Future<Result<void>> put(String uid, String id, String value);
 
@@ -71,13 +84,33 @@ abstract interface class CloudCopyRepository {
   /// The user the copies are of; null before the first backup.
   Future<Result<String?>> owner();
 
-  /// Forgets every copy and makes the copies [uid]'s.
+  /// Forgets every copy and makes the copies [uid]'s, whose first pull is
+  /// then due. A deletion the device holds stays the one's who made it
+  /// ([othersDeletions]); the owner until now made those not noted yet. Of
+  /// [uid]'s own, made in an earlier turn, the days agreed on then still
+  /// count as ever agreed on ([nights]).
   Future<Result<void>> adopt(String uid);
+
+  /// Those of the device's [entries] that are deletions made while another
+  /// user than the owner was signed in, or before anyone was.
+  Future<Result<Set<NightEntry>>> othersDeletions(List<NightEntry> entries);
+
+  /// Whether no pull has taken all the user's backup holds since [adopt].
+  Future<Result<bool>> firstPullDue();
+
+  Future<Result<void>> firstPullDone();
+
+  /// The days a night was ever agreed on.
+  Future<Result<Set<DateTime>>> nights();
 
   /// Whether the backup last agreed on [entry] as it is.
   Future<Result<bool>> agreed(NightEntry entry);
 
   Future<Result<void>> agree(NightEntry entry);
+
+  /// Whether both [device] and [cloud] changed since their day was last
+  /// agreed on, so neither is a newer version of the other.
+  Future<Result<bool>> bothChanged(NightEntry device, NightEntry cloud);
 
   /// Each synced setting's value as last agreed.
   Future<Result<Map<String, String>>> settings();

@@ -4698,6 +4698,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get trackedNightDiscardFailed => 'Не удалось отбросить ночь.';
 
   @override
+  String trackedNightNotKept(String day) {
+    return 'Не сохранено: на $day у тебя уже есть ночь';
+  }
+
+  @override
   String get trackedNightNoAlarm => 'Без будильника';
 
   @override

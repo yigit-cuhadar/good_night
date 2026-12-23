@@ -80,7 +80,7 @@ class NightReportPage extends StatelessWidget {
           listenWhen: (before, now) =>
               now.status == NightReportStatus.deleted &&
               before.status != NightReportStatus.deleted,
-          listener: (context, _) => _back(context),
+          listener: (context, _) => leaveNightReport(context),
         ),
         BlocListener<NightReportCubit, NightReportState>(
           listenWhen: (before, now) => now.failedDeletes > before.failedDeletes,
@@ -143,6 +143,7 @@ class NightReportPage extends StatelessWidget {
                   _Report(
                     night: night,
                     kept: _kept,
+                    onBack: () => leaveNightReport(context, ended),
                     replay: state.replay,
                     vitals: state.vitals,
                     deletable: state.status == NightReportStatus.ready,
@@ -157,7 +158,7 @@ class NightReportPage extends StatelessWidget {
                       title: context.l10n.trackedNightGoneTitle,
                       message: context.l10n.trackedNightGoneMessage,
                       actionLabel: context.l10n.trackedNightBack,
-                      onAction: () => _back(context),
+                      onAction: () => leaveNightReport(context),
                     ),
                   ),
                 ),
@@ -171,14 +172,24 @@ class NightReportPage extends StatelessWidget {
   );
 }
 
-/// Back where the report came from, or home after the end of a night.
-void _back(BuildContext context) =>
-    context.canPop() ? context.pop() : context.go(Routes.home);
+/// Leaves the report, back where it came from or home after the end of a
+/// night; of a night not kept ([ended]), telling so.
+void leaveNightReport(BuildContext context, [EndedNight? ended]) {
+  if (ended case EndedNight(saved: false, :final night)) {
+    showGnSnackbar(
+      context,
+      context.l10n.trackedNightNotKept(gnFormatDay(night.day)),
+      kind: GnSnackbarKind.info,
+    );
+  }
+  context.canPop() ? context.pop() : context.go(Routes.home);
+}
 
 class _Report extends StatefulWidget {
   const _Report({
     required this.night,
     required this.kept,
+    required this.onBack,
     required this.replay,
     required this.vitals,
     required this.deletable,
@@ -195,6 +206,7 @@ class _Report extends StatefulWidget {
 
   /// In the store, so it can be checked in again and deleted.
   final bool kept;
+  final VoidCallback onBack;
   final bool replay;
 
   /// No delete is under way.
@@ -274,7 +286,7 @@ class _ReportState extends State<_Report> {
             SceneHeader.page(
               phase: ScenePhase.dawn,
               title: night.title,
-              onBack: () => _back(context),
+              onBack: widget.onBack,
               ring: KeyedSubtree(
                 key: _ring,
                 child: night.ring(GnScoreRingSize.scene),

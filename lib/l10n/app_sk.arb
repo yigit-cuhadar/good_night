@@ -1118,6 +1118,7 @@
   "trackedNightDiscard": "Zahodiť",
   "trackedNightKeepIt": "Ponechať",
   "trackedNightDiscardFailed": "Noc sa nepodarilo zahodiť.",
+  "trackedNightNotKept": "Neuložené: na deň {day} už noc máš",
   "trackedNightNoAlarm": "Bez budíka",
   "trackedNightSmartFrom": "Budenie od {time}",
   "trackedNightRingsAgainAt": "Znova zazvoní o {time}",

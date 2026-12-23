@@ -11,8 +11,9 @@ import '../../night/domain/night_tag.dart';
 /// A night at `users/{uid}/nights/{day}`, as `firestore.rules` checks it:
 /// the summary without what only the device keeps (the report's flag,
 /// whether it was restored, the vitals). A field without a value, and an
-/// empty list of when the app's sounds played, are left out. A tombstone
-/// keeps its source, times and when it was deleted.
+/// empty list of when the app's sounds played, are left out, and a note is
+/// cut to what the rules take ([Night.maxNote]). A tombstone keeps its
+/// source, times and when it was deleted.
 abstract final class CloudNightMap {
   static Map<String, Object> toMap(NightEntry entry) => switch (entry) {
     DeletedNight(:final deletion) => {
@@ -69,7 +70,7 @@ abstract final class CloudNightMap {
           'meanNoise': ?sounds.meanNoise,
         },
       'mood': ?night.mood,
-      'note': ?night.note,
+      if (night.note case final note?) 'note': Night.cutNote(note),
       'sourceName': ?night.sourceName,
       'phoneStart': ?_maybeTime(night.phoneStart),
       'sunrise': ?_maybeTime(night.sunrise),

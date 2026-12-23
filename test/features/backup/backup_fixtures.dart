@@ -74,3 +74,26 @@ Night fullNight(DateTime day, {DateTime? updatedAt}) {
     updatedAt: updatedAt ?? day.add(const Duration(hours: 8, milliseconds: 5)),
   );
 }
+
+/// The night of [day] as the health import makes it: [fullNight]'s
+/// measurement and nothing the user or the phone added.
+Night importedNight(DateTime day, {DateTime? updatedAt}) {
+  final full = fullNight(day);
+  return Night(
+    day: day,
+    start: full.start,
+    startOffset: full.startOffset,
+    end: full.end,
+    endOffset: full.endOffset,
+    source: NightSource.health,
+    minutesAsleep: full.minutesAsleep,
+    lightMinutes: full.lightMinutes,
+    deepMinutes: full.deepMinutes,
+    remMinutes: full.remMinutes,
+    timeline: full.timeline,
+    score: full.score,
+    scoreVersion: full.scoreVersion,
+    sourceName: full.sourceName,
+    updatedAt: updatedAt ?? full.updatedAt,
+  );
+}

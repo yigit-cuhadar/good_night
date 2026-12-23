@@ -4391,6 +4391,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get trackedNightDiscardFailed => '밤 기록을 버리지 못했어요.';
 
   @override
+  String trackedNightNotKept(String day) {
+    return '저장하지 않았어요: $day에 이미 밤 기록이 있어요';
+  }
+
+  @override
   String get trackedNightNoAlarm => '알람 없음';
 
   @override

@@ -4592,6 +4592,11 @@ class AppLocalizationsEl extends AppLocalizations {
       'Δεν ήταν δυνατή η απόρριψη της νύχτας.';
 
   @override
+  String trackedNightNotKept(String day) {
+    return 'Δεν κρατήθηκε: υπάρχει ήδη νύχτα για $day';
+  }
+
+  @override
   String get trackedNightNoAlarm => 'Χωρίς ξυπνητήρι';
 
   @override

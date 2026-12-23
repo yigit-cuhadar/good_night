@@ -7,6 +7,7 @@ import 'package:get_it/get_it.dart';
 import 'data/battery_charging_repository.dart';
 import 'data/drift_tonight_tags_repository.dart';
 import 'domain/charging_repository.dart';
+import 'domain/replaced_night.dart';
 import 'domain/tonight_tags_repository.dart';
 import 'domain/tracked_night_usecases.dart';
 
@@ -35,7 +36,11 @@ class TrackedNightModule implements FeatureModule {
       ..registerFactory(() => GetNightStart(sl()))
       ..registerFactory(() => MuteNightSounds(sl()))
       ..registerFactory(
+        () => DropReplacedNight(sl(), sl(), sl(), sl(), sl(), sl()),
+      )
+      ..registerFactory(
         () => EndNight(
+          sl(),
           sl(),
           sl(),
           sl(),
@@ -54,6 +59,7 @@ class TrackedNightModule implements FeatureModule {
       ..registerFactory(() => SmartWake(sl(), sl()))
       ..registerFactory(
         () => RecordRecoveredNights(
+          sl(),
           sl(),
           sl(),
           sl(),

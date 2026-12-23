@@ -53,17 +53,31 @@ Each decision is made again inside the write's transaction
 import and the end of a night never undo each other (`importOver`):
 
 - An edited night is never touched: the owner's edit wins.
-- A manual night is replaced.
+- A manual night of the same sleep is replaced, keeping its tags.
 - A phone night of the same sleep is merged: the wearable's times, stages and
-  score, the phone's sounds, alarm and check-in. One of other sleep (a nap, a
-  mistaken Start) is left alone.
+  score, the phone's sounds, alarm and check-in. Not while the store has under
+  half of it and less than three hours asleep, the watch taken off or still
+  sending: the phone's stays, and merges once the rest is there. From three
+  hours it is the night, the phone's session running on after a forgotten
+  Stop.
+- Of two of other sleep the longer stays, whole (`spec/tracked-night.md` › One
+  night per day).
 - A wearable night the store still gives unchanged is left as it is; a changed
-  one is read again, keeping its check-in.
+  one is read again, keeping its check-in and what the phone heard. So is a
+  longer one of other sleep the store gives in its place, when the first may
+  have been a piece of the same night, read before the watch had sent the
+  rest (`_mayBeOf`).
 - A phone night ending on a day that holds a Health night merges the same way
   (`keepOver`). A merged night keeps its phone session's start, so recovery at
   launch leaves that log alone and deletes any other log of the day.
 
-A deleted night stays deleted. The import never brings back a wearable's night
+A night the day before or after holds is skipped (`_heldBeside`). The store's
+nights are filed by the phone's time zone of now, so after a flight a past one
+falls on a neighbour's day; a tracked night keeps the day it had where it was
+slept. One first read after the flight takes no day of a night that, on that
+night's clock, was another's.
+
+A deleted night stays deleted, on the days beside its own too. The import never brings back a wearable's night
 that ended before its day's wearable or merged night was deleted, nor one of
 the same sleep as a deleted phone night. A deleted mistaken Start of other
 sleep, or a deleted manual night, does not keep the watch's night out.

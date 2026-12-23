@@ -1118,6 +1118,7 @@
   "trackedNightDiscard": "Sil",
   "trackedNightKeepIt": "Kalsın",
   "trackedNightDiscardFailed": "Gece silinemedi.",
+  "trackedNightNotKept": "Kaydedilmedi: {day} için zaten bir gecen var",
   "trackedNightNoAlarm": "Alarm yok",
   "trackedNightSmartFrom": "{time} itibarıyla akıllı",
   "trackedNightRingsAgainAt": "{time} saatinde tekrar çalar",

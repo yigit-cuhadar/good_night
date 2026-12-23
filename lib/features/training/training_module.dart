@@ -8,6 +8,7 @@ import 'package:forge_core/forge_core.dart';
 import 'package:get_it/get_it.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../backup/domain/backup_usecases.dart';
 import 'data/connectivity_network_repository.dart';
 import 'data/device_training_files_repository.dart';
 import 'data/drift_training_queue_repository.dart';
@@ -17,10 +18,12 @@ import 'domain/training_repositories.dart';
 import 'domain/training_usecases.dart';
 import 'presentation/training_upload_trigger.dart';
 
-/// Registers the training store's upload (`spec/training-store.md`) over the database, the nights, their sounds and onboarding,
-/// which register first, and the [NightTrainingHold] the tracked night
-/// keeps its nights through. Uploads once there is a user, and at every
-/// return to the foreground ([TrainingUploadTrigger]).
+/// Registers the training store's upload (`spec/training-store.md`) over the
+/// database, the nights, their sounds and onboarding, which register first,
+/// and the [NightTrainingHold] the tracked night keeps its nights through;
+/// nothing goes to a held account (`BackupModule`'s [GetBackupUser]).
+/// Uploads once there is a user, and at every return to the foreground
+/// ([TrainingUploadTrigger]).
 class TrainingModule implements FeatureModule {
   const TrainingModule();
 
@@ -49,7 +52,7 @@ class TrainingModule implements FeatureModule {
             )
             ..setMaxUploadRetryTime(_retryTime)
             ..setMaxOperationRetryTime(_retryTime),
-          uid: () => sl<GetCurrentUser>()()?.id,
+          uid: () => sl<GetBackupUser>()(),
         ),
       )
       ..registerLazySingleton<NetworkRepository>(

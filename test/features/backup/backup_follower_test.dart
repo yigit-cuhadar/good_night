@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_auth/forge_auth.dart';
 import 'package:forge_core/forge_core.dart';
@@ -19,7 +20,10 @@ void main() {
   late _MockSync sync;
   late BackupFollower follower;
 
-  setUpAll(() => registerFallbackValue((uid: '', pull: false)));
+  setUpAll(() {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    registerFallbackValue((uid: '', pull: false));
+  });
 
   setUp(() {
     users = StreamController<AuthUser?>();
@@ -39,6 +43,36 @@ void main() {
   });
 
   tearDown(() => follower.stop());
+
+  /// The app leaves the screen and comes back.
+  Future<void> comeBack() async {
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      WidgetsBinding.instance.handleAppLifecycleStateChanged(state);
+    }
+    await pumpEventQueue();
+  }
+
+  test('a run that failed, as offline, is tried again at the return to the '
+      'app; one that did not is not', () async {
+    follower.start();
+    await comeBack();
+    verifyNever(() => sync(any()));
+
+    when(() => sync(any()))
+        .thenAnswer((_) async => const Err(NetworkFailure()));
+    users.add(const AuthUser(id: 'a1'));
+    await pumpEventQueue();
+    await comeBack();
+    verify(() => sync((uid: 'a1', pull: true))).called(2);
+
+    when(() => sync(any())).thenAnswer((_) async => const Ok(null));
+    await comeBack();
+    await comeBack();
+    verify(() => sync((uid: 'a1', pull: true))).called(1);
+  });
 
   test('each user that signs in gets a run that pulls', () async {
     follower.start();

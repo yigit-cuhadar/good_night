@@ -9,7 +9,11 @@
   the phone's last light or deep stretch (its Stop when it has no stages), so
   a day sleeper's Stop a while after waking files the night on the watch's
   day. A manual night keeps the wake day the user picks.
-- One night per day. A second sleep of the same day is ignored in v1.
+- The date is the one on the clock where the phone measured it, and stays so
+  after a flight. A wearable's is on the clock of the phone when it reads the
+  store (`spec/health-import.md`).
+- One night per day. Which of two stays: `spec/tracked-night.md` › One night
+  per day.
 
 ## Manual nights
 

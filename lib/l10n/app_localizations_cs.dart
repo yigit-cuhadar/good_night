@@ -4607,6 +4607,11 @@ class AppLocalizationsCs extends AppLocalizations {
   String get trackedNightDiscardFailed => 'Noc se nepodařilo zahodit.';
 
   @override
+  String trackedNightNotKept(String day) {
+    return 'Neuloženo: na den $day už noc máš';
+  }
+
+  @override
   String get trackedNightNoAlarm => 'Bez budíku';
 
   @override

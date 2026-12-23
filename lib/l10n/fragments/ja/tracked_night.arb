@@ -115,6 +115,7 @@
   "trackedNightDiscard": "破棄",
   "trackedNightKeepIt": "残す",
   "trackedNightDiscardFailed": "夜を破棄できませんでした。",
+  "trackedNightNotKept": "残しませんでした：{day}の夜はすでにあります",
   "trackedNightNoAlarm": "アラームなし",
   "trackedNightSmartFrom": "{time}からスマート起床",
   "trackedNightRingsAgainAt": "{time}にもう一度鳴ります",

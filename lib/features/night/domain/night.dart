@@ -40,6 +40,35 @@ bool sameSleep((DateTime, DateTime) a, (DateTime, DateTime) b) {
   return overlap > Duration.zero && overlap * 2 >= shorter;
 }
 
+/// The minutes asleep from which a night stands against a session the phone
+/// could not measure ([Night.lowSignal]), and a wearable's against any of the
+/// same sleep ([Night.pieceOf]), however long that one ran.
+const _standsFrom = 180;
+
+/// Which of a day's two nights of other sleep ([Night.overlapsMostly])
+/// stays, whole: the one with more minutes asleep, however each was
+/// measured, and [held], the one the day holds, when they are as long. The
+/// health store's never takes the place of one the user edited, nor a
+/// session the phone could not measure, all of whose minutes count, of one
+/// it did or the user added from [_standsFrom]. Nor does the health store's
+/// take a day it is not of on the other's clock: it is filed by the clock
+/// where it is read, which a flight moves.
+Night longerNight(Night held, Night other) {
+  if (held.edited && other.source == NightSource.health) return held;
+  if (other.edited && held.source == NightSource.health) return other;
+  if (_ofAnotherDay(other, on: held)) return held;
+  if (_ofAnotherDay(held, on: other)) return other;
+  if (held.lowSignal != other.lowSignal) {
+    final sure = held.lowSignal ? other : held;
+    if (sure.minutesAsleep >= _standsFrom) return sure;
+  }
+  return other.minutesAsleep > held.minutesAsleep ? other : held;
+}
+
+bool _ofAnotherDay(Night night, {required Night on}) =>
+    night.source == NightSource.health &&
+    nightDay(night.end.add(on.endOffset)) != on.day;
+
 /// A stretch of one [NightStage], in UTC.
 class NightSegment extends Equatable {
   const NightSegment(this.start, this.end, this.stage);
@@ -239,6 +268,10 @@ class Night extends Equatable {
   final List<SoundsPlayed> soundsPlayed;
   final DateTime updatedAt;
 
+  /// When the phone's session that heard this night began, as its log
+  /// has it; null for a night the phone did not hear.
+  DateTime? get session => source == NightSource.phone ? start : phoneStart;
+
   /// Whether the night shows its score: not when the app was killed during
   /// it (its wake time is unknown) nor when a phone night was too short.
   bool get scored => !interrupted && !short;
@@ -288,6 +321,32 @@ class Night extends Equatable {
     tags: tags,
   );
 
+  /// The longest note the backup takes, in UTF-16 units ([String.length]),
+  /// as `firestore.rules` counts.
+  static const maxNote = 2000;
+
+  /// [note] cut to [maxNote], never through a surrogate pair.
+  static String cutNote(String note) {
+    if (note.length <= maxNote) return note;
+    final splits = note.codeUnitAt(maxNote - 1) & 0xFC00 == 0xD800;
+    return note.substring(0, splits ? maxNote - 1 : maxNote);
+  }
+
+  /// This night with what the user said of its day's [other] night: its
+  /// tags, and its check-in when this one has none. This very night when
+  /// that adds nothing.
+  Night withSaidOf(Night other, {required DateTime updatedAt}) {
+    final checkIn = mood == null && other.mood != null;
+    if (!checkIn && tags.containsAll(other.tags)) return this;
+    return _copy(
+      mood: checkIn ? other.mood : mood,
+      note: checkIn ? other.note : note,
+      reportSeen: reportSeen,
+      tags: {...tags, ...other.tags},
+      updatedAt: updatedAt,
+    );
+  }
+
   /// This night with when the app's sounds played, cut to it. Past
   /// [maxSoundsPlayed] spans, the two with the shortest gap between them
   /// join, as `firestore.rules` allows no more.
@@ -330,14 +389,21 @@ class Night extends Equatable {
 
   /// This night, as the cloud backup gave it, with what only the device
   /// knows of its day's night [local]: the report's flag and whether it
-  /// was restored. Without one it is a restored night.
-  Night onDevice(Night? local) => _copy(
-    mood: mood,
-    note: note,
-    reportSeen: local?.reportSeen ?? false,
-    restored: local?.restored ?? true,
-    updatedAt: updatedAt,
-  );
+  /// was restored. Without one of the same sleep, or with sounds it did not
+  /// hear, it is a restored night.
+  Night onDevice(Night? local) {
+    final same = local != null && overlapsMostly(local) ? local : null;
+    return _copy(
+      mood: mood,
+      note: note,
+      reportSeen: same?.reportSeen ?? false,
+      restored:
+          same == null ||
+          same.restored ||
+          sounds != null && same.sounds == null,
+      updatedAt: updatedAt,
+    );
+  }
 
   /// This wearable night (source health) with what [kept], the night its
   /// day held, adds to a measurement: the alarm, sounds, check-in and
@@ -369,7 +435,7 @@ class Night extends Equatable {
     reportSeen: kept.reportSeen || reportSeen,
     restored: kept.restored,
     sourceName: sourceName,
-    phoneStart: kept.source == NightSource.phone ? kept.start : kept.phoneStart,
+    phoneStart: kept.session,
     sunrise: kept.sunrise ?? sunrise,
     sunset: kept.sunset ?? sunset,
     civilDawn: kept.sunrise == null ? civilDawn : kept.civilDawn,
@@ -384,6 +450,14 @@ class Night extends Equatable {
   /// whose night was measured elsewhere is not.
   bool overlapsMostly(Night other) =>
       sameSleep((start, end), (other.start, other.end));
+
+  /// Whether this wearable's night is only a piece of the phone's [session]
+  /// of the same sleep: under half of it, as the watch was taken off or has
+  /// not given the rest yet. One of three hours or more asleep is a night:
+  /// the session went on without it, Stop forgotten.
+  bool pieceOf(Night session) =>
+      minutesAsleep < _standsFrom &&
+      end.difference(start) * 2 < session.end.difference(session.start);
 
   /// Whether [other] holds the same measurement: its times, timeline and
   /// source.

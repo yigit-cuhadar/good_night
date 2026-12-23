@@ -207,17 +207,26 @@ class PurgeDeletedNightLogs implements UseCase<List<String>, NoParams> {
     final starts = await _nights.deletedPhoneStarts();
     if (starts case Err(:final failure)) return Err(failure);
     if (starts.valueOrNull!.isEmpty) return const Ok([]);
-    final logs = await _capture.logStarts();
-    if (logs case Err(:final failure)) return Err(failure);
-    final gone = [
-      for (final MapEntry(key: path, value: at) in logs.valueOrNull!.entries)
-        if (starts.valueOrNull!.any(at.isAtSameMomentAs)) path,
-    ];
-    for (final path in gone) {
-      if (await _capture.deleteLog(path) case Err(:final failure)) {
-        Log.d('capture', 'Log of a deleted night left: ${failure.message}');
-      }
-    }
-    return Ok(gone);
+    return deleteLogsStarted(_capture, starts.valueOrNull!);
   }
+}
+
+/// Deletes the logs of the sessions that began at [starts], with their
+/// sound files; their paths, the ones left included.
+Future<Result<List<String>>> deleteLogsStarted(
+  NightCaptureRepository capture,
+  List<DateTime> starts,
+) async {
+  final logs = await capture.logStarts();
+  if (logs case Err(:final failure)) return Err(failure);
+  final gone = [
+    for (final MapEntry(key: path, value: at) in logs.valueOrNull!.entries)
+      if (starts.any(at.isAtSameMomentAs)) path,
+  ];
+  for (final path in gone) {
+    if (await capture.deleteLog(path) case Err(:final failure)) {
+      Log.d('capture', 'Log of a night gone left: ${failure.message}');
+    }
+  }
+  return Ok(gone);
 }

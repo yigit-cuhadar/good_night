@@ -31,8 +31,9 @@ abstract interface class NightRepository {
   /// when [day] holds a tombstone) and writes what [change] makes of it,
   /// with [vitals] when given and without any when [dropVitals], in one
   /// transaction, so nothing written between the read and the write is
-  /// lost. Writes nothing when [change] gives null. The night written, or
-  /// null.
+  /// lost. A phone's night, or one of other sleep than the day's
+  /// ([Night.overlapsMostly]), does not take its vitals over. Writes
+  /// nothing when [change] gives null. The night written, or null.
   Future<Result<Night?>> upsert(
     DateTime day,
     Night? Function(Night? existing, NightDeletion? deletion) change, {

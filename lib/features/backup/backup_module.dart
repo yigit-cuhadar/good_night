@@ -18,11 +18,10 @@ import 'presentation/last_backup_cubit.dart';
 import 'presentation/night_data_cubit.dart';
 
 /// Registers the cloud backup of the nights, synced settings and named
-/// mixes, its hold
-/// for an account being deleted, the follower `bootstrap` starts, and
+/// mixes, its hold for an account being deleted, the follower `bootstrap` starts, and
 /// Settings' export and deletion of every night. Needs
-/// `AuthModule`, `ProfileModule`, `NightModule`, `OnboardingModule` and
-/// `SoundsModule`.
+/// `AuthModule`, `ProfileModule`, `NightModule`, `OnboardingModule`,
+/// `SoundsModule` and `TrackedNightModule`.
 class BackupModule implements FeatureModule {
   const BackupModule();
 
@@ -48,9 +47,11 @@ class BackupModule implements FeatureModule {
         () => DriftCloudCopyRepository(sl()),
       )
       ..registerLazySingleton(BackupHold.new)
+      ..registerFactory(() => GetBackupUser(sl(), sl()))
       // One, so its runs never overlap.
       ..registerLazySingleton(
         () => SyncBackup(
+          sl(),
           sl(),
           sl(),
           sl(),

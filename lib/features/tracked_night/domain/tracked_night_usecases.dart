@@ -27,6 +27,7 @@ import '../../sun/domain/sun_usecases.dart';
 import '../../training/domain/training_usecases.dart';
 import 'charging_repository.dart';
 import 'ended_night.dart';
+import 'replaced_night.dart';
 import 'tonight_tags_repository.dart';
 
 /// Tonight's alarm and the tags picked in Night setup.
@@ -196,27 +197,46 @@ bool _deletedBeside(Night night, NightDeletion? deletion) => switch (deletion) {
   null => false,
 };
 
-/// What keeping the tracked [night] writes over the night [existing] its
-/// day holds: it replaces a manual night, keeping its tags, and merges
-/// into a wearable's night of the same sleep (merged: the wearable's
-/// stages, the phone's sounds, alarm and check-in, the tags of both). Null, nothing written, when the day holds
-/// a tracked or merged night, or a wearable's night of other sleep, or
-/// when its [deletion] holds it out ([_deletedBeside]).
+/// What keeping the tracked [night] writes over the night [existing] its day
+/// holds. Of the same sleep, it replaces a manual night, keeping its tags, and
+/// merges into a wearable's (merged: the wearable's stages, the phone's
+/// sounds, alarm and check-in, the tags of both); in a merged night it takes
+/// the place of a shorter session of the phone's. One the wearable has only a
+/// piece of ([Night.pieceOf]) stays the phone's, with what the user said of
+/// the piece. Of other sleep, the [longerNight] stays, whole. Null, nothing
+/// written, when the day's night stays, or when its [deletion] holds [night]
+/// out ([_deletedBeside]).
 Night? keepOver(
   Night night,
   Night? existing,
   NightDeletion? deletion,
   DateTime now,
-) => switch (existing) {
-  null => _deletedBeside(night, deletion) ? null : night,
-  Night(source: NightSource.manual) => night.withTags({
-    ...existing.tags,
-    ...night.tags,
-  }, updatedAt: night.updatedAt),
-  Night(source: NightSource.health) when existing.overlapsMostly(night) =>
-    existing.keeping(night, updatedAt: now.toUtc()),
-  _ => null,
-};
+) {
+  if (existing == null) return _deletedBeside(night, deletion) ? null : night;
+  if (!existing.overlapsMostly(night)) {
+    return identical(longerNight(existing, night), night) ? night : null;
+  }
+  return switch (existing.source) {
+    NightSource.manual => night.withTags({
+      ...existing.tags,
+      ...night.tags,
+    }, updatedAt: night.updatedAt),
+    NightSource.merged when !_outlasts(night, existing.session) => null,
+    NightSource.health || NightSource.merged =>
+      existing.pieceOf(night)
+          ? night.withSaidOf(existing, updatedAt: night.updatedAt)
+          : existing.keeping(night, updatedAt: now.toUtc()),
+    NightSource.phone => null,
+  };
+}
+
+/// Whether [night] is longer than the phone's session that began at
+/// [before] and ended by its start: a mistaken Start the watch's night
+/// covers too.
+bool _outlasts(Night night, DateTime? before) =>
+    before != null &&
+    night.start.isAfter(before) &&
+    night.start.difference(before) < night.end.difference(night.start);
 
 /// As [keepOver] for a night recovered at launch, which never replaces a
 /// manual night written after it ended: the user's own entry since, over
@@ -247,11 +267,13 @@ typedef _KeepRule = Night? Function(
 /// [over]. Sounds that cannot be kept do not hold the night back.
 /// The sounds go first: recovery keeps a log again only while its night is not
 /// saved. They are written and the night saved under [lock], so the settling of
-/// deleted nights' sounds cannot take them in between. Its segments are
-/// held for the training store first, before keeping its sounds can delete
-/// any ([NightTrainingHold]). A night not saved deletes its log with its
-/// clips, and its hold; a log that stays is deleted again by the
-/// next launch's recovery, which never keeps it ([RecordRecoveredNights]).
+/// deleted nights' sounds cannot take them in between. What the phone
+/// holds of a night it takes the day of goes before them
+/// ([DropReplacedNight]), and its segments are held for the training store
+/// before keeping its sounds can delete any ([NightTrainingHold]). A night
+/// not saved deletes its log with its clips, and its hold; a log that stays
+/// is deleted again by the next launch's recovery, which never keeps it
+/// ([RecordRecoveredNights]).
 /// A night saved is logged by [RecordNightKept], behind.
 Future<Result<EndedNight>> _keep(
   NightRepository nights,
@@ -262,6 +284,7 @@ Future<Result<EndedNight>> _keep(
   TonightTagsRepository tags,
   NightPlaysRepository plays,
   NightTrainingHold training,
+  DropReplacedNight dropReplaced,
   RecordNightKept recordKept,
   String path,
   AnalysedNight analysed,
@@ -273,31 +296,26 @@ Future<Result<EndedNight>> _keep(
       .withSun(await sunOfNight(sun, analysed.night.day))
       .withTags(await _tagsOf(tags, path), updatedAt: analysed.night.updatedAt)
       .withSoundsPlayed(await soundsPlayedFor(plays, path, analysed.night.end));
-  Future<Result<EndedNight>> notKept() async {
-    if (await capture.deleteLog(path) case Err(:final failure)) {
-      Log.d('tracked night', 'Log not deleted: ${failure.message}');
-    }
-    return Ok(EndedNight(night, saved: false));
-  }
-
-  switch (await nights.get(night.day)) {
-    case Ok(value: final existing)
-        when over(night, existing, null, now) == null:
-      return notKept();
-    case Err(:final failure) when failure is! NotFoundFailure:
-      return Err(failure);
-    default:
-      break;
-  }
   NightSource? before;
-  final kept = await lock.hold(() async {
+  var held = false;
+  final kept = await lock.hold<Result<Night?>>(() async {
+    switch (await nights.get(night.day)) {
+      case Ok(value: final existing):
+        if (over(night, existing, null, now) == null) return const Ok(null);
+        await dropReplaced.whileKeeping(existing);
+      case Err(failure: NotFoundFailure()):
+        break;
+      case Err(:final failure):
+        return Err(failure);
+    }
+    held = true;
     await training.hold(night.day, path);
     if (await sounds((day: night.day, log: log)) case Err(:final failure)) {
       Log.d('tracked night', 'Sounds not kept: ${failure.message}');
     }
     // Decided again with the write, so an import in between is not lost.
     return nights.upsert(night.day, (existing, deletion) {
-      before = existing?.source;
+      before = sourceBefore(night, existing);
       return over(night, existing, deletion, now);
     });
   });
@@ -306,13 +324,14 @@ Future<Result<EndedNight>> _keep(
     unawaited(
       recordKept((before: before, night: written, heard: _heard(night, log))),
     );
+    return Ok(EndedNight(written, saved: true));
   }
-  return switch (kept) {
-    Ok(value: final written?) => Ok(EndedNight(written, saved: true)),
-    Ok() => training.release(night.day).then((_) => notKept()),
-    Err(:final failure) =>
-      training.release(night.day).then((_) => Err<EndedNight>(failure)),
-  };
+  if (held) await training.release(night.day);
+  if (kept case Err(:final failure)) return Err(failure);
+  if (await capture.deleteLog(path) case Err(:final failure)) {
+    Log.d('tracked night', 'Log not deleted: ${failure.message}');
+  }
+  return Ok(EndedNight(night, saved: false));
 }
 
 /// What [night]'s report counts of the sounds in its [log]: the groups
@@ -376,6 +395,7 @@ class EndNight implements UseCase<EndedNight, NoParams> {
     this._tags,
     this._plays,
     this._training,
+    this._dropReplaced,
     this._recordKept,
     this._player, {
     this._now = DateTime.now,
@@ -391,6 +411,7 @@ class EndNight implements UseCase<EndedNight, NoParams> {
   final TonightTagsRepository _tags;
   final NightPlaysRepository _plays;
   final NightTrainingHold _training;
+  final DropReplacedNight _dropReplaced;
   final RecordNightKept _recordKept;
   final SoundscapePlayer _player;
   final DateTime Function() _now;
@@ -421,6 +442,7 @@ class EndNight implements UseCase<EndedNight, NoParams> {
         _tags,
         _plays,
         _training,
+        _dropReplaced,
         _recordKept,
         path,
         (log: log, night: night.withAlarm(alarm)),
@@ -486,6 +508,7 @@ class RecordRecoveredNights implements UseCase<List<EndedNight>, NoParams> {
     this._tags,
     this._plays,
     this._training,
+    this._dropReplaced,
     this._recordKept,
     this._analytics, {
     this._now = DateTime.now,
@@ -504,6 +527,7 @@ class RecordRecoveredNights implements UseCase<List<EndedNight>, NoParams> {
   final TonightTagsRepository _tags;
   final NightPlaysRepository _plays;
   final NightTrainingHold _training;
+  final DropReplacedNight _dropReplaced;
   final RecordNightKept _recordKept;
   final Analytics _analytics;
   final DateTime Function() _now;
@@ -594,6 +618,7 @@ class RecordRecoveredNights implements UseCase<List<EndedNight>, NoParams> {
       _tags,
       _plays,
       _training,
+      _dropReplaced,
       _recordKept,
       path,
       analysed.valueOrNull!,

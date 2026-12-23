@@ -4374,6 +4374,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trackedNightDiscardFailed => '夜を破棄できませんでした。';
 
   @override
+  String trackedNightNotKept(String day) {
+    return '残しませんでした：$dayの夜はすでにあります';
+  }
+
+  @override
   String get trackedNightNoAlarm => 'アラームなし';
 
   @override

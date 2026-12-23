@@ -115,6 +115,7 @@
   "trackedNightDiscard": "تجاهل",
   "trackedNightKeepIt": "الإبقاء عليها",
   "trackedNightDiscardFailed": "تعذّر تجاهل الليلة.",
+  "trackedNightNotKept": "لم تُحفظ: لديك ليلة بالفعل في {day}",
   "trackedNightNoAlarm": "بلا منبّه",
   "trackedNightSmartFrom": "ذكي من {time}",
   "trackedNightRingsAgainAt": "يرنّ مجددًا {time}",

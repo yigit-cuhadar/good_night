@@ -115,6 +115,7 @@
   "trackedNightDiscard": "Kassér",
   "trackedNightKeepIt": "Behold den",
   "trackedNightDiscardFailed": "Natten kunne ikke kasseres.",
+  "trackedNightNotKept": "Ikke beholdt: du har allerede en nat den {day}",
   "trackedNightNoAlarm": "Ingen alarm",
   "trackedNightSmartFrom": "Smart fra {time}",
   "trackedNightRingsAgainAt": "Ringer igen kl. {time}",

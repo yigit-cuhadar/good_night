@@ -369,7 +369,7 @@ void main() {
     );
 
     setUp(() {
-      when(() => backup.signedIn).thenReturn(true);
+      when(() => backup.user).thenReturn('u1');
       when(() => events.backupsDue())
           .thenAnswer((_) async => Ok([kept, deleted]));
       when(() => events.clipFile(kept))
@@ -402,7 +402,7 @@ void main() {
     });
 
     test('with nobody signed in, the deleted nights wait', () async {
-      when(() => backup.signedIn).thenReturn(false);
+      when(() => backup.user).thenReturn(null);
       expect((await BackUpClips(events, backup)()).isOk, isTrue);
       verifyNever(() => events.backupsDue());
       verifyNever(() => events.setBackedUp(any(), any()));
@@ -427,6 +427,46 @@ void main() {
       upload.complete(const Ok(null));
       await Future.wait([first, second, third]);
       verify(() => events.backupsDue()).called(2);
+    });
+
+    test('stop cuts the write short and ends the run, whatever is due or '
+        'was asked for meanwhile', () async {
+      final upload = Completer<Result<void>>();
+      when(() => backup.upload(any(), any())).thenAnswer((_) => upload.future);
+      when(() => backup.cancel())
+          .thenAnswer((_) => upload.complete(const Err(failure)));
+      final backUp = BackUpClips(events, backup);
+      final run = backUp();
+      await pumpEventQueue();
+      unawaited(backUp());
+      await backUp.stop().timeout(const Duration(seconds: 5));
+      expect((await run).isOk, isFalse);
+      verifyNever(() => events.setBackedUp(any(), any()));
+      verifyNever(() => backup.remove(any()));
+      verify(() => events.backupsDue()).called(1);
+
+      // The next run is whole.
+      when(() => backup.upload(any(), any()))
+          .thenAnswer((_) async => const Ok(null));
+      expect((await backUp()).isOk, isTrue);
+      verify(() => backup.remove(deleted)).called(1);
+      await backUp.stop();
+      verify(() => backup.cancel()).called(1);
+    });
+
+    test("what was due to one user's backup is not removed from the "
+        "next's", () async {
+      when(() => backup.upload(any(), any())).thenAnswer((_) async {
+        // Signed in to an account while the clip went up.
+        when(() => backup.user).thenReturn('a1');
+        return const Ok(null);
+      });
+      final backUp = BackUpClips(events, backup);
+      final run = backUp();
+      unawaited(backUp());
+      expect((await run).isOk, isFalse);
+      verifyNever(() => backup.remove(any()));
+      verify(() => events.backupsDue()).called(1);
     });
   });
 
@@ -533,11 +573,14 @@ void main() {
 
   group('RestoreNightClips', () {
     final clips = [(event: sound('e000', clip: null), file: '/tmp/e000')];
+    final night = phoneNight();
 
     setUp(() {
+      expect(night.day, soundDay);
       when(() => events.holdsDay(any()))
           .thenAnswer((_) async => const Ok(false));
-      when(() => backup.restore(any())).thenAnswer((_) async => Ok(clips));
+      when(() => backup.restore(any(), from: any(named: 'from')))
+          .thenAnswer((_) async => Ok(clips));
       when(() => events.keepRestored(any(), any()))
           .thenAnswer((_) async => const Ok(true));
     });
@@ -546,31 +589,35 @@ void main() {
         RestoreNightClips(events, backup, NightSoundsLock());
 
     test('keeps the downloaded clips on a day without events', () async {
-      expect((await restore()(soundDay)).isOk, isTrue);
+      expect((await restore()(night)).isOk, isTrue);
       verify(() => events.keepRestored(soundDay, clips)).called(1);
+      // Clips from before it began are of a night it replaced.
+      verify(() => backup.restore(soundDay, from: night.start)).called(1);
     });
 
     test('downloads nothing for a day that holds events', () async {
       when(() => events.holdsDay(any()))
           .thenAnswer((_) async => const Ok(true));
-      expect((await restore()(soundDay)).isOk, isTrue);
-      verifyNever(() => backup.restore(any()));
+      expect((await restore()(night)).isOk, isTrue);
+      verifyNever(() => backup.restore(any(), from: any(named: 'from')));
     });
 
     test('fails when the download does', () async {
-      when(() => backup.restore(any()))
+      when(() => backup.restore(any(), from: any(named: 'from')))
           .thenAnswer((_) async => const Err(failure));
-      expect((await restore()(soundDay)).failureOrNull, failure);
+      expect((await restore()(night)).failureOrNull, failure);
       verifyNever(() => events.keepRestored(any(), any()));
     });
   });
 
-  test('ForgetClipBackups forgets the backups, then backs up', () async {
+  test('ForgetClipBackups ends the run under way, forgets the backups, then '
+      'backs up', () async {
     final backUp = _MockBackUp();
+    when(backUp.stop).thenAnswer((_) async {});
     when(backUp.call).thenAnswer((_) async => const Ok(null));
     when(events.forgetBackups).thenAnswer((_) async => const Ok(null));
     expect((await ForgetClipBackups(events, backUp)()).isOk, isTrue);
-    verifyInOrder([events.forgetBackups, backUp.call]);
+    verifyInOrder([backUp.stop, events.forgetBackups, backUp.call]);
   });
 
   group('deleting a clip', () {

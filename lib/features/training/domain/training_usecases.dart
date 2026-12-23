@@ -23,12 +23,13 @@ class NightTrainingHold {
   final TrainingFilesRepository _files;
   final DateTime Function() _now;
 
-  /// Packs the segments of the log at [path] for [day], unless the day
-  /// has segments already: the store takes one set per day. A failure is
-  /// logged, never the night's.
+  /// Packs the segments of the log at [path] for [day], unless the day's
+  /// wait already: the store takes one set per day, so once one went up
+  /// only the log is kept, for the manifest. A failure is logged, never the
+  /// night's.
   Future<void> hold(DateTime day, String path) async {
     switch (await _queue.get(day)) {
-      case Ok(value: TrainingUpload(audio: != TrainingAudio.none)):
+      case Ok(value: TrainingUpload(audio: TrainingAudio.pending)):
         return;
       case Err(:final failure):
         Log.d('training', 'Not held: ${failure.message}');
@@ -53,6 +54,13 @@ class NightTrainingHold {
   Future<void> release(DateTime day) async {
     await _queue.dropAudio(day);
     await _files.deleteSegments(day);
+  }
+
+  /// Drops all that waits of the night of [day], which a night of other
+  /// sleep replaces: it is not to go up.
+  Future<void> drop(DateTime day) async {
+    await _queue.dropAudio(day);
+    await _files.delete(day);
   }
 }
 
@@ -116,6 +124,13 @@ class UploadTrainingNights implements UseCase<int, NoParams> {
       });
     }
     return _running = _run().whenComplete(() => _running = null);
+  }
+
+  /// Ends the run under way, its upload cut short, for an account whose
+  /// uploads are held; what was not sent waits.
+  Future<void> stop() async {
+    _store.cancelUpload();
+    await _running;
   }
 
   Future<Result<int>> _run() async {

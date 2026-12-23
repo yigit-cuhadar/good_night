@@ -9,6 +9,7 @@ import '../../tonight/presentation/tonight_moment.dart';
 import '../domain/ended_night.dart';
 import 'check_in_cubit.dart';
 import 'night_figures.dart';
+import 'note_formatter.dart';
 
 /// Morning check-in on the dawn scene: how the night felt, with Puff
 /// following the slider, and an optional note. Skip and See my night both
@@ -149,6 +150,7 @@ class _CheckInViewState extends State<CheckInView> {
                           hint: l10n.trackedNightNoteHint,
                           controller: _note,
                           textInputAction: TextInputAction.done,
+                          inputFormatters: const [NoteFormatter()],
                           onChanged: cubit.setNote,
                         ),
                         const Spacer(),

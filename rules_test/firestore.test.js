@@ -400,6 +400,8 @@ describe('users/{uid}/nights/{day}', () => {
       await assertSucceeds(set(db.alice, path, { ...full(), mood }));
     }
     await assertSucceeds(set(db.alice, path, { ...full(), efficiency: 1, note: 'x'.repeat(2000) }));
+    // Counted in UTF-16 units, as the app's Night.maxNote.
+    await assertSucceeds(set(db.alice, path, { ...full(), note: '😴'.repeat(1000) }));
     await assertSucceeds(set(db.alice, path, { ...full(), soundsPlayed: [] }));
     await assertSucceeds(
       set(db.alice, path, { ...full(), soundsPlayed: [...Array(8).keys()].map(played) }),
@@ -453,6 +455,7 @@ describe('users/{uid}/nights/{day}', () => {
       { mood: 0 },
       { mood: 6 },
       { note: 'x'.repeat(2001) },
+      { note: '😴'.repeat(1001) },
       { sourceName: 7 },
       { sunrise: '07:39' },
       { civilDawn: '07:03' },

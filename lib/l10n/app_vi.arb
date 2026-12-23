@@ -1118,6 +1118,7 @@
   "trackedNightDiscard": "Bỏ",
   "trackedNightKeepIt": "Giữ lại",
   "trackedNightDiscardFailed": "Không thể bỏ đêm này.",
+  "trackedNightNotKept": "Không giữ lại: bạn đã có một đêm vào {day}",
   "trackedNightNoAlarm": "Không báo thức",
   "trackedNightSmartFrom": "Báo thông minh từ {time}",
   "trackedNightRingsAgainAt": "Reo lại lúc {time}",

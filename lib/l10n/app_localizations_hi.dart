@@ -4550,6 +4550,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get trackedNightDiscardFailed => 'रात हटाई नहीं जा सकी।';
 
   @override
+  String trackedNightNotKept(String day) {
+    return 'नहीं रखी गई: $day को आपकी एक रात पहले से है';
+  }
+
+  @override
   String get trackedNightNoAlarm => 'कोई अलार्म नहीं';
 
   @override

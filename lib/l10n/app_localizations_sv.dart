@@ -4550,6 +4550,11 @@ class AppLocalizationsSv extends AppLocalizations {
   String get trackedNightDiscardFailed => 'Kunde inte slänga natten.';
 
   @override
+  String trackedNightNotKept(String day) {
+    return 'Behölls inte: du har redan en natt den $day';
+  }
+
+  @override
   String get trackedNightNoAlarm => 'Inget alarm';
 
   @override

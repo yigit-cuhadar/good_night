@@ -4540,6 +4540,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trackedNightDiscardFailed => 'Could not discard the night.';
 
   @override
+  String trackedNightNotKept(String day) {
+    return 'Not kept: $day already has a night';
+  }
+
+  @override
   String get trackedNightNoAlarm => 'No alarm';
 
   @override

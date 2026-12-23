@@ -4692,6 +4692,11 @@ class AppLocalizationsPl extends AppLocalizations {
   String get trackedNightDiscardFailed => 'Nie udało się odrzucić nocy.';
 
   @override
+  String trackedNightNotKept(String day) {
+    return 'Nie zachowano: masz już noc w dniu $day';
+  }
+
+  @override
   String get trackedNightNoAlarm => 'Bez budzika';
 
   @override

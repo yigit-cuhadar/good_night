@@ -1118,6 +1118,7 @@
   "trackedNightDiscard": "Descartar",
   "trackedNightKeepIt": "Conservarla",
   "trackedNightDiscardFailed": "No se pudo descartar la noche.",
+  "trackedNightNotKept": "No se conservó: ya tienes una noche el {day}",
   "trackedNightNoAlarm": "Sin alarma",
   "trackedNightSmartFrom": "Inteligente desde las {time}",
   "trackedNightRingsAgainAt": "Vuelve a sonar a las {time}",

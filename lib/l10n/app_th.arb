@@ -1118,6 +1118,7 @@
   "trackedNightDiscard": "ทิ้ง",
   "trackedNightKeepIt": "เก็บไว้",
   "trackedNightDiscardFailed": "ทิ้งคืนนี้ไม่ได้",
+  "trackedNightNotKept": "ไม่ได้เก็บไว้ เพราะคุณมีคืนของวันที่ {day} อยู่แล้ว",
   "trackedNightNoAlarm": "ไม่มีนาฬิกาปลุก",
   "trackedNightSmartFrom": "ปลุกอัจฉริยะตั้งแต่ {time}",
   "trackedNightRingsAgainAt": "ปลุกอีกครั้งเวลา {time}",

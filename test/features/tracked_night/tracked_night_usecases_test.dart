@@ -23,6 +23,7 @@ import 'package:good_night/features/sounds/domain/sound_repositories.dart';
 import 'package:good_night/features/sounds/domain/sound_usecases.dart';
 import 'package:good_night/features/soundscape/domain/soundscape_usecases.dart';
 import 'package:good_night/features/tracked_night/domain/ended_night.dart';
+import 'package:good_night/features/tracked_night/domain/replaced_night.dart';
 import 'package:good_night/features/tracked_night/domain/tonight_tags_repository.dart';
 import 'package:good_night/features/tracked_night/domain/tracked_night_usecases.dart';
 import 'package:good_night/features/training/domain/training_usecases.dart';
@@ -62,6 +63,8 @@ class _MockBackUp extends Mock implements BackUpClips {}
 
 class _MockTrainingHold extends Mock implements NightTrainingHold {}
 
+class _MockDropReplaced extends Mock implements DropReplacedNight {}
+
 class _MockRecordNightKept extends Mock implements RecordNightKept {}
 
 /// Tonight's tags in memory.
@@ -91,6 +94,7 @@ void main() {
   late FakeNightPlays plays;
   late FakePlayer player;
   late _MockTrainingHold training;
+  late _MockDropReplaced dropReplaced;
   late _MockRecordNightKept recordKept;
   late RecordingTelemetry telemetry;
 
@@ -127,6 +131,8 @@ void main() {
     training = _MockTrainingHold();
     when(() => training.hold(any(), any())).thenAnswer((_) async {});
     when(() => training.release(any())).thenAnswer((_) async {});
+    dropReplaced = _MockDropReplaced();
+    when(() => dropReplaced.whileKeeping(any())).thenAnswer((_) async {});
     recordKept = _MockRecordNightKept();
     when(() => recordKept(any())).thenAnswer((_) async {});
     telemetry = RecordingTelemetry();
@@ -354,6 +360,7 @@ void main() {
       tonightTags,
       plays,
       training,
+      dropReplaced,
       recordKept,
       player,
       now: () => now,
@@ -598,22 +605,108 @@ void main() {
       verify(() => nights.save(any())).called(1);
     });
 
-    test('keeps a tracked night already on the day and is not saved, '
-        'deleting its log and clips so that nothing keeps it later', () async {
+    test('keeps the night the day has over one of the same sleep and is not '
+        'saved, deleting its log and clips so that nothing keeps it '
+        'later', () async {
       final log = nightLog(events: [soundLine('snoring', clip: 'a.m4a')]);
       when(() => capture.readLog(path)).thenAnswer((_) async => Ok(log));
-      final first = trackedNight(
-        nightLog(),
-        analyseNight(nightLog(), scoredTargets),
-        now,
-      );
-      dayHolds(first);
+      dayHolds(phoneNight());
       final ended = (await endNight()()).valueOrNull!;
       expect(ended.saved, isFalse);
       verifyNever(() => nights.save(any()));
       verifyNever(() => sounds(any()));
       verifyNever(() => training.hold(any(), any()));
+      // What waits is the kept night's.
+      verifyNever(() => training.release(any()));
+      verifyNever(() => dropReplaced.whileKeeping(any()));
       verify(() => capture.deleteLog(path)).called(1);
+    });
+
+    /// A phone night of [day] from [from], [length] long.
+    Night other(
+      DateTime from,
+      Duration length, {
+      Set<NightTag> tags = const {},
+    }) {
+      final manual = manualNight(day);
+      return Night(
+        day: day,
+        start: from,
+        startOffset: Duration.zero,
+        end: from.add(length),
+        endOffset: Duration.zero,
+        source: NightSource.phone,
+        minutesAsleep: length.inMinutes,
+        score: manual.score,
+        scoreVersion: manual.scoreVersion,
+        mood: 2,
+        note: 'By mistake',
+        updatedAt: from.add(length),
+      ).withTags(tags, updatedAt: from.add(length));
+    }
+
+    test('takes the day of a mistaken Start of nine seconds, dropping what '
+        'the phone holds of it before its own sounds, its check-in and tags '
+        'gone with it', () async {
+      when(() => capture.readLog(path)).thenAnswer((_) async => Ok(nightLog()));
+      final mistaken = other(
+        DateTime.utc(2026, 12, 5, 22, 40),
+        const Duration(seconds: 9),
+        tags: {NightTag.alcohol},
+      );
+      dayHolds(mistaken);
+      final ended = (await endNight()()).valueOrNull!;
+      expect(ended.saved, isTrue);
+      expect(ended.night.start, DateTime.utc(2026, 12, 5, 23));
+      expect(ended.night.tags, isEmpty);
+      expect((ended.night.mood, ended.night.note), (null, null));
+      verifyInOrder([
+        () => dropReplaced.whileKeeping(mistaken),
+        () => training.hold(day, path),
+        () => sounds(any()),
+        () => nights.save(ended.night),
+      ]);
+      verifyNever(() => capture.deleteLog(any()));
+      // A night of its own, not one written again.
+      expect(keptOnce().before, isNull);
+    });
+
+    test('a nap after the night is not saved and touches nothing of '
+        'it', () async {
+      final night = other(
+        DateTime.utc(2026, 12, 5, 13),
+        const Duration(hours: 9),
+      );
+      when(() => capture.readLog(path)).thenAnswer((_) async => Ok(nightLog()));
+      dayHolds(night);
+      expect((await endNight()()).valueOrNull!.saved, isFalse);
+      verifyNever(() => nights.save(any()));
+      verifyNever(() => sounds(any()));
+      verifyNever(() => dropReplaced.whileKeeping(any()));
+      verifyNever(() => training.release(any()));
+      verify(() => capture.deleteLog(path)).called(1);
+    });
+
+    test('of two as long the first stays', () async {
+      final log = nightLog();
+      final asleep = phoneNight().minutesAsleep;
+      when(() => capture.readLog(path)).thenAnswer((_) async => Ok(log));
+      dayHolds(other(DateTime.utc(2026, 12, 5, 9), Duration(minutes: asleep)));
+      expect((await endNight()()).valueOrNull!.saved, isFalse);
+      verifyNever(() => nights.save(any()));
+    });
+
+    test('a night that got longer while this one was kept stays', () async {
+      when(() => capture.readLog(path)).thenAnswer((_) async => Ok(nightLog()));
+      final answers = [
+        other(DateTime.utc(2026, 12, 5, 22), const Duration(minutes: 5)),
+        other(DateTime.utc(2026, 12, 5, 10), const Duration(hours: 11)),
+      ];
+      when(() => nights.get(any()))
+          .thenAnswer((_) async => Ok(answers.removeAt(0)));
+      expect((await endNight()()).valueOrNull!.saved, isFalse);
+      verifyNever(() => nights.save(any()));
+      verify(() => training.release(day)).called(1);
     });
 
     test('a night whose log cannot be deleted still ends', () async {
@@ -654,32 +747,39 @@ void main() {
       );
     }
 
-    test(
-      "keeps a wearable's nap of the same day, deleting the phone's log",
-      () async {
+    for (final (hours, stays) in [(1, false), (10, true)]) {
+      test("${stays ? 'keeps' : 'replaces'} a wearable's night of other sleep, "
+          '$hours h long', () async {
         when(() => capture.readLog(path))
             .thenAnswer((_) async => Ok(nightLog()));
         final nap = wearableOn(NightSource.health);
         dayHolds(
           Night(
             day: day,
-            start: day.add(const Duration(hours: 13)),
+            start: day.add(const Duration(hours: 7, minutes: 30)),
             startOffset: Duration.zero,
-            end: day.add(const Duration(hours: 14)),
+            end: day.add(Duration(hours: 7 + hours, minutes: 30)),
             endOffset: Duration.zero,
             source: NightSource.health,
-            minutesAsleep: 60,
+            minutesAsleep: hours * 60,
             score: nap.score,
             scoreVersion: nap.scoreVersion,
             updatedAt: nap.updatedAt,
           ),
         );
-        expect((await endNight()()).valueOrNull!.saved, isFalse);
-        verifyNever(() => nights.save(any()));
-        verifyNever(() => sounds(any()));
-        verify(() => capture.deleteLog(path)).called(1);
-      },
-    );
+        final ended = (await endNight()()).valueOrNull!;
+        expect(ended.saved, !stays);
+        expect(ended.night.source, NightSource.phone);
+        if (stays) {
+          verifyNever(() => nights.save(any()));
+          verifyNever(() => sounds(any()));
+          verify(() => capture.deleteLog(path)).called(1);
+        } else {
+          verify(() => nights.save(ended.night)).called(1);
+          verifyNever(() => capture.deleteLog(any()));
+        }
+      });
+    }
 
     test('keeps nothing over a night deleted while it was kept', () async {
       when(() => capture.readLog(path)).thenAnswer((_) async => Ok(nightLog()));
@@ -953,6 +1053,7 @@ void main() {
       tonightTags,
       plays,
       training,
+      dropReplaced,
       recordKept,
       Analytics(telemetry),
       now: () => now,
@@ -1225,6 +1326,7 @@ void main() {
             tonightTags,
             plays,
             training,
+            dropReplaced,
             recordKept,
             Analytics(telemetry),
             now: () => now,
@@ -1275,6 +1377,53 @@ void main() {
         await store.save(manual);
         expect(await recordInto(), isEmpty);
         expect((await store.get(day)).valueOrNull, manual);
+      });
+
+      test('a night a killed app left open takes the day of a mistaken Start '
+          'before it', () async {
+        final mistaken = tracked(
+          DateTime.utc(2026, 12, 5, 22, 40),
+          DateTime.utc(2026, 12, 5, 22, 40, 9),
+        );
+        await store.save(mistaken);
+        final kept = await recordInto();
+        expect(kept.single.saved, isTrue);
+        expect((await store.get(day)).valueOrNull, kept.single.night);
+        expect(kept.single.night.start, logStart);
+        verify(() => dropReplaced.whileKeeping(mistaken)).called(1);
+      });
+
+      test('the log a replaced night left is deleted, never kept over the '
+          'longer night', () async {
+        final night = tracked(
+          DateTime.utc(2026, 12, 6, 7, 10),
+          DateTime.utc(2026, 12, 6, 16, 10),
+        );
+        await store.save(night);
+        expect(await recordInto(), isEmpty);
+        expect((await store.get(day)).valueOrNull, night);
+        verify(() => capture.deleteLog(path)).called(1);
+        verifyNever(() => dropReplaced.whileKeeping(any()));
+      });
+
+      test('a manual night written after the log ended stays, shorter or '
+          'not', () async {
+        final manual = manualNight(day);
+        final nap = Night(
+          day: day,
+          start: DateTime.utc(2026, 12, 6, 13),
+          startOffset: Duration.zero,
+          end: DateTime.utc(2026, 12, 6, 13, 30),
+          endOffset: Duration.zero,
+          source: NightSource.manual,
+          minutesAsleep: 30,
+          score: manual.score,
+          scoreVersion: manual.scoreVersion,
+          updatedAt: DateTime.utc(2026, 12, 6, 14),
+        );
+        await store.save(nap);
+        expect(await recordInto(), isEmpty);
+        expect((await store.get(day)).valueOrNull, nap);
       });
 
       test('a night whose save failed is kept after a later tracked night of '

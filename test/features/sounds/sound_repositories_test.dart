@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -5,6 +6,7 @@ import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:drift/native.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:good_night/core/database/app_database.dart';
@@ -19,21 +21,47 @@ import 'package:good_night/features/sounds/domain/sound_usecases.dart';
 import 'package:just_waveform/just_waveform.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../core/storage/fake_upload_task.dart';
 import '../night/night_fixtures.dart';
 import '../tracked_night/night_logs.dart';
 import 'sound_fixtures.dart';
 
 class _MockBackUp extends Mock implements BackUpClips {}
 
+class _MockFirestore extends Mock implements FirebaseFirestore {}
+
+// Mocked only here, to never answer.
+// ignore: subtype_of_sealed_class
+class _MockDocument extends Mock
+    implements DocumentReference<Map<String, dynamic>> {}
+
+// ignore: subtype_of_sealed_class
+class _MockSnapshot extends Mock
+    implements DocumentSnapshot<Map<String, dynamic>> {}
+
+class _MockStorage extends Mock implements FirebaseStorage {}
+
+class _MockReference extends Mock implements Reference {}
+
 class _FakeFiles implements ClipFiles {
   final uploads = <String, String>{};
   final deletes = <String>[];
+  int cancelled = 0;
+
+  /// Holds each deletion until it completes, when given.
+  Completer<void>? deleting;
 
   @override
   Future<void> upload(String path, String file) async => uploads[path] = file;
 
   @override
-  Future<void> delete(String path) async => deletes.add(path);
+  void cancelUpload() => cancelled++;
+
+  @override
+  Future<void> delete(String path) async {
+    await deleting?.future;
+    deletes.add(path);
+  }
 
   @override
   Future<void> download(String path, String file) async =>
@@ -41,6 +69,11 @@ class _FakeFiles implements ClipFiles {
 }
 
 void main() {
+  setUpAll(() {
+    registerFallbackValue(File(''));
+    registerFallbackValue(SettableMetadata());
+  });
+
   group('DriftSoundEventRepository', () {
     late AppDatabase db;
     late Directory folder;
@@ -733,9 +766,9 @@ void main() {
     );
 
     test('with nobody signed in there is no backup', () async {
-      expect(backup().signedIn, isTrue);
+      expect(backup().user, 'u1');
       uid = null;
-      expect(backup().signedIn, isFalse);
+      expect(backup().user, isNull);
       expect(
         (await backup().upload(sound('e000'), '/clip.m4a')).failureOrNull,
         isA<AuthFailure>(),
@@ -792,6 +825,99 @@ void main() {
       expect(doc.data()?['deleted'], isTrue);
     });
 
+    test("removing leaves another night's clip that took the id "
+        'alone', () async {
+      // The day's night of another phone, whose clips are numbered from
+      // e000 too.
+      final theirs = sound('e000');
+      await backup().upload(theirs, '/clips/a.m4a');
+      final replaced = SoundEvent(
+        day: soundDay,
+        id: 'e000',
+        at: theirs.at.subtract(const Duration(hours: 2)),
+        length: const Duration(seconds: 3),
+        kind: SoundKind.snoring,
+        peak: -30,
+      );
+      expect((await backup().remove(replaced)).isOk, isTrue);
+      expect(files.deletes, isEmpty);
+      final doc = await firestore
+          .doc('users/u1/nights/2026-12-06/sounds/e000')
+          .get();
+      expect(doc.data()?['deleted'], isFalse);
+    });
+
+    test('a write that never ends, as offline, fails once '
+        'cancelled', () async {
+      final offline = _MockFirestore();
+      final document = _MockDocument();
+      when(() => offline.doc(any())).thenReturn(document);
+      when(() => document.set(any()))
+          .thenAnswer((_) => Completer<void>().future);
+      final snapshot = _MockSnapshot();
+      when(snapshot.data).thenReturn(null);
+      when(() => document.get()).thenAnswer((_) async => snapshot);
+      final clips = FirebaseClipBackupRepository(
+        offline,
+        files,
+        uid: () => uid,
+        temporary: () async => temporary.path,
+      );
+      for (final write in [
+        () => clips.upload(sound('e000'), '/clips/a.m4a'),
+        () => clips.remove(sound('e000')),
+      ]) {
+        final result = write();
+        await pumpEventQueue();
+        clips.cancel();
+        expect(
+          (await result.timeout(const Duration(seconds: 5))).isOk,
+          isFalse,
+        );
+      }
+      expect(files.cancelled, 2);
+      verify(() => document.set(any())).called(2);
+
+      // Cut while the file is still being deleted, the event is not written.
+      files.deleting = Completer();
+      final removal = clips.remove(sound('e000'));
+      await pumpEventQueue();
+      clips.cancel();
+      expect((await removal.timeout(const Duration(seconds: 5))).isOk, isFalse);
+      files.deleting!.complete();
+      await pumpEventQueue();
+      verifyNever(() => document.set(any()));
+
+      // Nor cut while the event is still being read, the file deleted.
+      when(() => document.get())
+          .thenAnswer((_) => Completer<_MockSnapshot>().future);
+      files.deletes.clear();
+      final reading = clips.remove(sound('e000'));
+      await pumpEventQueue();
+      clips.cancel();
+      expect((await reading.timeout(const Duration(seconds: 5))).isOk, isFalse);
+      expect(files.deletes, isEmpty);
+    });
+
+    test('StorageClipFiles uploads a clip until cancelled', () async {
+      final storage = _MockStorage();
+      final reference = _MockReference();
+      var task = FakeUploadTask();
+      when(() => storage.ref(any())).thenReturn(reference);
+      when(() => reference.putFile(any(), any())).thenAnswer((_) => task);
+      final clips = StorageClipFiles(storage);
+      final sent = clips.upload('users/u1/clips/2026-12-06/e000', '/a.m4a');
+      task.finish();
+      await sent;
+      verify(() => storage.ref('users/u1/clips/2026-12-06/e000'));
+
+      task = FakeUploadTask();
+      final cut = clips.upload('users/u1/clips/2026-12-06/e001', '/b.m4a');
+      clips.cancelUpload();
+      await expectLater(cut, throwsA(isA<UnknownFailure>()));
+      expect(task.cancelled, isTrue);
+    });
+
     test('restore downloads the kept clips of a night with their events, '
         'not the deleted ones', () async {
       final kept = sound('e001', kind: SoundKind.cough, clip: null);
@@ -807,6 +933,17 @@ void main() {
       expect(
         File(restored.single.file).readAsStringSync(),
         'users/u1/clips/2026-12-06/e001',
+      );
+
+      // Of a night that began after them, none.
+      final later = kept.at.add(const Duration(minutes: 1));
+      expect(
+        (await backup().restore(soundDay, from: later)).valueOrNull,
+        isEmpty,
+      );
+      expect(
+        (await backup().restore(soundDay, from: kept.at)).valueOrNull,
+        hasLength(1),
       );
     });
   });
