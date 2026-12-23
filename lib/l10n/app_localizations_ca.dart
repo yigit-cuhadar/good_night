@@ -2137,7 +2137,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get onboardingConsentWhereBody =>
-      'Cada nit es desa en una còpia de seguretat al teu compte i ajuda a entrenar el model de son de GoodNight. L\'entrenament també rep notes tècniques, com ara quan l\'app estava oberta o reproduïa un so, interrupcions com les trucades i el volum del teu telèfon.';
+      'Cada nit es desa en una còpia de seguretat al teu compte i ajuda a entrenar el model de son de GoodNight. L\'entrenament també rep gravacions curtes dels sons de la nit, encara que desactivis «Desa clips», i notes tècniques, com ara quan l\'app estava oberta o reproduïa un so, interrupcions com les trucades i el volum del teu telèfon.';
 
   @override
   String get onboardingConsentAnalyticsTitle =>
@@ -2153,6 +2153,9 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get onboardingConsentPolicy => 'Llegeix la política de privadesa';
+
+  @override
+  String get onboardingConsentReadOn => 'Continua llegint';
 
   @override
   String get onboardingConsentNotReady =>
@@ -2989,7 +2992,8 @@ class AppLocalizationsCa extends AppLocalizations {
   String get soundsSaveClips => 'Desa clips';
 
   @override
-  String get soundsSaveClipsSubtitle => 'Els sons s\'anoten igualment';
+  String get soundsSaveClipsSubtitle =>
+      'En tots dos casos, els sons s\'anoten i les gravacions s\'envien per entrenar GoodNight';
 
   @override
   String get soundsQuestionsTitle => 'Ajuda Puff a aprendre';
@@ -3147,7 +3151,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get soundsClipsOff =>
-      'Els clips estan desactivats, així que aquests sons no tenen gravació.';
+      'Els clips estan desactivats, així que aquests sons no es poden reproduir.';
 
   @override
   String get soundsSettingsLink => 'Ajustos';

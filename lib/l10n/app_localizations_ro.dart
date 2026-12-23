@@ -2141,7 +2141,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get onboardingConsentWhereBody =>
-      'Fiecare noapte e salvată în contul tău și ajută la antrenarea modelului de somn GoodNight. La antrenare ajung și note tehnice, de exemplu când aplicația a fost deschisă sau a redat un sunet, întreruperi precum apelurile și volumul telefonului tău.';
+      'Fiecare noapte e salvată în contul tău și ajută la antrenarea modelului de somn GoodNight. La antrenare ajung și înregistrări scurte ale sunetelor nopții, chiar dacă dezactivezi „Salvează înregistrările”, precum și note tehnice, de exemplu când aplicația a fost deschisă sau a redat un sunet, întreruperi precum apelurile și volumul telefonului tău.';
 
   @override
   String get onboardingConsentAnalyticsTitle =>
@@ -2157,6 +2157,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get onboardingConsentPolicy => 'Citește politica de confidențialitate';
+
+  @override
+  String get onboardingConsentReadOn => 'Citește mai departe';
 
   @override
   String get onboardingConsentNotReady =>
@@ -3003,7 +3006,8 @@ class AppLocalizationsRo extends AppLocalizations {
   String get soundsSaveClips => 'Salvează înregistrările';
 
   @override
-  String get soundsSaveClipsSubtitle => 'Sunetele sunt notate oricum';
+  String get soundsSaveClipsSubtitle =>
+      'În ambele cazuri, sunetele sunt notate, iar înregistrările sunt trimise pentru antrenarea GoodNight';
 
   @override
   String get soundsQuestionsTitle => 'Ajută-l pe Puff să învețe';
@@ -3166,7 +3170,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get soundsClipsOff =>
-      'Înregistrările sunt oprite, așa că aceste sunete nu au înregistrare.';
+      '„Salvează înregistrările” este oprit, așa că aceste sunete nu pot fi redate.';
 
   @override
   String get soundsSettingsLink => 'Setări';

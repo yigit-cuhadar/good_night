@@ -90,6 +90,53 @@ int? gnWholeWordLines(TextPainter painter, String text) {
   return lines;
 }
 
+/// The share of [style]'s size at which no word of [text] is wider than
+/// [width], for text that may wrap but not inside a word: 1 when it fits,
+/// else the largest twentieth below that does, down to a half.
+double gnLongestWordFit(
+  BuildContext context,
+  String text,
+  TextStyle style,
+  double width,
+) {
+  final size = style.fontSize!;
+  for (var share = 1.0; share > .5; share -= .05) {
+    // The least width of a text without a space (Thai, Chinese) is its whole
+    // width, though its lines break; with a word more it is the longest
+    // word's.
+    final painter = _textPainter(
+      context,
+      '$text i',
+      style.copyWith(fontSize: size * share),
+    )..layout();
+    final widest = painter.minIntrinsicWidth;
+    painter.dispose();
+    if (widest <= width) return share;
+  }
+  return .5;
+}
+
+/// A text that wraps, made smaller where one of its words is wider than
+/// its place (German at the largest text sizes).
+class GnWordFitText extends StatelessWidget {
+  const GnWordFitText(this.text, {super.key, required this.style});
+
+  final String text;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) => Text(
+      text,
+      style: style.copyWith(
+        fontSize:
+            style.fontSize! *
+            gnLongestWordFit(context, text, style, box.maxWidth),
+      ),
+    ),
+  );
+}
+
 /// The share of [style]'s size at which every one of [texts] wraps
 /// between its words in [width]: 1 when they all do, else the largest
 /// twentieth below it that does, down to four fifths, which is taken

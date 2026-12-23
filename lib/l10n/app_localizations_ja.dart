@@ -2040,7 +2040,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get onboardingConsentWhereBody =>
-      '毎晩の記録はアカウントにバックアップされ、GoodNightの睡眠モデルの学習に役立てられます。学習には技術的なメモも使われます。アプリが開いていた時間や音を鳴らした時間、通話などによる中断、スマートフォンの音量などです。';
+      '毎晩の記録はアカウントにバックアップされ、GoodNightの睡眠モデルの学習に役立てられます。「クリップを保存」をオフにしても、夜の音の短い録音が学習に送られます。技術的なメモも送られます。アプリが開いていた時間や音を鳴らした時間、通話などによる中断、スマートフォンの音量などです。';
 
   @override
   String get onboardingConsentAnalyticsTitle => '利用状況とクラッシュレポートはオンです';
@@ -2055,6 +2055,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get onboardingConsentPolicy => 'プライバシーポリシーを読む';
+
+  @override
+  String get onboardingConsentReadOn => '続きを読む';
 
   @override
   String get onboardingConsentNotReady =>
@@ -2850,7 +2853,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get soundsSaveClips => 'クリップを保存';
 
   @override
-  String get soundsSaveClipsSubtitle => 'どちらの場合も音は記録されます';
+  String get soundsSaveClipsSubtitle =>
+      'どちらの場合も音は記録され、録音はGoodNightの学習のために送信されます';
 
   @override
   String get soundsQuestionsTitle => 'Puffの学習を手伝う';
@@ -3002,7 +3006,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get soundsClipsOff => 'クリップがオフのため、これらの音には録音がありません。';
+  String get soundsClipsOff => 'クリップがオフのため、これらの音は再生できません。';
 
   @override
   String get soundsSettingsLink => '設定';

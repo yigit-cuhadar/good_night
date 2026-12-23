@@ -54,11 +54,13 @@ Future<void> setKeyboard(WidgetTester tester, double height) async {
 /// false, its haptics played on [haptics] (a new fake by default).
 Widget gnHarness(
   Widget child, {
+  Key? key,
   bool use24h = true,
   double width = 358,
   FakeHapticPlayer? haptics,
   Locale? locale,
 }) => HapticsScope(
+  key: key,
   haptics: Haptics(haptics ?? FakeHapticPlayer()),
   child: MaterialApp(
     theme: gnTheme(),

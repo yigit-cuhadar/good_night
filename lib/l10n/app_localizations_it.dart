@@ -2126,7 +2126,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get onboardingConsentWhereBody =>
-      'Ogni notte viene salvata nel tuo account e aiuta ad addestrare il modello del sonno di GoodNight. L\'addestramento riceve anche note tecniche, come quando l\'app era aperta o riproduceva un suono, le interruzioni come le chiamate e il volume del tuo telefono.';
+      'Ogni notte viene salvata nel tuo account e aiuta ad addestrare il modello del sonno di GoodNight. L\'addestramento riceve anche brevi registrazioni dei suoni della notte, anche se disattivi “Salva clip”, e note tecniche, come quando l\'app era aperta o riproduceva un suono, le interruzioni come le chiamate e il volume del tuo telefono.';
 
   @override
   String get onboardingConsentAnalyticsTitle =>
@@ -2142,6 +2142,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get onboardingConsentPolicy => 'Leggi l\'informativa sulla privacy';
+
+  @override
+  String get onboardingConsentReadOn => 'Continua a leggere';
 
   @override
   String get onboardingConsentNotReady =>
@@ -2978,7 +2981,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get soundsSaveClips => 'Salva clip';
 
   @override
-  String get soundsSaveClipsSubtitle => 'I suoni vengono annotati in ogni caso';
+  String get soundsSaveClipsSubtitle =>
+      'In ogni caso i suoni vengono annotati e le registrazioni inviate per addestrare GoodNight';
 
   @override
   String get soundsQuestionsTitle => 'Aiuta Puff a imparare';
@@ -3135,7 +3139,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get soundsClipsOff =>
-      'Le clip sono disattivate, quindi questi suoni non hanno una registrazione.';
+      'Le clip sono disattivate, quindi questi suoni non si possono riprodurre.';
 
   @override
   String get soundsSettingsLink => 'Impostazioni';

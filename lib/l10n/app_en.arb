@@ -1836,7 +1836,7 @@
     }
   },
   "onboardingConsentWhereTitle": "Where it goes",
-  "onboardingConsentWhereBody": "Each night is backed up to your account and helps train GoodNight's sleep model. Training also gets technical notes, such as when the app was open or played a sound, interruptions like calls, and your phone's volume.",
+  "onboardingConsentWhereBody": "Each night is backed up to your account and helps train GoodNight's sleep model. Training also gets short recordings of the night's sounds, even if you turn off Save clips, and technical notes, such as when the app was open or played a sound, interruptions like calls, and your phone's volume.",
   "onboardingConsentAnalyticsTitle": "Usage and crash reports are on",
   "onboardingConsentAnalyticsBody": "Linked to a random ID, not your name. Agreeing adds the results of nights your phone measures and where each night came from, never values from {store}, or recordings. Turn them off in Settings.",
   "@onboardingConsentAnalyticsBody": {
@@ -1849,6 +1849,10 @@
   },
   "onboardingConsentAgree": "Agree and continue",
   "onboardingConsentPolicy": "Read the privacy policy",
+  "onboardingConsentReadOn": "Read on",
+  "@onboardingConsentReadOn": {
+    "description": "Read aloud by a screen reader: the round down arrow that scrolls to the rest of the consent text."
+  },
   "onboardingConsentNotReady": "Not ready? Your answers stay on this phone until you agree.",
   "onboardingConsentFailed": "Could not save your consent. Try again.",
   "onboardingHealthPastTitle": "Your past nights",
@@ -2665,7 +2669,7 @@
   "@soundsSaveClips": {
     "description": "Switch: keep short recordings of the sounds heard in the night."
   },
-  "soundsSaveClipsSubtitle": "Sounds are noted either way",
+  "soundsSaveClipsSubtitle": "Either way, sounds are noted and recordings are sent to train GoodNight",
   "soundsQuestionsTitle": "Help Puff learn",
   "@soundsQuestionsTitle": {
     "description": "Puff is the app's mascot."
@@ -2786,7 +2790,7 @@
       }
     }
   },
-  "soundsClipsOff": "Clips are off, so these sounds have no recording.",
+  "soundsClipsOff": "Clips are off, so these sounds can't be played.",
   "soundsSettingsLink": "Settings",
   "soundsMore": "{count, plural, =1{1 more sound.} other{{count} more sounds.}}",
   "@soundsMore": {
