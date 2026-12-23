@@ -33,7 +33,9 @@ import 'tonight_moment.dart';
 /// for the review prompt, which may ask while Tonight is in front with
 /// nothing over the tabs.
 class TonightPage extends StatelessWidget {
-  const TonightPage({super.key});
+  const TonightPage({super.key, this.now = DateTime.now});
+
+  final DateTime Function() now;
 
   @override
   Widget build(BuildContext context) => MultiBlocProvider(
@@ -58,9 +60,9 @@ class TonightPage extends StatelessWidget {
             context.l10n.tonightTargetsSaveFailed,
             kind: GnSnackbarKind.error,
           ),
-          child: const ReviewPromptListener(
+          child: ReviewPromptListener(
             tab: Routes.home,
-            child: _Tonight(),
+            child: _Tonight(now: now),
           ),
         ),
       ),
@@ -81,35 +83,44 @@ void _opened(BuildContext context) =>
     });
 
 class _Tonight extends StatefulWidget {
-  const _Tonight();
+  const _Tonight({required this.now});
+
+  final DateTime Function() now;
 
   @override
   State<_Tonight> createState() => _TonightState();
 }
 
 class _TonightState extends State<_Tonight> {
-  var _now = DateTime.now();
+  late var _now = widget.now();
   Timer? _timer;
+  late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
     super.initState();
+    // The timer may stand still while the app is away.
+    _lifecycle = AppLifecycleListener(onResume: _tick);
     _scheduleNextMinute();
     _opened(context);
   }
 
   void _scheduleNextMinute() {
-    _timer = Timer(Duration(seconds: 60 - _now.second), () {
-      final day = _now.day;
-      setState(() => _now = DateTime.now());
-      // A new day follows a new pair of days.
-      if (_now.day != day) context.read<TonightCubit>().start();
-      _scheduleNextMinute();
-    });
+    _timer?.cancel();
+    _timer = Timer(Duration(seconds: 60 - _now.second), _tick);
+  }
+
+  void _tick() {
+    final day = _now.day;
+    setState(() => _now = widget.now());
+    // A new day follows a new pair of days.
+    if (_now.day != day) context.read<TonightCubit>().start();
+    _scheduleNextMinute();
   }
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _timer?.cancel();
     super.dispose();
   }
@@ -125,9 +136,10 @@ class _TonightState extends State<_Tonight> {
       wake: state.targets.wakeTime,
       sky: sun.sky,
     );
-    final light = morningLight(_now, state.nights, sun.on(_now));
+    final light = morningLight(_now, state.targets, state.nights, sun.on(_now));
     final last = lastNight(_now, state.targets, state.nights);
-    final morning = last != null && showsLastNight(_now, state.nights);
+    final morning =
+        last != null && showsLastNight(_now, state.targets, state.nights);
     return Column(
       children: [
         SceneHeader.home(

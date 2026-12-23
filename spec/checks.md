@@ -165,6 +165,9 @@ while `forge_night_capture` needs 26.0: set it there after each config step.
   night then merges with it, the clip kept.
 - The launch as a guest, signed in, and after a kill during a night, which is
   recovered.
+- After a kill in a night past midnight and before the wake target: Start
+  sleep on Tonight, the night's report from the Journal, a new night started;
+  without one, last night's card at the target's minute.
 - A guest's Health sample on a day the account has tracked, then sign-in,
   online and with the network off until a relaunch: the tracked night, its
   sounds and its clips are there, on the phone and in Firestore.

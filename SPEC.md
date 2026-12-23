@@ -293,6 +293,10 @@ Everything still open, each item once; an item goes when done.
 - **Android's consent**, before its first public release: its own
   `onboardingConsentWhereBody`, naming only sounds played and interruptions,
   as no notes are written there.
+- **Android's nights**, before that release too: the alarm left set (After
+  1.0.0), as Android's always rings; a night still running when the app opens
+  shows Tonight, not Sleep mode; deleting the account leaves the alarm set;
+  sounds that stop during a night leave the playback service running.
 - **The other simulator, emulator and panel checks** of `spec/checks.md`.
 - **After the subscriptions are approved**: the offers of `spec/release.md` ›
   RevenueCat.
@@ -312,8 +316,14 @@ Picked by the owner, none of it built; the looks and what each replaces are in
   stored `healthConsent.version` and show whoever agreed to an older one the
   consent-only step; today any stored consent counts.
 - **1.0.1, a backup alarm**: AlarmKit (iOS 26), a minute or two after the set
-  time, cancelled when the app rings. Tried on the owner's iPhone first; it
-  changes `spec/alarm.md` › How it rings.
+  time, cancelled when the app rings; it must survive the recovery of a night
+  cut off. Tried on the owner's iPhone first; it changes `spec/alarm.md` › How
+  it rings.
+- **An alarm left set by a night cut off** rings with no night running: no
+  ringing screen, so with notifications refused nothing stops it; the sounds
+  do not fade; iOS's Snooze never rings; Stop in a running app opens no
+  check-in. Routing to `/sleep` is no fix: without a session it cancels the
+  alarm.
 - **Night**: Start fixed at the bottom of Night setup; more alarm tones;
   "Until I'm asleep" in the sounds' timer, once sleep onset is tuned on real
   nights.

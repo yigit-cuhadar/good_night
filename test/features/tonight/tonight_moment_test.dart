@@ -2,10 +2,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_sun/sun.dart';
 import 'package:good_night/core/mascot/puff.dart';
 import 'package:good_night/core/scene/night_scene.dart';
+import 'package:good_night/features/night/domain/sleep_targets.dart';
 import 'package:good_night/features/sun/domain/sky.dart';
 import 'package:good_night/features/tonight/presentation/tonight_moment.dart';
 
 import '../night/night_fixtures.dart';
+import '../tracked_night/night_logs.dart';
 
 /// A place at [latitude] on the meridian of the clock the tests run on at
 /// [time], so its sun keeps the same hours by any test machine's clock.
@@ -137,19 +139,37 @@ void main() {
     );
 
     test('from waking until noon', () {
-      expect(morningLight(DateTime(2026, 12, 1, 7, 12), ended, sun), sun);
-      expect(morningLight(DateTime(2026, 12, 1, 11, 59), ended, sun), sun);
-      expect(morningLight(DateTime(2026, 12, 1, 12), ended, sun), isNull);
+      expect(
+        morningLight(DateTime(2026, 12, 1, 7, 12), defaultTargets, ended, sun),
+        sun,
+      );
+      expect(
+        morningLight(DateTime(2026, 12, 1, 11, 59), defaultTargets, ended, sun),
+        sun,
+      );
+      expect(
+        morningLight(DateTime(2026, 12, 1, 12), defaultTargets, ended, sun),
+        isNull,
+      );
     });
 
-    test('not before today\'s night has ended', () {
-      expect(morningLight(DateTime(2026, 12, 1, 7), const [], sun), isNull);
+    test('not before today\'s night has ended, nor in one cut off while it '
+        'may go on', () {
+      final at = DateTime(2026, 12, 6, 6, 59);
+      expect(morningLight(at, defaultTargets, const [], sun), isNull);
+      final cutOff = [phoneNight(epochs: 400, end: null)];
+      expect(morningLight(at, defaultTargets, cutOff, sun), isNull);
+      final wake = DateTime(2026, 12, 6, 7);
+      expect(morningLight(wake, defaultTargets, cutOff, sun), sun);
     });
 
     test('hidden in polar day or night and without the sun', () {
       final at = DateTime(2026, 12, 1, 9);
-      expect(morningLight(at, ended, const SunDay(polar: Polar.day)), isNull);
-      expect(morningLight(at, ended, null), isNull);
+      expect(
+        morningLight(at, defaultTargets, ended, const SunDay(polar: Polar.day)),
+        isNull,
+      );
+      expect(morningLight(at, defaultTargets, ended, null), isNull);
     });
   });
 }

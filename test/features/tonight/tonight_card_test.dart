@@ -20,6 +20,7 @@ import 'package:good_night/features/tracked_night/domain/tracked_night_usecases.
 import 'package:mocktail/mocktail.dart';
 
 import '../night/night_fixtures.dart';
+import '../tracked_night/night_logs.dart';
 
 class _MockWatchTargets extends Mock implements WatchSleepTargets {}
 
@@ -53,13 +54,13 @@ void main() {
 
   group('last night\'s card', () {
     test('shows once today\'s night has ended, until 18:00', () {
-      expect(showsLastNight(at(4, 30), [today]), isTrue);
-      expect(showsLastNight(at(17, 59), [today]), isTrue);
-      expect(showsLastNight(at(18, 0), [today]), isFalse);
+      expect(showsLastNight(at(4, 30), targets, [today]), isTrue);
+      expect(showsLastNight(at(17, 59), targets, [today]), isTrue);
+      expect(showsLastNight(at(18, 0), targets, [today]), isFalse);
     });
 
     test('needs a night today', () {
-      expect(showsLastNight(at(8, 0), [yesterday]), isFalse);
+      expect(showsLastNight(at(8, 0), targets, [yesterday]), isFalse);
     });
   });
 
@@ -69,6 +70,81 @@ void main() {
     expect(lastNight(at(2, 0), targets, [yesterday]), yesterday);
     expect(lastNight(at(6, 0), targets, [yesterday]), isNull);
     expect(lastNight(at(22, 0), targets, [today, yesterday]), today);
+  });
+
+  group('a night cut off by a kill', () {
+    // From 23:00 until 02:20.
+    final cutOff = phoneNight(epochs: 400, end: null);
+
+    /// The card's night at [now], null for the evening card.
+    Night? card(DateTime now, Night night, {UserTargets targets = targets}) {
+      final nights = [night, yesterday];
+      return showsLastNight(now, targets, nights)
+          ? lastNight(now, targets, nights)
+          : null;
+    }
+
+    test('leaves the evening card, and yesterday as its last night, until '
+        'the wake target, then is last night until 18:00', () {
+      expect(cutOff.interrupted, isTrue);
+      expect(card(at(3, 5), cutOff), isNull);
+      expect(lastNight(at(3, 5), targets, [cutOff, yesterday]), yesterday);
+      expect(card(at(6, 55), cutOff), isNull);
+      expect(lastNight(at(6, 55), targets, [cutOff, yesterday]), isNull);
+      expect(card(at(7, 0), cutOff), cutOff);
+      expect(card(at(17, 59), cutOff), cutOff);
+      expect(card(at(18, 0), cutOff), isNull);
+    });
+
+    test('is last night at once when the target has passed', () {
+      expect(card(at(8, 30), cutOff), cutOff);
+    });
+
+    test('follows the target as it is set, whatever the alarm was', () {
+      const early = UserTargets(goalMinutes: 480, wakeTime: 5 * 60);
+      expect(card(at(5, 30), cutOff, targets: early), cutOff);
+      const late = UserTargets(goalMinutes: 480, wakeTime: 10 * 60);
+      expect(card(at(9, 59), cutOff, targets: late), isNull);
+    });
+
+    test('cut off before midnight, is of the day it would have ended', () {
+      // From 23:00 until 23:30.
+      final evening = phoneNight(epochs: 60, end: null);
+      expect(evening.day, today.day);
+      final before = DateTime(2026, 12, 5, 23, 45);
+      expect(card(before, evening), isNull);
+      expect(card(at(0, 10), evening), isNull);
+      expect(card(at(7, 0), evening), evening);
+    });
+
+    test('checked in already, may still be slept on', () {
+      final checkedIn = cutOff.withCheckIn(
+        mood: 2,
+        note: null,
+        updatedAt: at(3, 0),
+      );
+      expect(card(at(3, 5), checkedIn), isNull);
+      expect(card(at(7, 0), checkedIn), checkedIn);
+    });
+
+    test('goes by the phone\'s clock, wherever it was recorded', () {
+      // Cut off at 11:20 nine hours east; the phone now shows 03:05.
+      final flown = Night(
+        day: cutOff.day,
+        start: cutOff.start,
+        startOffset: const Duration(hours: 9),
+        end: cutOff.end,
+        endOffset: const Duration(hours: 9),
+        source: cutOff.source,
+        minutesAsleep: cutOff.minutesAsleep,
+        score: cutOff.score,
+        scoreVersion: cutOff.scoreVersion,
+        interrupted: true,
+        updatedAt: cutOff.updatedAt,
+      );
+      expect(card(at(3, 5), flown), isNull);
+      expect(card(at(7, 0), flown), flown);
+    });
   });
 
   setUpAll(() {
