@@ -392,6 +392,67 @@ void main() {
     }
   });
 
+  group("a provider's button on the sign-in step", () {
+    const unverified = AuthUser(
+      id: 'guest',
+      email: 'new@b.co',
+      signInMethods: {SignInMethod.email},
+    );
+    for (final (provider, label) in [
+      (SocialProvider.apple, 'Sign in with Apple'),
+      (SocialProvider.google, 'Continue with Google'),
+    ]) {
+      testPages(
+        '${provider.name}: its own sheet for a guest',
+        (app, _) async {
+          await tap(app, label);
+          expect(app.auth.sheets, [provider]);
+          expect(find.byType(EmailAuthPage), findsNothing);
+        },
+        stage: OnboardingStage.paywall,
+        variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+      );
+
+      testPages(
+        '${provider.name}: Check your email for an account not verified yet, '
+        'and verified the flow goes on',
+        (app, consented) async {
+          app.auth.change(unverified);
+          expect((await app.frames()).last, 'sign-in step');
+          await tap(app, label);
+          expect(find.text('Check your email'), findsWidgets);
+          app.auth.verify();
+          consented.complete(_given);
+          expect((await app.frames()).last, Routes.paywall);
+          expect(app.auth.sheets, isEmpty);
+        },
+        stage: OnboardingStage.paywall,
+        variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+      );
+
+      testPages(
+        '${provider.name}: its own sheet again after Sign out instead',
+        (app, _) async {
+          app.auth.change(unverified);
+          await app.frames();
+          await tap(app, label);
+          await tap(app, 'Sign out instead');
+          app.auth.guest.complete(
+            const Ok(AuthUser(id: 'next', isAnonymous: true)),
+          );
+          await app.frames();
+          expect(find.text('Check your email'), findsNothing);
+          if (app.front != Routes.onboarding) app.router.pop();
+          expect((await app.frames()).last, 'sign-in step');
+          await tap(app, label);
+          expect(app.auth.sheets, [provider]);
+        },
+        stage: OnboardingStage.paywall,
+        variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+      );
+    }
+  });
+
   group("the sign-in step's own provider button", () {
     for (final (read, name, leads) in [
       (_given, 'given', Routes.paywall),

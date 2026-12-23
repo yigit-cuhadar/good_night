@@ -59,8 +59,9 @@
   A session Firebase ends during a night moves nothing until Sleep mode is
   left, as that page runs the smart wake and the alarm.
 - In the steps a new user stays where they are, so a sign-in to another
-  account does not restart the flow. With the user already in an account, the sign-in
-  buttons end the steps at once, which is also how a failed end is retried.
+  account does not restart the flow. With the user already in a verified
+  account, the sign-in buttons end the steps at once, which is also how a
+  failed end is retried.
 
 ## Questions and the profile
 
@@ -193,8 +194,9 @@
   that follows. Going back while a sign-in runs closes only the page or the
   step: the flow leads on all the same once the account arrives. Only a guest
   linked on an earlier step stays there, and Continue then leads on past the
-  sign-in step. Not verified yet, an account stays too, and the email buttons
-  open Check your email.
+  sign-in step. Not verified yet, an account stays too, and every sign-in
+  button opens Check your email; another account is reached by signing out
+  there.
 - Apple and Google link the guest from the step itself. An ID that already has
   an account asks "Use your existing account?" instead of linking.
 - Whether a sign-in linked the guest is told by the uid: the same as the

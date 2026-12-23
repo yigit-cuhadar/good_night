@@ -86,6 +86,9 @@ class FakeAuth extends Mock implements AuthRepository {
   /// How long a provider's sign-in answers after its user was heard of.
   var answersAfter = Duration.zero;
 
+  /// The providers whose own sheets opened.
+  final sheets = <SocialProvider>[];
+
   /// Whether the provider's account exists already.
   var providerExists = true;
 
@@ -133,6 +136,7 @@ class FakeAuth extends Mock implements AuthRepository {
     SocialProvider provider, {
     bool replaceGuest = false,
   }) async {
+    sheets.add(provider);
     if (providerExists && !replaceGuest) {
       return const Err(AuthFailure('exists', code: accountExistsCode));
     }

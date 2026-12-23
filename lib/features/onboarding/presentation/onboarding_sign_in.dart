@@ -42,14 +42,13 @@ Future<void> leaveEmailSignIn(BuildContext context) async {
 }
 
 /// Links the guest to [provider] through the [ProviderSignInCubit] above;
-/// already in an account, the flow moves on at once.
+/// already in an account, as the email buttons do ([signInFromOnboarding]).
 Future<void> linkFromOnboarding(
   BuildContext context,
   SocialProvider provider,
 ) async {
   if (_inAccount(context)) {
-    await context.read<OnboardingCubit>().signedIn();
-    return;
+    return signInFromOnboarding(context, existing: true);
   }
   await context.read<ProviderSignInCubit>().signInWith(provider);
 }
