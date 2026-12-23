@@ -329,6 +329,12 @@ Picked by the owner, none of it built; the looks and what each replaces are in
 - **A replaced night**: one whose log could not be deleted comes back if the
   night that took its day is deleted within three days; and a night's segments
   do not reach the training store when those of the nap it replaced had.
+- **A write to the backup whose answer a kill lost** is taken for another
+  phone's change when the next launch is offline (`SyncBackup`).
+- **The backup is not tried again** while the app stays open after the network
+  returns, only at the next return to the app.
+- **Of two unmeasured sessions of one day** (`lowSignal`) the longer stays,
+  and the other's clips go, though either may be the real night.
 - **One name per night**, the evening it began; today the Journal shows its
   wake day, and the report names a start after midnight by the new day.
 - **The night log leaves the phone once uploaded**: once the training store has

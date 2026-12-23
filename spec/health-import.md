@@ -56,8 +56,10 @@ import and the end of a night never undo each other (`importOver`):
 - A manual night of the same sleep is replaced, keeping its tags.
 - A phone night of the same sleep is merged: the wearable's times, stages and
   score, the phone's sounds, alarm and check-in. Not while the store has under
-  half of it, the watch taken off or still sending: the phone's stays, and
-  merges once the rest is there.
+  half of it and less than three hours asleep, the watch taken off or still
+  sending: the phone's stays, and merges once the rest is there. From three
+  hours it is the night, the phone's session running on after a forgotten
+  Stop.
 - Of two of other sleep the longer stays, whole (`spec/tracked-night.md` › One
   night per day).
 - A wearable night the store still gives unchanged is left as it is; a changed

@@ -159,9 +159,25 @@ while `forge_night_capture` needs 26.0: set it there after each config step.
   and only leaving the third's report says "Not kept"
   (`spec/tracked-night.md` › One night per day). A phone that moves may count
   three minutes as none asleep: then the first stays.
-- A tracked night of some hours, a Health sample over its first 45 minutes,
-  then one of a 65-minute nap that day: after each import the tracked night
-  and its clips are still there.
+- A tracked night of two hours or more with a clip, a Health sample over its
+  first 45 minutes, then one of a 65-minute nap that day: after each import
+  the tracked night and its clip are still there. A sample over the whole
+  night then merges with it, the clip kept.
+- The launch as a guest, signed in, and after a kill during a night, which is
+  recovered.
+- A guest's Health sample on a day the account has tracked, then sign-in,
+  online and with the network off until a relaunch: the tracked night, its
+  sounds and its clips are there, on the phone and in Firestore.
+- A check-in is in Firestore within seconds, with the mood; one made offline
+  before a kill is there after the next launch online.
+- Delete account offline says so after about 20 seconds and leaves the app
+  usable; online, the user's `clips/` and `training/` are empty a minute
+  later.
+- Two installs of one account, a night replaced on the first: the second shows
+  the new night at its next launch and none of the old one's clips; the new
+  one's may be missing, as `SPEC.md` says under Clips in the backup.
+- A note pasted at 2,100 characters stops at 2,000 and is backed up, a
+  Japanese word typed at the limit too.
 
 ## On the Android emulator
 
