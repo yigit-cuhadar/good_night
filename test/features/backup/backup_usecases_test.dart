@@ -1104,6 +1104,70 @@ void main() {
         expect(await deviceNight(tuesday), sent.onDevice(null));
         expect(cloud.sent, isEmpty);
       });
+
+      test('keeps the night that ended here as the run was about to delete '
+          'the mistaken Start before it', () async {
+        final nap = _nap(tuesday, DateTime.utc(2026, 12, 8, 14));
+        await nights.save(nap);
+        await sync((uid: 'u1', pull: false));
+        cloud.sent.clear();
+        await putCloud('u1', slept);
+        await putCloud(
+          'u1',
+          DeletedNight(tuesday, (
+            source: nap.source,
+            at: DateTime.utc(2026, 12, 8, 15),
+            start: nap.start,
+            end: nap.end,
+          )),
+        );
+        final ended = fullNight(
+          tuesday,
+          updatedAt: DateTime.utc(2026, 12, 8, 18),
+        );
+        when(() => restoreClips(_nightOf(monday))).thenAnswer((_) async {
+          await nights.save(ended);
+          return const Ok(null);
+        });
+        expect((await sync((uid: 'u1', pull: true))).isOk, isTrue);
+        verify(() => restoreClips(_nightOf(monday))).called(1);
+        expect(await deviceNight(tuesday), ended);
+
+        // The next run settles the day.
+        expect((await sync((uid: 'u1', pull: false))).isOk, isTrue);
+        verifyNever(() => deleteNight(any()));
+        expect(await deviceNight(tuesday), ended);
+        expect((await cloudNight('u1', tuesday))?['deleted'], isFalse);
+      });
+    });
+
+    test('a run after a change sends no other night changed during '
+        'it', () async {
+      await nights.save(fullNight(monday));
+      await nights.save(fullNight(tuesday));
+      await sync((uid: 'u1', pull: true));
+      cloud.sent.clear();
+      cloud.days.clear();
+      Night saidOf(DateTime day) => fullNight(
+        day,
+      ).withCheckIn(mood: 1, note: null, updatedAt: DateTime.utc(2026, 12, 9));
+      await nights.save(saidOf(monday));
+      cloud.afterRead = () async {
+        if (cloud.days.isEmpty) return;
+        cloud.afterRead = null;
+        await nights.save(saidOf(tuesday));
+      };
+      expect((await sync((uid: 'u1', pull: false))).isOk, isTrue);
+      expect(cloud.days, [
+        {monday},
+      ]);
+      expect((await deviceNight(tuesday)).mood, 1);
+      expect(cloud.sent, [monday]);
+
+      // The next run compares it with the server's first.
+      expect((await sync((uid: 'u1', pull: false))).isOk, isTrue);
+      expect(cloud.days.last, {tuesday});
+      expect(cloud.sent, [monday, tuesday]);
     });
 
     test('a change here goes to a backup that still holds the night as '

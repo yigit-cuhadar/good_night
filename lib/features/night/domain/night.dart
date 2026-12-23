@@ -41,7 +41,8 @@ bool sameSleep((DateTime, DateTime) a, (DateTime, DateTime) b) {
 }
 
 /// The minutes asleep from which a night stands against a session the phone
-/// could not measure ([Night.lowSignal]), however long that one ran.
+/// could not measure ([Night.lowSignal]), and a wearable's against any of the
+/// same sleep ([Night.pieceOf]), however long that one ran.
 const _standsFrom = 180;
 
 /// Which of a day's two nights of other sleep ([Night.overlapsMostly])
@@ -452,11 +453,11 @@ class Night extends Equatable {
 
   /// Whether this wearable's night is only a piece of the phone's [session]
   /// of the same sleep: under half of it, as the watch was taken off or has
-  /// not given the rest yet. Not of a session the phone could not measure
-  /// once this one stands against it ([longerNight]).
+  /// not given the rest yet. One of three hours or more asleep is a night:
+  /// the session went on without it, Stop forgotten.
   bool pieceOf(Night session) =>
-      end.difference(start) * 2 < session.end.difference(session.start) &&
-      !(session.lowSignal && minutesAsleep >= _standsFrom);
+      minutesAsleep < _standsFrom &&
+      end.difference(start) * 2 < session.end.difference(session.start);
 
   /// Whether [other] holds the same measurement: its times, timeline and
   /// source.

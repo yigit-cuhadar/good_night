@@ -501,20 +501,29 @@ void main() {
       expect((kept.session, kept.mood), (session.start, 1));
     });
 
-    test("a watch's night of three hours or more does merge with a longer "
-        'session the phone could not measure', () {
-      // Left on the bedside table until the next afternoon.
-      final session = night(NightSource.phone, -1, 16, lowSignal: true);
-      final slept = night(NightSource.health, -1, 6);
-      for (final kept in [
-        importOver(slept, session, null, now)!,
-        keepOver(session, slept, null, now)!,
-      ]) {
-        expect((kept.source, kept.minutesAsleep), (NightSource.merged, 420));
+    test("a watch's night of three hours or more merges with a session of over "
+        'twice its length, Stop forgotten', () {
+      for (final lowSignal in [false, true]) {
+        // Capture ends by itself after 14 hours.
+        final session = night(NightSource.phone, -1, 13, lowSignal: lowSignal);
+        for (final slept in [
+          night(NightSource.health, -1, 5),
+          night(NightSource.health, -1, 2),
+        ]) {
+          for (final kept in [
+            importOver(slept, session, null, now)!,
+            keepOver(session, slept, null, now)!,
+          ]) {
+            expect(
+              (kept.source, kept.minutesAsleep),
+              (NightSource.merged, slept.minutesAsleep),
+            );
+          }
+        }
+        final brief = night(NightSource.health, -1, 1.9);
+        expect(importOver(brief, session, null, now), isNull);
+        expect(keepOver(session, brief, null, now), same(session));
       }
-      final brief = night(NightSource.health, -1, 1.9);
-      expect(importOver(brief, session, null, now), isNull);
-      expect(keepOver(session, brief, null, now), same(session));
     });
 
     test('a recovered night follows the same rule', () {

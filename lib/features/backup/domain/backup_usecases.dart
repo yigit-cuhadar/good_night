@@ -357,8 +357,13 @@ class SyncBackup implements UseCase<void, BackupRun> {
         return switch (device) {
           // Deleted here too: nothing to send back.
           DeletedNight() => _copies.agree(device),
-          // Its tombstone, newer, goes back to the cloud once.
-          LiveNight() => _deleteNight(cloud.day),
+          LiveNight(:final night) => switch (await _nights.get(cloud.day)) {
+            Err(:final failure) => Err(failure),
+            // Another one took the day since it was read.
+            Ok(:final value) when value != night => const Ok(null),
+            // Its tombstone, newer, goes back to the cloud once.
+            Ok() => await _deleteNight(cloud.day),
+          },
           null => const Ok(null),
         };
       case LiveNight(:final night):
