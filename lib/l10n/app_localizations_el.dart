@@ -2129,7 +2129,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get onboardingConsentWhereBody =>
-      'Κάθε νύχτα αποθηκεύεται ως αντίγραφο ασφαλείας στον λογαριασμό σου και βοηθά στην εκπαίδευση του μοντέλου ύπνου του GoodNight. Στην εκπαίδευση πηγαίνουν και τεχνικές σημειώσεις, όπως πότε ήταν ανοιχτή η εφαρμογή ή έπαιξε ήχο, διακοπές όπως οι κλήσεις και η ένταση ήχου του κινητού σου.';
+      'Κάθε νύχτα αποθηκεύεται ως αντίγραφο ασφαλείας στον λογαριασμό σου και βοηθά στην εκπαίδευση του μοντέλου ύπνου του GoodNight. Στην εκπαίδευση πηγαίνουν και σύντομες ηχογραφήσεις των ήχων της νύχτας, ακόμη κι αν απενεργοποιήσεις την «Αποθήκευση κλιπ», και τεχνικές σημειώσεις, όπως πότε ήταν ανοιχτή η εφαρμογή ή έπαιξε ήχο, διακοπές όπως οι κλήσεις και η ένταση ήχου του κινητού σου.';
 
   @override
   String get onboardingConsentAnalyticsTitle =>
@@ -2145,6 +2145,9 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get onboardingConsentPolicy => 'Διάβασε την πολιτική απορρήτου';
+
+  @override
+  String get onboardingConsentReadOn => 'Συνέχισε την ανάγνωση';
 
   @override
   String get onboardingConsentNotReady =>
@@ -2985,7 +2988,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get soundsSaveClipsSubtitle =>
-      'Οι ήχοι καταγράφονται σε κάθε περίπτωση';
+      'Σε κάθε περίπτωση, οι ήχοι καταγράφονται και οι ηχογραφήσεις στέλνονται για την εκπαίδευση του GoodNight';
 
   @override
   String get soundsQuestionsTitle => 'Βοήθησε τον Puff να μάθει';
@@ -3144,7 +3147,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get soundsClipsOff =>
-      'Τα κλιπ είναι ανενεργά, οπότε αυτοί οι ήχοι δεν έχουν ηχογράφηση.';
+      'Τα κλιπ είναι ανενεργά, οπότε αυτοί οι ήχοι δεν μπορούν να αναπαραχθούν.';
 
   @override
   String get soundsSettingsLink => 'Ρυθμίσεις';

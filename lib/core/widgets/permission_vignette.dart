@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
+import 'package:flutter/rendering.dart' show RenderProxyBox;
 import 'package:flutter/scheduler.dart';
 import 'package:forge_core/forge_core.dart' show Equatable;
 import 'package:material_ui/material_ui.dart';
@@ -13,6 +14,7 @@ import '../scene/star_field.dart' show starTwinkle;
 import 'bottom_actions.dart';
 import 'gn_bottom_controls.dart';
 import 'gn_time_format.dart';
+import 'text_fit.dart';
 
 /// What a [PermissionVignette] shows.
 enum PermissionPicture {
@@ -850,10 +852,19 @@ class _VignettePainter extends CustomPainter {
 /// from the story as it rises, so the story scrolls above it; its buttons
 /// sit where [BottomActions] pins every step's.
 class AskPanel extends StatefulWidget {
-  const AskPanel({super.key, required this.shown, required this.children});
+  const AskPanel({
+    super.key,
+    required this.shown,
+    required this.children,
+    this.onHeight,
+  });
 
   final bool shown;
   final List<Widget> children;
+
+  /// Told the panel's whole height after a layout that changed it, also
+  /// while it is still hidden.
+  final ValueChanged<double>? onHeight;
 
   @override
   State<AskPanel> createState() => _AskPanelState();
@@ -885,7 +896,7 @@ class _AskPanelState extends State<AskPanel>
   @override
   Widget build(BuildContext context) {
     final gn = context.gn;
-    final panel = GnBottomControls(
+    Widget panel = GnBottomControls(
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: gn.surface,
@@ -914,6 +925,9 @@ class _AskPanelState extends State<AskPanel>
         ),
       ),
     );
+    if (widget.onHeight case final onHeight?) {
+      panel = _HeightReporter(onHeight: onHeight, child: panel);
+    }
     return AnimatedBuilder(
       animation: _eased,
       builder: (context, panel) {
@@ -934,6 +948,41 @@ class _AskPanelState extends State<AskPanel>
       },
       child: panel,
     );
+  }
+}
+
+/// Calls [onHeight] after the frame that laid [child] out at a new height.
+class _HeightReporter extends SingleChildRenderObjectWidget {
+  const _HeightReporter({required this.onHeight, required super.child});
+
+  final ValueChanged<double> onHeight;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderHeightReporter(onHeight);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderHeightReporter renderObject,
+  ) => renderObject.onHeight = onHeight;
+}
+
+class _RenderHeightReporter extends RenderProxyBox {
+  _RenderHeightReporter(this.onHeight);
+
+  ValueChanged<double> onHeight;
+  double? _reported;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    final height = size.height;
+    if (height == _reported) return;
+    _reported = height;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (attached) onHeight(height);
+    });
   }
 }
 
@@ -961,10 +1010,17 @@ double storyToldAt(int rows) => storyRowStart(rows - 1) + 1.4;
 /// its [rows] appear one by one, rising into place, and [onTold] is called
 /// once the last has been read, when the [AskPanel] slides up.
 class StoryRows extends StatefulWidget {
-  const StoryRows({super.key, required this.rows, required this.onTold})
-    : assert(rows.length > 0);
+  const StoryRows({
+    super.key,
+    required this.rows,
+    required this.onTold,
+    this.stacked = false,
+  }) : assert(rows.length > 0);
 
   final List<StoryRow> rows;
+
+  /// The icons over their titles, so that large text has the whole width.
+  final bool stacked;
   final VoidCallback onTold;
 
   @override
@@ -997,7 +1053,7 @@ class _StoryRowsState extends State<StoryRows>
       padding: const EdgeInsets.symmetric(horizontal: GnSpace.xs),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: widget.stacked ? 40 : 14,
         children: [
           for (final (i, row) in widget.rows.indexed)
             AnimatedBuilder(
@@ -1015,27 +1071,34 @@ class _StoryRowsState extends State<StoryRows>
                   ),
                 );
               },
-              child: Row(
+              child: Flex(
+                direction: widget.stacked ? Axis.vertical : Axis.horizontal,
                 crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 12,
+                spacing: widget.stacked ? GnSpace.xs : 12,
                 children: [
                   Padding(
                     padding: const EdgeInsets.only(top: 1),
-                    child: GnIcon(row.icon, size: 22, color: gn.accent),
+                    child: GnIcon(
+                      row.icon,
+                      size: widget.stacked ? 44 : 22,
+                      color: gn.accent,
+                    ),
                   ),
-                  Expanded(
+                  Flexible(
+                    flex: widget.stacked ? 0 : 1,
+                    fit: FlexFit.tight,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       spacing: 1,
                       children: [
-                        Text(
+                        GnWordFitText(
                           row.title,
                           style: GnType.title.copyWith(
                             height: 22 / 16,
                             color: gn.ink,
                           ),
                         ),
-                        Text(
+                        GnWordFitText(
                           row.body,
                           style: GnType.body.copyWith(
                             fontSize: 14,

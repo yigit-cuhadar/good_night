@@ -23,7 +23,8 @@ estimate. Who may read it and how it is set up per project:
   words, or they change first.
 - Every night goes, wearable-only and manual ones with a manifest alone. A
   night or clip deleted before upload still goes, and a night with Save clips
-  off still sends its segments (the owner's choices).
+  off still sends its segments (the owner's choices). The consent and the
+  Save clips row say so.
 - A client can never read it. Only the server deletes, with the account or in
   guest cleanup (`otherFiles` in `functions/src/config.ts`). Delete all nights
   leaves it, and what still waits, alone.

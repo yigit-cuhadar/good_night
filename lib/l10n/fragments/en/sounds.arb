@@ -9,7 +9,7 @@
   "@soundsSaveClips": {
     "description": "Switch: keep short recordings of the sounds heard in the night."
   },
-  "soundsSaveClipsSubtitle": "Sounds are noted either way",
+  "soundsSaveClipsSubtitle": "Either way, sounds are noted and recordings are sent to train GoodNight",
   "soundsQuestionsTitle": "Help Puff learn",
   "@soundsQuestionsTitle": {
     "description": "Puff is the app's mascot."
@@ -130,7 +130,7 @@
       }
     }
   },
-  "soundsClipsOff": "Clips are off, so these sounds have no recording.",
+  "soundsClipsOff": "Clips are off, so these sounds can't be played.",
   "soundsSettingsLink": "Settings",
   "soundsMore": "{count, plural, =1{1 more sound.} other{{count} more sounds.}}",
   "@soundsMore": {

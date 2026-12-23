@@ -2116,7 +2116,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get onboardingConsentWhereBody =>
-      'Jokainen yö varmuuskopioidaan tilillesi ja auttaa kouluttamaan GoodNightin unimallia. Koulutukseen menee myös teknisiä merkintöjä, kuten milloin sovellus oli auki tai toisti äänen, keskeytykset kuten puhelut ja puhelimesi äänenvoimakkuus.';
+      'Jokainen yö varmuuskopioidaan tilillesi ja auttaa kouluttamaan GoodNightin unimallia. Koulutukseen menee myös lyhyitä tallenteita yön äänistä, vaikka poistaisit ”Tallenna klipit” -asetuksen käytöstä, sekä teknisiä merkintöjä, kuten milloin sovellus oli auki tai toisti äänen, keskeytykset kuten puhelut ja puhelimesi äänenvoimakkuus.';
 
   @override
   String get onboardingConsentAnalyticsTitle =>
@@ -2132,6 +2132,9 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get onboardingConsentPolicy => 'Lue tietosuojakäytäntö';
+
+  @override
+  String get onboardingConsentReadOn => 'Jatka lukemista';
 
   @override
   String get onboardingConsentNotReady =>
@@ -2966,7 +2969,8 @@ class AppLocalizationsFi extends AppLocalizations {
   String get soundsSaveClips => 'Tallenna klipit';
 
   @override
-  String get soundsSaveClipsSubtitle => 'Äänet kirjataan joka tapauksessa';
+  String get soundsSaveClipsSubtitle =>
+      'Äänet kirjataan ja tallenteet lähetetään GoodNightin kouluttamiseen joka tapauksessa';
 
   @override
   String get soundsQuestionsTitle => 'Auta Puffia oppimaan';
@@ -3123,7 +3127,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get soundsClipsOff =>
-      'Klipit ovat pois päältä, joten näistä äänistä ei ole tallennetta.';
+      'Klipit ovat pois päältä, joten näitä ääniä ei voi toistaa.';
 
   @override
   String get soundsSettingsLink => 'Asetukset';

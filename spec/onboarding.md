@@ -88,6 +88,9 @@
   `healthConsent` with its text's version at the server time. Raise
   `healthConsentVersion` when the text changes; the rules keep a stored
   consent unless a new one is stamped.
+- Agree comes only once the text's end has been on screen
+  (`ReadFirstLayout`), so a longer text needs no layout change. An ask taller
+  than half the screen (the largest text sizes) stands after the text.
 - There is no other way on: until the consent is recorded the flow stays on
   the step, and a failed write says so and lets Agree be tried again. Back
   still returns to Age.

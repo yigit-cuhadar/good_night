@@ -2123,7 +2123,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get onboardingConsentWhereBody =>
-      'Minden éjszaka mentésre kerül a fiókodba, és segít tanítani a GoodNight alvásmodelljét. A tanításhoz technikai jegyzetek is mennek, például hogy mikor volt nyitva az app vagy mikor játszott le hangot, a megszakítások, mint a hívások, és a telefonod hangereje.';
+      'Minden éjszaka mentésre kerül a fiókodba, és segít tanítani a GoodNight alvásmodelljét. A tanításhoz rövid felvételek is mennek az éjszaka hangjairól, akkor is, ha kikapcsolod a „Felvételek mentése” beállítást, valamint technikai jegyzetek, például hogy mikor volt nyitva az app vagy mikor játszott le hangot, a megszakítások, mint a hívások, és a telefonod hangereje.';
 
   @override
   String get onboardingConsentAnalyticsTitle =>
@@ -2139,6 +2139,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get onboardingConsentPolicy => 'Adatvédelmi irányelvek';
+
+  @override
+  String get onboardingConsentReadOn => 'Olvasás folytatása';
 
   @override
   String get onboardingConsentNotReady =>
@@ -2974,7 +2977,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get soundsSaveClipsSubtitle =>
-      'A hangokat így is, úgy is feljegyezzük';
+      'A hangokat mindkét esetben feljegyezzük, a felvételeket pedig elküldjük a GoodNight tanításához';
 
   @override
   String get soundsQuestionsTitle => 'Segíts Puffnak tanulni';
@@ -3132,7 +3135,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get soundsClipsOff =>
-      'A felvételek ki vannak kapcsolva, így ezekről a hangokról nincs felvétel.';
+      'A „Felvételek mentése” ki van kapcsolva, így ezek a hangok nem játszhatók le.';
 
   @override
   String get soundsSettingsLink => 'Beállítások';

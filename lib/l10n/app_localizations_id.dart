@@ -2095,7 +2095,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get onboardingConsentWhereBody =>
-      'Setiap malam dicadangkan ke akunmu dan membantu melatih model tidur GoodNight. Pelatihan juga menerima catatan teknis, seperti kapan aplikasi terbuka atau memutar suara, gangguan seperti panggilan, dan volume ponselmu.';
+      'Setiap malam dicadangkan ke akunmu dan membantu melatih model tidur GoodNight. Pelatihan juga menerima rekaman pendek suara malam itu, meski kamu menonaktifkan “Simpan klip”, dan catatan teknis, seperti kapan aplikasi terbuka atau memutar suara, gangguan seperti panggilan, dan volume ponselmu.';
 
   @override
   String get onboardingConsentAnalyticsTitle =>
@@ -2111,6 +2111,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get onboardingConsentPolicy => 'Baca kebijakan privasi';
+
+  @override
+  String get onboardingConsentReadOn => 'Lanjut membaca';
 
   @override
   String get onboardingConsentNotReady =>
@@ -2941,7 +2944,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get soundsSaveClips => 'Simpan klip';
 
   @override
-  String get soundsSaveClipsSubtitle => 'Suara tetap dicatat';
+  String get soundsSaveClipsSubtitle =>
+      'Aktif atau tidak, suara tetap dicatat dan rekaman dikirim untuk melatih GoodNight';
 
   @override
   String get soundsQuestionsTitle => 'Bantu Puff belajar';
@@ -3097,7 +3101,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get soundsClipsOff =>
-      'Klip nonaktif, jadi suara ini tidak punya rekaman.';
+      'Klip nonaktif, jadi suara ini tidak bisa diputar.';
 
   @override
   String get soundsSettingsLink => 'Pengaturan';

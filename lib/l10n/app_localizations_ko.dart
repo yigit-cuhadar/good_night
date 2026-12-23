@@ -2042,7 +2042,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get onboardingConsentWhereBody =>
-      '매일 밤 기록은 계정에 백업되고 GoodNight 수면 모델의 학습에 쓰여요. 학습에는 기술 메모도 함께 쓰여요. 앱이 열려 있거나 소리를 재생한 때, 통화 같은 중단, 휴대폰 볼륨 등이에요.';
+      '매일 밤 기록은 계정에 백업되고 GoodNight 수면 모델의 학습에 쓰여요. ‘클립 저장’을 꺼도 밤에 난 소리의 짧은 녹음이 학습용으로 전송돼요. 기술 메모도 함께 전송돼요. 앱이 열려 있거나 소리를 재생한 때, 통화 같은 중단, 휴대폰 볼륨 등이에요.';
 
   @override
   String get onboardingConsentAnalyticsTitle => '사용 및 충돌 보고서가 켜져 있어요';
@@ -2057,6 +2057,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get onboardingConsentPolicy => '개인정보 처리방침 읽기';
+
+  @override
+  String get onboardingConsentReadOn => '계속 읽기';
 
   @override
   String get onboardingConsentNotReady =>
@@ -2864,7 +2867,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get soundsSaveClips => '클립 저장';
 
   @override
-  String get soundsSaveClipsSubtitle => '어느 쪽이든 소리는 기록돼요';
+  String get soundsSaveClipsSubtitle =>
+      '어느 쪽이든 소리는 기록되고 녹음은 GoodNight 학습을 위해 전송돼요';
 
   @override
   String get soundsQuestionsTitle => 'Puff의 학습 돕기';
@@ -3018,7 +3022,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get soundsClipsOff => '클립 저장이 꺼져 있어서 이 소리들은 녹음이 없어요.';
+  String get soundsClipsOff => '클립 저장이 꺼져 있어서 이 소리들은 재생할 수 없어요.';
 
   @override
   String get soundsSettingsLink => '설정';

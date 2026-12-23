@@ -3501,7 +3501,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingConsentWhereBody.
   ///
   /// In en, this message translates to:
-  /// **'Each night is backed up to your account and helps train GoodNight\'s sleep model. Training also gets technical notes, such as when the app was open or played a sound, interruptions like calls, and your phone\'s volume.'**
+  /// **'Each night is backed up to your account and helps train GoodNight\'s sleep model. Training also gets short recordings of the night\'s sounds, even if you turn off Save clips, and technical notes, such as when the app was open or played a sound, interruptions like calls, and your phone\'s volume.'**
   String get onboardingConsentWhereBody;
 
   /// No description provided for @onboardingConsentAnalyticsTitle.
@@ -3527,6 +3527,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Read the privacy policy'**
   String get onboardingConsentPolicy;
+
+  /// Read aloud by a screen reader: the round down arrow that scrolls to the rest of the consent text.
+  ///
+  /// In en, this message translates to:
+  /// **'Read on'**
+  String get onboardingConsentReadOn;
 
   /// No description provided for @onboardingConsentNotReady.
   ///
@@ -4706,7 +4712,7 @@ abstract class AppLocalizations {
   /// No description provided for @soundsSaveClipsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Sounds are noted either way'**
+  /// **'Either way, sounds are noted and recordings are sent to train GoodNight'**
   String get soundsSaveClipsSubtitle;
 
   /// Puff is the app's mascot.
@@ -4952,7 +4958,7 @@ abstract class AppLocalizations {
   /// No description provided for @soundsClipsOff.
   ///
   /// In en, this message translates to:
-  /// **'Clips are off, so these sounds have no recording.'**
+  /// **'Clips are off, so these sounds can\'t be played.'**
   String get soundsClipsOff;
 
   /// No description provided for @soundsSettingsLink.
