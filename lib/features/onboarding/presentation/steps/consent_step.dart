@@ -9,12 +9,12 @@ import '../../../../core/widgets/widgets.dart';
 import '../../domain/onboarding_moments.dart';
 import '../../../account/presentation/account_sheet.dart';
 import '../onboarding_cubit.dart';
-import 'step_layout.dart';
+import 'read_first_layout.dart';
 
 /// Your sleep data: the story of what is processed and where it goes,
-/// then the ask slides up with its one "Agree and continue" (O5′ A, O11
-/// B). There is no way past without agreeing; nothing is saved until
-/// then.
+/// then, once its end has been on screen (CP1 A), the ask slides up with
+/// its one "Agree and continue" (O5′ A, O11 B). There is no way past
+/// without agreeing; nothing is saved until then.
 class ConsentStep extends StatefulWidget {
   const ConsentStep({super.key});
 
@@ -71,8 +71,11 @@ class _ConsentStepState extends State<ConsentStep> {
       buildWhen: (before, now) =>
           before.agreeing != now.agreeing ||
           before.consentOnly != now.consentOnly,
-      builder: (context, state) => StepLayout(
-        content: [
+      builder: (context, state) => ReadFirstLayout(
+        told: _told,
+        onAsk: () =>
+            context.read<OnboardingMoments>().play(OnboardingMoment.askPanel),
+        content: (context, {required large}) => [
           Center(
             child: PermissionVignette(
               PermissionPicture.consent,
@@ -82,50 +85,45 @@ class _ConsentStepState extends State<ConsentStep> {
           const SizedBox(height: 14),
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 2, 4, 0),
-            child: Text(
+            child: GnWordFitText(
               context.l10n.onboardingConsentTitle,
               style: GnType.heading.copyWith(color: gn.ink),
             ),
           ),
           const SizedBox(height: 14),
           StoryRows(
+            stacked: large,
             rows: _story(
               context.l10n,
               android: defaultTargetPlatform == TargetPlatform.android,
             ),
-            onTold: () {
-              context.read<OnboardingMoments>().play(OnboardingMoment.askPanel);
-              setState(() => _told = true);
-            },
+            onTold: () => setState(() => _told = true),
           ),
         ],
-        actions: AskPanel(
-          shown: _told,
-          children: [
-            GnButton(
-              label: context.l10n.onboardingConsentAgree,
-              fullWidth: true,
-              busy: state.agreeing,
-              onPressed: _agree,
+        ask: [
+          GnButton(
+            label: context.l10n.onboardingConsentAgree,
+            fullWidth: true,
+            busy: state.agreeing,
+            onPressed: _agree,
+          ),
+          Center(
+            child: GnButton(
+              label: context.l10n.onboardingConsentPolicy,
+              kind: GnButtonKind.text,
+              small: true,
+              onPressed: LegalPage.privacy.open,
             ),
-            Center(
-              child: GnButton(
-                label: context.l10n.onboardingConsentPolicy,
-                kind: GnButtonKind.text,
-                small: true,
-                onPressed: LegalPage.privacy.open,
-              ),
-            ),
-            // Owed by an account signed in to: its way to sign out or
-            // delete it instead (App Review 5.1.1(v)).
-            if (state.consentOnly) const Center(child: AccountLink()),
-            Text(
-              context.l10n.onboardingConsentNotReady,
-              textAlign: TextAlign.center,
-              style: GnType.bodySm.copyWith(color: gn.inkMuted),
-            ),
-          ],
-        ),
+          ),
+          // Owed by an account signed in to: its way to sign out or
+          // delete it instead (App Review 5.1.1(v)).
+          if (state.consentOnly) const Center(child: AccountLink()),
+          Text(
+            context.l10n.onboardingConsentNotReady,
+            textAlign: TextAlign.center,
+            style: GnType.bodySm.copyWith(color: gn.inkMuted),
+          ),
+        ],
       ),
     );
   }

@@ -66,6 +66,7 @@ abstract final class GnIcons {
   static const clock = GnIconData(
     '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   );
+  static const down = GnIconData('<path stroke-width="2.2" d="M6 9l6 6 6-6"/>');
   static const chevron = GnIconData(
     '<path d="M9 6l6 6-6 6"/>',
     matchTextDirection: true,

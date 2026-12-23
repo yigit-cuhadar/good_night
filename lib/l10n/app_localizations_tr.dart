@@ -2111,7 +2111,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get onboardingConsentWhereBody =>
-      'Her gece hesabına yedeklenir ve GoodNight\'ın uyku modelini eğitmeye yardımcı olur. Eğitime teknik notlar da gider: uygulamanın ne zaman açık olduğu ya da ses çaldığı, aramalar gibi kesintiler ve telefonunun ses düzeyi gibi.';
+      'Her gece hesabına yedeklenir ve GoodNight\'ın uyku modelini eğitmeye yardımcı olur. “Kayıtları sakla” kapalı olsa bile gecenin seslerinden kısa kayıtlar da eğitime gider. Teknik notlar da gider: uygulamanın ne zaman açık olduğu ya da ses çaldığı, aramalar gibi kesintiler ve telefonunun ses düzeyi gibi.';
 
   @override
   String get onboardingConsentAnalyticsTitle =>
@@ -2127,6 +2127,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get onboardingConsentPolicy => 'Gizlilik politikasını oku';
+
+  @override
+  String get onboardingConsentReadOn => 'Okumaya devam et';
 
   @override
   String get onboardingConsentNotReady =>
@@ -2956,7 +2959,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get soundsSaveClips => 'Kayıtları sakla';
 
   @override
-  String get soundsSaveClipsSubtitle => 'Sesler her durumda not edilir';
+  String get soundsSaveClipsSubtitle =>
+      'Her durumda sesler not edilir ve kayıtlar GoodNight\'ı eğitmek için gönderilir';
 
   @override
   String get soundsQuestionsTitle => 'Puff\'ın öğrenmesine yardım et';
@@ -3114,7 +3118,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get soundsClipsOff =>
-      'Kayıtlar kapalı, bu yüzden bu seslerin kaydı yok.';
+      'Kayıtlar kapalı, bu yüzden bu sesler çalınamaz.';
 
   @override
   String get soundsSettingsLink => 'Ayarlar';

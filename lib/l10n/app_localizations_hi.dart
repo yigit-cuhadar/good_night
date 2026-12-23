@@ -2111,7 +2111,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get onboardingConsentWhereBody =>
-      'हर रात का बैकअप आपके खाते में होता है और यह GoodNight के नींद मॉडल को ट्रेन करने में मदद करती है। ट्रेनिंग में तकनीकी नोट्स भी जाते हैं, जैसे ऐप कब खुला था या उसने कब आवाज़ चलाई, कॉल जैसी रुकावटें और आपके फ़ोन का वॉल्यूम।';
+      'हर रात का बैकअप आपके खाते में होता है और यह GoodNight के नींद मॉडल को ट्रेन करने में मदद करती है। ट्रेनिंग में रात की आवाज़ों की छोटी रिकॉर्डिंग भी जाती हैं, भले ही आप ‘क्लिप सेव करें’ बंद कर दें, और तकनीकी नोट्स भी जाते हैं, जैसे ऐप कब खुला था या उसने कब आवाज़ चलाई, कॉल जैसी रुकावटें और आपके फ़ोन का वॉल्यूम।';
 
   @override
   String get onboardingConsentAnalyticsTitle =>
@@ -2127,6 +2127,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get onboardingConsentPolicy => 'निजता नीति पढ़ें';
+
+  @override
+  String get onboardingConsentReadOn => 'आगे पढ़ें';
 
   @override
   String get onboardingConsentNotReady =>
@@ -2957,7 +2960,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get soundsSaveClips => 'क्लिप सेव करें';
 
   @override
-  String get soundsSaveClipsSubtitle => 'आवाज़ें दोनों ही तरह दर्ज होती हैं';
+  String get soundsSaveClipsSubtitle =>
+      'दोनों ही सूरत में आवाज़ें दर्ज होती हैं और रिकॉर्डिंग GoodNight को ट्रेन करने के लिए भेजी जाती हैं';
 
   @override
   String get soundsQuestionsTitle => 'Puff को सीखने में मदद करें';
@@ -3115,7 +3119,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get soundsClipsOff =>
-      'क्लिप बंद हैं, इसलिए इन आवाज़ों की कोई रिकॉर्डिंग नहीं है।';
+      'क्लिप बंद हैं, इसलिए ये आवाज़ें चलाई नहीं जा सकतीं।';
 
   @override
   String get soundsSettingsLink => 'सेटिंग्स';

@@ -2079,7 +2079,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get onboardingConsentWhereBody =>
-      'Mỗi đêm được sao lưu vào tài khoản của bạn và giúp huấn luyện mô hình giấc ngủ của GoodNight. Việc huấn luyện cũng nhận các ghi chú kỹ thuật, như khi nào ứng dụng đang mở hoặc phát âm thanh, các gián đoạn như cuộc gọi và âm lượng điện thoại của bạn.';
+      'Mỗi đêm được sao lưu vào tài khoản của bạn và giúp huấn luyện mô hình giấc ngủ của GoodNight. Việc huấn luyện cũng nhận các bản ghi âm ngắn về âm thanh trong đêm, kể cả khi bạn tắt “Lưu đoạn ghi”, và các ghi chú kỹ thuật, như khi nào ứng dụng đang mở hoặc phát âm thanh, các gián đoạn như cuộc gọi và âm lượng điện thoại của bạn.';
 
   @override
   String get onboardingConsentAnalyticsTitle =>
@@ -2095,6 +2095,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get onboardingConsentPolicy => 'Đọc chính sách quyền riêng tư';
+
+  @override
+  String get onboardingConsentReadOn => 'Đọc tiếp';
 
   @override
   String get onboardingConsentNotReady =>
@@ -2920,7 +2923,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get soundsSaveClipsSubtitle =>
-      'Âm thanh vẫn được ghi nhận dù bật hay tắt';
+      'Dù bật hay tắt, âm thanh vẫn được ghi nhận và bản ghi âm được gửi để huấn luyện GoodNight';
 
   @override
   String get soundsQuestionsTitle => 'Giúp Puff học hỏi';
@@ -3075,7 +3078,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get soundsClipsOff =>
-      'Lưu đoạn ghi đang tắt, nên các âm thanh này không có bản ghi.';
+      'Lưu đoạn ghi đang tắt, nên không thể phát các âm thanh này.';
 
   @override
   String get soundsSettingsLink => 'Cài đặt';

@@ -2160,7 +2160,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get onboardingConsentWhereBody =>
-      'Każda noc trafia do kopii na twoim koncie i pomaga trenować model snu GoodNight. Do trenowania trafiają też notatki techniczne, np. kiedy aplikacja była otwarta lub odtwarzała dźwięk, przerwania takie jak połączenia i głośność telefonu.';
+      'Każda noc trafia do kopii na twoim koncie i pomaga trenować model snu GoodNight. Do trenowania trafiają też krótkie nagrania nocnych dźwięków, nawet gdy wyłączysz „Zapis nagrań”, oraz notatki techniczne, np. kiedy aplikacja była otwarta lub odtwarzała dźwięk, przerwania takie jak połączenia i głośność telefonu.';
 
   @override
   String get onboardingConsentAnalyticsTitle =>
@@ -2176,6 +2176,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get onboardingConsentPolicy => 'Przeczytaj politykę prywatności';
+
+  @override
+  String get onboardingConsentReadOn => 'Czytaj dalej';
 
   @override
   String get onboardingConsentNotReady =>
@@ -3032,7 +3035,8 @@ class AppLocalizationsPl extends AppLocalizations {
   String get soundsSaveClips => 'Zapis nagrań';
 
   @override
-  String get soundsSaveClipsSubtitle => 'Dźwięki są notowane tak czy inaczej';
+  String get soundsSaveClipsSubtitle =>
+      'Tak czy inaczej dźwięki są notowane, a nagrania wysyłane do trenowania GoodNight';
 
   @override
   String get soundsQuestionsTitle => 'Pomóż Puffowi się uczyć';
@@ -3196,7 +3200,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get soundsClipsOff =>
-      'Nagrania są wyłączone, więc te dźwięki nie mają zapisu.';
+      'Nagrania są wyłączone, więc tych dźwięków nie można odtworzyć.';
 
   @override
   String get soundsSettingsLink => 'Ustawienia';

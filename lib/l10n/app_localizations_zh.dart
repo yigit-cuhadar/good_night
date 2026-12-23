@@ -2024,7 +2024,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get onboardingConsentWhereBody =>
-      '每一晚都會備份到你的帳號，並協助訓練 GoodNight 的睡眠模型。訓練也會用到技術紀錄，例如 App 何時開著或播放聲音、來電等中斷，以及手機音量。';
+      '每一晚都會備份到你的帳號，並協助訓練 GoodNight 的睡眠模型。即使關閉「儲存片段」，夜間聲響的簡短錄音仍會傳送去訓練。訓練也會用到技術紀錄，例如 App 何時開著或播放聲音、來電等中斷，以及手機音量。';
 
   @override
   String get onboardingConsentAnalyticsTitle => '使用情形與當機報告已開啟';
@@ -2039,6 +2039,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get onboardingConsentPolicy => '閱讀隱私權政策';
+
+  @override
+  String get onboardingConsentReadOn => '繼續閱讀';
 
   @override
   String get onboardingConsentNotReady => '還沒準備好？在你同意之前，你的回答只會留在這支手機上。';
@@ -2836,7 +2839,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get soundsSaveClips => '儲存片段';
 
   @override
-  String get soundsSaveClipsSubtitle => '無論如何都會記下聲響';
+  String get soundsSaveClipsSubtitle => '無論如何都會記下聲響，並傳送錄音來訓練 GoodNight';
 
   @override
   String get soundsQuestionsTitle => '幫 Puff 學習';
@@ -2988,7 +2991,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get soundsClipsOff => '片段已關閉，所以這些聲響沒有錄音。';
+  String get soundsClipsOff => '片段已關閉，所以無法播放這些聲響。';
 
   @override
   String get soundsSettingsLink => '設定';
@@ -6411,7 +6414,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get onboardingConsentWhereBody =>
-      '每一晚都会备份到你的账户，并帮助训练 GoodNight 的睡眠模型。训练还会用到技术记录，例如 App 何时开着或播放声音、来电等中断，以及手机音量。';
+      '每一晚都会备份到你的账户，并帮助训练 GoodNight 的睡眠模型。即使关闭“保存片段”，夜间声响的简短录音仍会发送用于训练。训练还会用到技术记录，例如 App 何时开着或播放声音、来电等中断，以及手机音量。';
 
   @override
   String get onboardingConsentAnalyticsTitle => '使用情况和崩溃报告已开启';
@@ -6426,6 +6429,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get onboardingConsentPolicy => '阅读隐私政策';
+
+  @override
+  String get onboardingConsentReadOn => '继续阅读';
 
   @override
   String get onboardingConsentNotReady => '还没准备好？在你同意之前，你的回答只会留在这部手机上。';
@@ -7223,7 +7229,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get soundsSaveClips => '保存片段';
 
   @override
-  String get soundsSaveClipsSubtitle => '无论如何都会记下声响';
+  String get soundsSaveClipsSubtitle => '无论如何都会记下声响，并发送录音来训练 GoodNight';
 
   @override
   String get soundsQuestionsTitle => '帮 Puff 学习';
@@ -7375,7 +7381,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String get soundsClipsOff => '片段已关闭，所以这些声响没有录音。';
+  String get soundsClipsOff => '片段已关闭，所以无法播放这些声响。';
 
   @override
   String get soundsSettingsLink => '设置';

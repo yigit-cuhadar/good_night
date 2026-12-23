@@ -2138,7 +2138,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get onboardingConsentWhereBody =>
-      'Svaka noć sprema se kao sigurnosna kopija na tvoj račun i pomaže u treniranju GoodNightova modela spavanja. Za treniranje se šalju i tehničke bilješke, primjerice kad je aplikacija bila otvorena ili je reproducirala zvuk, prekidi poput poziva i glasnoća tvog telefona.';
+      'Svaka noć sprema se kao sigurnosna kopija na tvoj račun i pomaže u treniranju GoodNightova modela spavanja. Za treniranje se šalju i kratke snimke noćnih zvukova, čak i ako isključiš „Spremaj snimke”, te tehničke bilješke, primjerice kad je aplikacija bila otvorena ili je reproducirala zvuk, prekidi poput poziva i glasnoća tvog telefona.';
 
   @override
   String get onboardingConsentAnalyticsTitle =>
@@ -2154,6 +2154,9 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get onboardingConsentPolicy => 'Pročitaj pravila o privatnosti';
+
+  @override
+  String get onboardingConsentReadOn => 'Čitaj dalje';
 
   @override
   String get onboardingConsentNotReady =>
@@ -2999,7 +3002,8 @@ class AppLocalizationsHr extends AppLocalizations {
   String get soundsSaveClips => 'Spremaj snimke';
 
   @override
-  String get soundsSaveClipsSubtitle => 'Zvukovi se bilježe u svakom slučaju';
+  String get soundsSaveClipsSubtitle =>
+      'U svakom slučaju zvukovi se bilježe, a snimke se šalju za treniranje GoodNighta';
 
   @override
   String get soundsQuestionsTitle => 'Pomozi Puffu da uči';
@@ -3159,7 +3163,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get soundsClipsOff =>
-      'Snimke su isključene, pa ovi zvukovi nemaju snimku.';
+      'Snimke su isključene, pa se ovi zvukovi ne mogu reproducirati.';
 
   @override
   String get soundsSettingsLink => 'Postavke';

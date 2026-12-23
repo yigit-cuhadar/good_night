@@ -2108,7 +2108,7 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get onboardingConsentWhereBody =>
-      'Hver natt sikkerhetskopieres til kontoen din og hjelper med å trene GoodNights søvnmodell. Treningen får også tekniske notater, for eksempel når appen var åpen eller spilte av en lyd, avbrudd som anrop og volumet på telefonen din.';
+      'Hver natt sikkerhetskopieres til kontoen din og hjelper med å trene GoodNights søvnmodell. Treningen får også korte opptak av nattens lyder, selv om du slår av «Lagre klipp», og tekniske notater, for eksempel når appen var åpen eller spilte av en lyd, avbrudd som anrop og volumet på telefonen din.';
 
   @override
   String get onboardingConsentAnalyticsTitle =>
@@ -2124,6 +2124,9 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get onboardingConsentPolicy => 'Les personvernerklæringen';
+
+  @override
+  String get onboardingConsentReadOn => 'Les videre';
 
   @override
   String get onboardingConsentNotReady =>
@@ -2958,7 +2961,8 @@ class AppLocalizationsNb extends AppLocalizations {
   String get soundsSaveClips => 'Lagre klipp';
 
   @override
-  String get soundsSaveClipsSubtitle => 'Lydene noteres uansett';
+  String get soundsSaveClipsSubtitle =>
+      'Uansett noteres lydene, og opptak sendes for å trene GoodNight';
 
   @override
   String get soundsQuestionsTitle => 'Hjelp Puff å lære';
@@ -3114,7 +3118,8 @@ class AppLocalizationsNb extends AppLocalizations {
   }
 
   @override
-  String get soundsClipsOff => 'Klipp er av, så disse lydene har ingen opptak.';
+  String get soundsClipsOff =>
+      'Klipp er av, så disse lydene kan ikke spilles av.';
 
   @override
   String get soundsSettingsLink => 'Innstillinger';

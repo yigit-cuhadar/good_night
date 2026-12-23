@@ -2159,7 +2159,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get onboardingConsentWhereBody =>
-      'Каждая ночь сохраняется в твоём аккаунте и помогает обучать модель сна GoodNight. Для обучения передаются и технические заметки: например, когда приложение было открыто или воспроизводило звук, прерывания вроде звонков и громкость телефона.';
+      'Каждая ночь сохраняется в твоём аккаунте и помогает обучать модель сна GoodNight. Для обучения передаются и короткие записи ночных звуков, даже если выключить «Сохранять записи», и технические заметки: например, когда приложение было открыто или воспроизводило звук, прерывания вроде звонков и громкость телефона.';
 
   @override
   String get onboardingConsentAnalyticsTitle =>
@@ -2175,6 +2175,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get onboardingConsentPolicy => 'Прочитать политику конфиденциальности';
+
+  @override
+  String get onboardingConsentReadOn => 'Читать дальше';
 
   @override
   String get onboardingConsentNotReady =>
@@ -3034,7 +3037,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get soundsSaveClips => 'Сохранять записи';
 
   @override
-  String get soundsSaveClipsSubtitle => 'Звуки отмечаются в любом случае';
+  String get soundsSaveClipsSubtitle =>
+      'В любом случае звуки отмечаются, а записи отправляются для обучения GoodNight';
 
   @override
   String get soundsQuestionsTitle => 'Помоги Puff учиться';
@@ -3197,7 +3201,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get soundsClipsOff =>
-      'Записи выключены, поэтому у этих звуков нет записи.';
+      'Записи выключены, поэтому эти звуки нельзя прослушать.';
 
   @override
   String get soundsSettingsLink => 'Настройки';
