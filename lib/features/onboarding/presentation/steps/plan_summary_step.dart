@@ -17,7 +17,8 @@ import 'step_layout.dart';
 /// Your plan (Studio › Onboarding · Plan summary, O7): the reasons picked,
 /// bed and "Wake up by" with the smart window (none when Off), the goal,
 /// what measures the nights (PS1 A) and, while the reminder is on, its time. Opens on its
-/// wave (H7 C); Continue goes on to sign-in.
+/// wave (H7 C); Continue goes on to sign-in, or in an account leads on, busy
+/// meanwhile.
 class PlanSummaryStep extends StatefulWidget {
   const PlanSummaryStep({super.key});
 
@@ -41,6 +42,9 @@ class _PlanSummaryStepState extends State<PlanSummaryStep> {
         final l10n = context.l10n;
         final reasons = context.select(
           (OnboardingCubit c) => c.state.answers.reasons,
+        );
+        final leadingOn = context.select(
+          (OnboardingCubit c) => c.state.leadingOn,
         );
         return StepLayout(
           content: [
@@ -104,6 +108,7 @@ class _PlanSummaryStepState extends State<PlanSummaryStep> {
               GnButton(
                 label: l10n.onboardingContinue,
                 fullWidth: true,
+                busy: leadingOn,
                 onPressed: () => context.read<OnboardingCubit>().next(),
               ),
             ],

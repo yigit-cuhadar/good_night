@@ -24,6 +24,7 @@ class OnboardingState extends Equatable {
     this.locationAllowed = false,
     this.completing = false,
     this.failure,
+    this.leadingOn = false,
     this.agreeing = false,
     this.agreeFailure,
     this.connectingHealth = false,
@@ -45,6 +46,10 @@ class OnboardingState extends Equatable {
   /// Ending the steps failed; [OnboardingCubit.signedIn] tries again and
   /// clears it.
   final Failure? failure;
+
+  /// In an account whose consent is being read ([OnboardingCubit.signedIn]);
+  /// stays once the steps ended, as the router leads on.
+  final bool leadingOn;
 
   /// Recording the consent; the flow moves on once it is.
   final bool agreeing;
@@ -85,6 +90,7 @@ class OnboardingState extends Equatable {
     bool? locationAllowed,
     bool? completing,
     Failure? Function()? failure,
+    bool? leadingOn,
     bool? agreeing,
     Failure? Function()? agreeFailure,
     bool? connectingHealth,
@@ -97,6 +103,7 @@ class OnboardingState extends Equatable {
     locationAllowed: locationAllowed ?? this.locationAllowed,
     completing: completing ?? this.completing,
     failure: failure != null ? failure() : this.failure,
+    leadingOn: leadingOn ?? this.leadingOn,
     agreeing: agreeing ?? this.agreeing,
     agreeFailure: agreeFailure != null ? agreeFailure() : this.agreeFailure,
     connectingHealth: connectingHealth ?? this.connectingHealth,
@@ -112,6 +119,7 @@ class OnboardingState extends Equatable {
     locationAllowed,
     completing,
     failure,
+    leadingOn,
     agreeing,
     agreeFailure,
     connectingHealth,
@@ -134,6 +142,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     this._notificationAccess,
     this._locationAccess,
     this._currentUser,
+    this._reloadUser,
     this._recordConsent,
     this._storedProfile,
     this._saveTargets,
@@ -152,6 +161,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   final GetNotificationAccess _notificationAccess;
   final GetLocationAccess _locationAccess;
   final GetCurrentUser _currentUser;
+  final ReloadUser _reloadUser;
   final RecordConsent _recordConsent;
   final GetStoredProfile _storedProfile;
   final SaveSleepTargets _saveTargets;
@@ -185,9 +195,10 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   /// Resumes on the saved step, or on the next one shown when it is left
   /// out now. Unreadable, the flow starts at Welcome. A guest past the
   /// steps (signed out at the paywall, or lapsed) needs an account to
-  /// subscribe: it opens on the sign-in step, its stage unchanged. An
-  /// account owing the consent ([OnboardingProgress.consentOwedBy]) opens on
-  /// it, whatever the stage.
+  /// subscribe: it opens on the sign-in step, its stage unchanged. So does
+  /// an account there whose email is not verified yet, whose buttons open
+  /// Check your email. A verified one owing the consent
+  /// ([OnboardingProgress.consentOwedBy]) opens on it, whatever the stage.
   Future<void> load() async {
     final Onboarding saved;
     switch (await _get()) {
@@ -197,6 +208,8 @@ class OnboardingCubit extends Cubit<OnboardingState> {
         Log.e('onboarding', 'not read: ${failure.message}');
         saved = const Onboarding();
     }
+    _stage = saved.progress.stage;
+    if (pastSteps && _unverified) await _reload();
     final user = _currentUser();
     // Loaded again after a sign-out, for the new guest.
     _guest = user != null && user.isAnonymous ? user.id : null;
@@ -208,14 +221,15 @@ class OnboardingCubit extends Cubit<OnboardingState> {
       locationAllowed:
           (await _locationAccess()).valueOrNull == LocationAccess.allowed,
     );
-    _stage = saved.progress.stage;
-    _consentUnread.value = _guest != null && pastSteps;
+    final toSignIn = pastSteps && (_guest != null || _unverified);
+    _consentUnread.value = toSignIn;
     // Past the steps only an account owing the consent, or a guest (the
     // router) is here: the stage is kept, so an entitlement that comes
     // back lets it in again.
     final owedBy = saved.progress.consentOwedBy;
     // Owed by another user (a stale mark), it is ignored.
-    final consentOnly = _guest == null && owedBy != null && owedBy == user?.id;
+    final consentOnly =
+        !toSignIn && _guest == null && owedBy != null && owedBy == user?.id;
     final agreed = consentOnly && await _agreed(owedBy);
     // Another user came meanwhile: their own load is the one that counts.
     if (isClosed || _currentUser()?.id != user?.id) return;
@@ -229,7 +243,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     // account's.
     final step = consentOnly
         ? OnboardingStep.consent
-        : _guest != null && pastSteps
+        : toSignIn
         ? OnboardingStep.signIn
         : _guest != null && owedBy != null
         ? OnboardingStep.welcome
@@ -324,12 +338,14 @@ class OnboardingCubit extends Cubit<OnboardingState> {
       await _finish();
       return;
     }
-    // Signed in already, by a sign-in left with back: it leads on from here.
+    // Signed in already, by a sign-in left with back: it leads on from here,
+    // once.
     final user = _currentUser();
     if (after.first == OnboardingStep.signIn &&
         user != null &&
         !user.isAnonymous &&
         !user.needsEmailVerification) {
+      if (state.leadingOn) return;
       emit(moved);
       await signedIn();
       return;
@@ -388,9 +404,13 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   /// or agreed to the consent. An account with no consent saved, or whose
   /// consent is read as not given gets the consent step alone first (SPEC
   /// Decisions › Consent), kept for a relaunch. True when that ended the
-  /// steps, and the router leads on; false when the flow stays.
+  /// steps, and the router leads on; false when the flow stays. Left with
+  /// back while the consent is read, the flow leads on all the same. Before
+  /// [load] has ended it does nothing, as [load] reads the account itself.
   Future<bool> signedIn() async {
+    if (state.step == null) return false;
     await accountArrived();
+    if (isClosed) return false;
     final user = _currentUser();
     final inAccount = user != null && !user.isAnonymous;
     final linked = inAccount && user.id == _guest;
@@ -404,9 +424,16 @@ class OnboardingCubit extends Cubit<OnboardingState> {
         return false;
       }
     }
+    if (inAccount) emit(state.copyWith(leadingOn: true));
     if (inAccount && !await _consented(user.id)) {
       if (isClosed) return false;
-      emit(state.copyWith(step: OnboardingStep.consent, consentOnly: true));
+      emit(
+        state.copyWith(
+          step: OnboardingStep.consent,
+          consentOnly: true,
+          leadingOn: false,
+        ),
+      );
       _logStep(OnboardingStep.consent, resumed: false);
       // The stage stays; the router keeps the account on the consent.
       await _keep(
@@ -421,6 +448,22 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     if (isClosed) return false;
     return _finish();
   }
+
+  bool get _unverified => _currentUser()?.needsEmailVerification ?? false;
+
+  /// The email may have been verified in the browser since: Firebase only
+  /// hears of it when asked. Later than this, the account arrives as at
+  /// sign-in ([signedIn]).
+  Future<void> _reload() async {
+    try {
+      await _reloadUser().timeout(_readLimit);
+    } on TimeoutException {
+      Log.e('onboarding', 'user not reloaded within $_readLimit');
+    }
+  }
+
+  /// How long [load] waits for the network, as nothing shows meanwhile.
+  static const _readLimit = Duration(seconds: 3);
 
   /// Unreadable (offline) goes on as given: only a stored answer of no
   /// consent holds the flow.
@@ -440,7 +483,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   Future<bool> _agreed(String uid) =>
       _storedProfile(uid)
           .then((read) => read.valueOrNull?.consented ?? false)
-          .timeout(const Duration(seconds: 3), onTimeout: () => false);
+          .timeout(_readLimit, onTimeout: () => false);
 
   Future<void> _keep(OnboardingProgress progress) async {
     if (await _keepOnboarding(progress) case Err(:final failure)) {
@@ -475,7 +518,13 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     final ended = await _end(state.step!, state.answers);
     // Not kept, the flow stays, to try again.
     if (ended.isOk) _consentUnread.value = false;
-    emit(state.copyWith(completing: false, failure: () => ended.failureOrNull));
+    emit(
+      state.copyWith(
+        completing: false,
+        failure: () => ended.failureOrNull,
+        leadingOn: ended.isOk && state.leadingOn,
+      ),
+    );
     return ended.isOk;
   }
 

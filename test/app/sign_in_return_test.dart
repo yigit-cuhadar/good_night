@@ -39,6 +39,7 @@ void main() {
     AuthUser user = guest,
     String? owedBy,
     TestVariant<Object?> variant = const DefaultTestVariant(),
+    void Function(TestApp app, Completer<Result<StoredProfile>> read)? before,
   }) {
     for (final authFirst in [true, false]) {
       testWidgets('$name (${authFirst ? 'auth' : 'the store'} first)', (
@@ -52,6 +53,7 @@ void main() {
           consentOwedBy: owedBy,
         );
         final read = Completer<Result<StoredProfile>>();
+        before?.call(app, read);
         await app.startPages(entitlement, read);
         await body(app, read);
       }, variant: variant);
@@ -389,6 +391,130 @@ void main() {
         consented.complete(_given);
         expect((await app.frames()).last, leads);
       }, stage: stage);
+    }
+  });
+
+  group('relaunched past the steps before the email was verified', () {
+    const unverified = AuthUser(
+      id: 'account',
+      email: 'new@b.co',
+      signInMethods: {SignInMethod.email},
+    );
+    for (final stage in [OnboardingStage.paywall, OnboardingStage.done]) {
+      final next = stage == OnboardingStage.done ? Routes.home : Routes.paywall;
+      for (final (read, name, leads) in [
+        (_given, 'given', next),
+        (_owed, 'owed', 'consent'),
+      ]) {
+        for (final button in [
+          'Continue with Google',
+          'Continue with email',
+          'I already have an account',
+        ]) {
+          testPages(
+            'at the ${stage.name} stage, "$button" opens Check your email, '
+            'and verified, its consent $name, the flow goes on',
+            (app, consented) async {
+              expect((await app.frames()).last, 'sign-in step');
+              await tap(app, button);
+              expect(find.text('Check your email'), findsWidgets);
+              expect(app.auth.sheets, isEmpty);
+              app.auth.verify();
+              consented.complete(read);
+              expect((await app.frames()).last, leads);
+              expect(app.consentReads, 1);
+            },
+            stage: stage,
+            entitlement: TestApp.subscribed,
+            user: unverified,
+            owedBy: unverified.id,
+          );
+        }
+
+        testPages(
+          'at the ${stage.name} stage, verified in the browser meanwhile, '
+          'its consent $name: straight on, asking for no sign-in',
+          (app, _) async {
+            expect(await app.frames(), [leads]);
+            expect(app.consentReads, 1);
+          },
+          stage: stage,
+          entitlement: TestApp.subscribed,
+          user: unverified,
+          owedBy: unverified.id,
+          before: (app, consented) {
+            app.auth.verifiedInBrowser = true;
+            consented.complete(read);
+          },
+        );
+      }
+
+      testPages(
+        'at the ${stage.name} stage, verified in the browser meanwhile but '
+        'told late: the sign-in step, then on by itself',
+        (app, consented) async {
+          expect((await app.frames()).last, 'sign-in step');
+          app.auth.reloads!.complete();
+          consented.complete(_given);
+          expect((await app.frames()).last, next);
+        },
+        stage: stage,
+        entitlement: TestApp.subscribed,
+        user: unverified,
+        owedBy: unverified.id,
+        before: (app, _) => app.auth
+          ..verifiedInBrowser = true
+          ..reloads = Completer(),
+      );
+    }
+  });
+
+  group('Continue on Your plan, in an account already', () {
+    /// Linked by the sign-in step's own button, left with back meanwhile.
+    Future<void> linkAndGoBack(TestApp app) async {
+      app.auth
+        ..arrives = Completer()
+        ..providerExists = false;
+      await tap(app, 'Continue with Google');
+      await app.tester.binding.handlePopRoute();
+      await app.frames();
+      app.auth.arrives!.complete();
+      await app.frames();
+      expect(find.byType(PlanSummaryStep), findsOneWidget);
+    }
+
+    Finder busy() => find.byWidgetPredicate(
+      (w) => w is GnButton && w.label == 'Continue' && w.busy,
+    );
+
+    testPages('busy while the consent is read, and a second tap reads nothing '
+        'more', (app, consented) async {
+      await linkAndGoBack(app);
+      expect(busy(), findsNothing);
+      await tap(app, 'Continue');
+      expect(busy(), findsOneWidget);
+      await tap(app, 'Continue');
+      expect(app.consentReads, 1);
+      consented.complete(_owed);
+      expect((await app.frames()).last, 'consent');
+      expect(app.consentReads, 1);
+    }, stage: OnboardingStage.paywall);
+
+    for (final (read, name, leads) in [
+      (_given, 'given', Routes.paywall),
+      (_owed, 'owed', 'consent'),
+    ]) {
+      testPages('left with back while the consent is read, it $name: the flow '
+          'leads on all the same', (app, consented) async {
+        await linkAndGoBack(app);
+        await tap(app, 'Continue');
+        await app.tester.binding.handlePopRoute();
+        await app.frames();
+        expect(find.byType(PlanSummaryStep), findsNothing);
+        consented.complete(read);
+        expect((await app.frames()).last, leads);
+        expect(app.consentReads, 1);
+      }, stage: OnboardingStage.paywall);
     }
   });
 
