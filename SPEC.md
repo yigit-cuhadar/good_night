@@ -324,6 +324,15 @@ Picked by the owner, none of it built; the looks and what each replaces are in
   do not fade; iOS's Snooze never rings; Stop in a running app opens no
   check-in. Routing to `/sleep` is no fix: without a session it cancels the
   alarm.
+- **A paywall pushed over the report** (`night_sounds_page.dart`, a lapsed user
+  with clips off) stays after subscribing: close a pushed paywall once
+  entitled.
+- **A night running at launch** opens on Tonight on iOS too (Android's nights,
+  above); a lapsed user gets the paywall over it when the store answers after
+  the launch is read.
+- **A long night still read at launch** shows the empty splash, up to 10
+  seconds: a page saying the night is being finished instead? The owner's
+  question.
 - **Night**: Start fixed at the bottom of Night setup; more alarm tones;
   "Until I'm asleep" in the sounds' timer, once sleep onset is tuned on real
   nights.

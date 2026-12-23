@@ -106,6 +106,7 @@
 - A cold launch with a stopped alarm opens Morning check-in for that night,
   not Tonight: the launch ends the running night or recovers the one a killed
   app left open, cancels the alarm and routes there unless that night is
-  checked in already (`CheckInAfterAlarm`). A night the app ended in the
+  checked in already (`CheckInAfterAlarm`) or this takes longer than the
+  splash waits (`spec/onboarding.md`). A night the app ended in the
   background and lost before it was opened had cancelled its alarm already, so
   it opens on Tonight.
