@@ -1277,6 +1277,65 @@ void main() {
       );
     }
 
+    group('an account whose session ends elsewhere while its consent is read, '
+        'a new guest in its place', () {
+      late OnboardingCubit cubit;
+      late Completer<Result<StoredProfile>> read;
+      late Future<bool> oldAccount;
+
+      setUp(() async {
+        saved(OnboardingStage.paywall);
+        read = Completer();
+        when(() => storedProfile('account')).thenAnswer((_) => read.future);
+        cubit = build();
+        await cubit.load();
+        when(() => currentUser()).thenReturn(account);
+        oldAccount = cubit.signedIn();
+        await pumpEventQueue();
+        expect(cubit.state.leadingOn, isTrue);
+        when(() => currentUser())
+            .thenReturn(const AuthUser(id: 'u2', isAnonymous: true));
+        await cubit.load();
+        clearInteractions(keep);
+      });
+      tearDown(() => cubit.close());
+
+      test('leaves the guest nothing busy', () {
+        expect(cubit.state.leadingOn, isFalse);
+      });
+
+      for (final consented in [true, false]) {
+        test(
+          'its late answer, ${consented ? 'given' : 'owed'}, moves the '
+          'guest nowhere, and the next account is asked for its own',
+          () async {
+            final before = cubit.state;
+            read.complete(Ok((consented: consented, profile: null)));
+            expect(await oldAccount, isFalse);
+            expect(cubit.state, before);
+            expect(cubit.state.step, OnboardingStep.signIn);
+            expect(consentUnread.value, isTrue);
+            verifyNever(() => keep(any()));
+
+            noConsent('next');
+            when(() => currentUser()).thenReturn(const AuthUser(id: 'next'));
+            expect(await cubit.signedIn(), isFalse);
+            expect(cubit.state.step, OnboardingStep.consent);
+            expect(cubit.state.consentOnly, isTrue);
+            verify(
+              () => keep(
+                const OnboardingProgress(
+                  step: OnboardingStep.consent,
+                  stage: OnboardingStage.paywall,
+                  consentOwedBy: 'next',
+                ),
+              ),
+            ).called(1);
+          },
+        );
+      }
+    });
+
     test('in the steps an account not verified yet resumes on its step, '
         'unasked', () async {
       saved(OnboardingStage.steps, step: OnboardingStep.tourNight);

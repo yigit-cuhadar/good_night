@@ -220,6 +220,8 @@ class OnboardingCubit extends Cubit<OnboardingState> {
       // Unknown is not allowed: the step then shows.
       locationAllowed:
           (await _locationAccess()).valueOrNull == LocationAccess.allowed,
+      // An account whose session ended while its consent was read leaves it.
+      leadingOn: false,
     );
     final toSignIn = pastSteps && (_guest != null || _unverified);
     _consentUnread.value = toSignIn;
@@ -424,28 +426,31 @@ class OnboardingCubit extends Cubit<OnboardingState> {
         return false;
       }
     }
-    if (inAccount) emit(state.copyWith(leadingOn: true));
-    if (inAccount && !await _consented(user.id)) {
-      if (isClosed) return false;
-      emit(
-        state.copyWith(
-          step: OnboardingStep.consent,
-          consentOnly: true,
-          leadingOn: false,
-        ),
-      );
-      _logStep(OnboardingStep.consent, resumed: false);
-      // The stage stays; the router keeps the account on the consent.
-      await _keep(
-        OnboardingProgress(
-          step: OnboardingStep.consent,
-          stage: _stage,
-          consentOwedBy: user.id,
-        ),
-      );
-      return false;
+    if (inAccount) {
+      emit(state.copyWith(leadingOn: true));
+      final consented = await _consented(user.id);
+      // Another user came meanwhile: the answer is not theirs.
+      if (isClosed || _currentUser()?.id != user.id) return false;
+      if (!consented) {
+        emit(
+          state.copyWith(
+            step: OnboardingStep.consent,
+            consentOnly: true,
+            leadingOn: false,
+          ),
+        );
+        _logStep(OnboardingStep.consent, resumed: false);
+        // The stage stays; the router keeps the account on the consent.
+        await _keep(
+          OnboardingProgress(
+            step: OnboardingStep.consent,
+            stage: _stage,
+            consentOwedBy: user.id,
+          ),
+        );
+        return false;
+      }
     }
-    if (isClosed) return false;
     return _finish();
   }
 
