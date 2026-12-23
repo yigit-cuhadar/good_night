@@ -10,6 +10,8 @@ import 'package:good_night/features/night/data/drift_night_repository.dart';
 import 'package:good_night/features/alarm/domain/alarm_entities.dart';
 import 'package:good_night/features/alarm/domain/alarm_plan.dart';
 import 'package:good_night/features/alarm/domain/alarm_repository.dart';
+import 'package:good_night/features/alarm/domain/alarm_settings.dart';
+import 'package:good_night/features/alarm/domain/alarm_settings_repository.dart';
 import 'package:good_night/features/alarm/domain/alarm_usecases.dart';
 import 'package:good_night/features/capture/domain/capture_entities.dart';
 import 'package:good_night/features/capture/domain/capture_usecases.dart';
@@ -44,6 +46,8 @@ class _MockNights extends Mock implements NightRepository {}
 class _MockTargets extends Mock implements ScoringTargetsReader {}
 
 class _MockAlarm extends Mock implements AlarmRepository {}
+
+class _MockAlarmSettings extends Mock implements AlarmSettingsRepository {}
 
 class _MockHoldSounds extends Mock implements HoldNightSoundsWhilePlaying {}
 
@@ -110,6 +114,9 @@ void main() {
     registerFallbackValue(manualNight(DateTime.utc(2026)));
     registerFallbackValue(DateTime.utc(2026));
     registerFallbackValue(const AlarmPlan(wake: 0));
+    registerFallbackValue(
+      AlarmRequest(at: DateTime(2026), snooze: Duration.zero),
+    );
     registerFallbackValue((day: DateTime.utc(2026), log: nightLog()));
     registerFallbackValue(nightLog());
     registerFallbackValue((Night? night, NightDeletion? _) => night);
@@ -239,6 +246,43 @@ void main() {
       expect((await startNight()((alarm: plan, tags: {}))).isOk, isTrue);
       verifyInOrder([() => setAlarm(plan), () => capture.start()]);
       verifyNever(() => alarm.cancel());
+    });
+
+    group('with the alarm of a night cut off still set', () {
+      // Started again at 03:05.
+      setUp(() {
+        final settings = _MockAlarmSettings();
+        when(() => settings.get())
+            .thenAnswer((_) async => const Ok(AlarmSettings()));
+        when(() => alarm.access())
+            .thenAnswer((_) async => const Ok(AlarmAccess.authorized));
+        when(() => alarm.schedule(any()))
+            .thenAnswer((_) async => const Ok(null));
+        final set = SetNightAlarm(
+          alarm,
+          settings,
+          now: () => DateTime(2026, 12, 6, 3, 5),
+        );
+        when(() => setAlarm(any())).thenAnswer(
+          (call) => set(call.positionalArguments.single as AlarmPlan),
+        );
+      });
+
+      test("this night's takes its place", () async {
+        expect((await startNight()((alarm: plan, tags: {}))).isOk, isTrue);
+        final request =
+            verify(() => alarm.schedule(captureAny())).captured.single
+                as AlarmRequest;
+        expect(request.at, DateTime(2026, 12, 6, 7));
+        verifyNever(() => alarm.cancel());
+      });
+
+      test('switched off, it is cancelled before the night starts', () async {
+        final off = plan.copyWith(on: false);
+        expect((await startNight()((alarm: off, tags: {}))).isOk, isTrue);
+        verifyInOrder([() => alarm.cancel(), () => capture.start()]);
+        verifyNever(() => alarm.schedule(any()));
+      });
     });
 
     test('then holds sound cutting for sounds playing already', () async {
@@ -627,6 +671,7 @@ void main() {
       DateTime from,
       Duration length, {
       Set<NightTag> tags = const {},
+      bool interrupted = false,
     }) {
       final manual = manualNight(day);
       return Night(
@@ -639,6 +684,7 @@ void main() {
         minutesAsleep: length.inMinutes,
         score: manual.score,
         scoreVersion: manual.scoreVersion,
+        interrupted: interrupted,
         mood: 2,
         note: 'By mistake',
         updatedAt: from.add(length),
@@ -685,6 +731,43 @@ void main() {
       verifyNever(() => dropReplaced.whileKeeping(any()));
       verifyNever(() => training.release(any()));
       verify(() => capture.deleteLog(path)).called(1);
+    });
+
+    test('started again after a kill, the longer night has the day: of the '
+        'one cut off all goes', () async {
+      final cutOff = other(
+        DateTime.utc(2026, 12, 5, 20),
+        const Duration(hours: 2, minutes: 30),
+        interrupted: true,
+      );
+      when(() => capture.readLog(path)).thenAnswer((_) async => Ok(nightLog()));
+      dayHolds(cutOff);
+      final ended = (await endNight()()).valueOrNull!;
+      expect(ended.saved, isTrue);
+      expect(ended.night.interrupted, isFalse);
+      verify(() => dropReplaced.whileKeeping(cutOff)).called(1);
+      verify(() => nights.save(ended.night)).called(1);
+    });
+
+    test('and a shorter one is told as not kept, nothing of the one cut off '
+        'touched', () async {
+      final cutOff = other(
+        DateTime.utc(2026, 12, 5, 18, 30),
+        const Duration(hours: 4),
+        interrupted: true,
+      );
+      when(() => capture.readLog(path))
+          .thenAnswer((_) async => Ok(nightLog(epochs: 240)));
+      dayHolds(cutOff);
+      // What leaving its report tells (leaveNightReport).
+      expect((await endNight()()).valueOrNull!.saved, isFalse);
+      verifyNever(() => nights.save(any()));
+      verifyNever(() => sounds(any()));
+      verifyNever(() => dropReplaced.whileKeeping(any()));
+      verifyNever(() => training.hold(any(), any()));
+      verifyNever(() => training.release(any()));
+      verify(() => capture.deleteLog(path)).called(1);
+      verifyNever(() => capture.deleteLog(any()));
     });
 
     test('of two as long the first stays', () async {

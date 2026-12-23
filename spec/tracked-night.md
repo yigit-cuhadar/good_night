@@ -7,6 +7,13 @@
   an hour before the wake target, the evening card's last night is
   yesterday's. The card's button reads Check in until the night is checked in,
   then See my night.
+- A night the app was killed in counts as ended there only from the start of
+  Settings' smart window before the wake target (the target itself with the
+  window off), whatever the alarm's time and checked in or not: until then
+  Start sleep is there to sleep on in a new night, and its report opens from
+  the Journal. The new night sets or cancels the alarm still set, and the day
+  goes by One night per day. Merged with a watch's night it counts as finished
+  at once: no Start sleep.
 - Start sleep shows only while the phone measures (`GetMeasurement`). With the
   microphone refused, a line in its place says where the nights come from (the
   watch, with its source named, or the Journal) and offers to allow the
