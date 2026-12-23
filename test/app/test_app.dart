@@ -17,7 +17,10 @@ import 'package:good_night/core/design/design.dart';
 import 'package:good_night/core/l10n/l10n.dart';
 import 'package:good_night/core/scene/opening_film.dart';
 import 'package:good_night/features/account/presentation/email_auth_page.dart';
+import 'package:good_night/features/account/presentation/sign_out_cubit.dart';
 import 'package:good_night/features/analytics/domain/analytics.dart';
+import 'package:good_night/features/backup/domain/backup_usecases.dart';
+import 'package:good_night/features/backup/presentation/last_backup_cubit.dart';
 import 'package:good_night/features/haptics/presentation/haptics.dart';
 import 'package:good_night/features/health/domain/health_usecases.dart';
 import 'package:good_night/features/music_bed/presentation/music_bed_cubit.dart';
@@ -40,6 +43,7 @@ import 'package:good_night/features/subscription/domain/subscription_repositorie
 import 'package:good_night/features/subscription/domain/subscription_usecases.dart';
 import 'package:good_night/features/subscription/presentation/entitlement_gate.dart';
 import 'package:good_night/features/subscription/presentation/purchaser_session.dart';
+import 'package:good_night/features/subscription/presentation/subscription_settings_cubit.dart';
 import 'package:good_night/features/subscription/presentation/trial_reminder_follower.dart';
 import 'package:good_night/features/sun/domain/sun_usecases.dart';
 import 'package:material_ui/material_ui.dart';
@@ -255,6 +259,11 @@ class _MainSounds extends MockCubit<MainSoundsState>
 
 class _MusicBed extends MockCubit<MusicBedState> implements MusicBedCubit {}
 
+class _SubscriptionSettings extends MockCubit<SubscriptionSettingsState>
+    implements SubscriptionSettingsCubit {}
+
+class _LastBackup extends Mock implements WatchLastBackup {}
+
 class _Moments implements OnboardingMoments {
   @override
   void play(OnboardingMoment moment) {}
@@ -301,10 +310,18 @@ class TestApp {
     this.authFirst = false,
     OnboardingStage stage = OnboardingStage.done,
     String? consentOwedBy,
-  }) : auth = FakeAuth(user),
+    Future<DateTime?>? checkIn,
+    Future<bool>? nightRunning,
+  }) : checkIn = checkIn ?? Future.value(),
+       nightRunning = nightRunning ?? Future.value(false),
+       auth = FakeAuth(user),
        kept = KeptOnboarding(stage, consentOwedBy);
 
   final WidgetTester tester;
+
+  /// What the launch reads: the night to check in on, and whether one runs.
+  final Future<DateTime?> checkIn;
+  final Future<bool> nightRunning;
 
   /// Whether `AuthCubit` hears of a user before the store's session does;
   /// the streams promise no order.
@@ -313,11 +330,14 @@ class TestApp {
   final KeptOnboarding kept;
   late final gate = OnboardingGate(WatchOnboarding(kept));
   final gateClosed = ValueNotifier(false);
+  final accountDeleted = ValueNotifier<bool?>(false);
+  late final EntitlementGate entitled;
   final store = FakeStore();
   final reminder = FakeReminder();
   final forgetPushToken = _ForgetPushToken();
   final _moves = <String>[];
   late final AuthCubit cubit;
+  late final EntitlementCubit entitlements;
   late final GoRouter router;
 
   static const subscribed = Entitlement(isActive: true);
@@ -332,7 +352,8 @@ class TestApp {
     return moves;
   }
 
-  Future<void> start(Entitlement entitlement) async {
+  /// The store has not answered yet without an [entitlement].
+  Future<void> start([Entitlement? entitlement]) async {
     _build();
     await tester.pumpWidget(
       Directionality(
@@ -345,7 +366,7 @@ class TestApp {
       ),
     );
     await tester.pumpAndSettle();
-    await answer(auth.currentUser!.id, entitlement);
+    if (entitlement != null) await answer(auth.currentUser!.id, entitlement);
   }
 
   /// Starts with onboarding's pages and the email page as the app shows
@@ -369,10 +390,29 @@ class TestApp {
       initialState: const MusicBedState(),
     );
     when(bed.start).thenAnswer((_) async {});
+    final subscription = _SubscriptionSettings();
+    whenListen(
+      subscription,
+      const Stream<SubscriptionSettingsState>.empty(),
+      initialState: const SubscriptionSettingsState(),
+    );
+    final lastBackup = _LastBackup();
+    when(lastBackup.call).thenAnswer((_) => const Stream.empty());
     sl
       ..registerFactory<MainSoundsCubit>(() => sounds)
       ..registerFactory<MusicBedCubit>(() => bed)
       ..registerFactory<OnboardingMoments>(_Moments.new)
+      ..registerSingleton(entitlements)
+      ..registerFactory<SubscriptionSettingsCubit>(() => subscription)
+      ..registerFactory(() => LastBackupCubit(lastBackup))
+      ..registerLazySingleton(
+        () => SignOutCubit(
+          _signOut,
+          GetCurrentUser(auth),
+          WatchAuthUser(auth),
+          Analytics(RecordingTelemetry()),
+        ),
+      )
       ..registerFactory(() => _flow(consented))
       ..registerFactory(() => ProviderSignInCubit(SignInWithProvider(auth)))
       ..registerFactory(
@@ -472,6 +512,12 @@ class TestApp {
       page.path,
   ];
 
+  late final _signOut = SignOutForgettingPushToken(
+    auth,
+    GetCurrentUser(auth),
+    forgetPushToken,
+  );
+
   void _build() {
     when(() => forgetPushToken(any())).thenAnswer((call) async {
       auth.log.add('push token of ${call.positionalArguments.first} forgotten');
@@ -479,16 +525,12 @@ class TestApp {
     });
     void followAuth() => cubit = AuthCubit(
       watchAuthUser: WatchAuthUser(auth),
-      signOut: SignOutForgettingPushToken(
-        auth,
-        GetCurrentUser(auth),
-        forgetPushToken,
-      ),
+      signOut: _signOut,
       deleteAccount: DeleteAccount(auth),
       signInAnonymously: SignInAnonymously(auth),
     );
     if (authFirst) followAuth();
-    final entitlements = EntitlementCubit(
+    entitlements = EntitlementCubit(
       configure: ConfigurePurchases(store),
       watchEntitlement: WatchEntitlement(store),
       identify: IdentifyPurchaser(store),
@@ -506,13 +548,13 @@ class TestApp {
     router = buildRouter(
       cubit,
       currentUser: GetCurrentUser(auth),
-      checkIn: Future.value(),
-      nightRunning: Future.value(false),
+      checkIn: checkIn,
+      nightRunning: nightRunning,
       onboarding: gate,
       consentOwedBy: gate.consentOwedBy,
       consentUnread: gate.consentUnread,
-      entitled: EntitlementGate(entitlements, session.identified),
-      accountDeleted: ValueNotifier(false),
+      entitled: entitled = EntitlementGate(entitlements, session.identified),
+      accountDeleted: accountDeleted,
       deleting: ValueNotifier(false),
       gateClosed: gateClosed,
       onStartAgain: () {},

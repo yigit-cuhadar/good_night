@@ -6,9 +6,11 @@ import 'package:forge_core/forge_core.dart';
 import 'package:forge_purchases/forge_purchases.dart';
 import 'package:good_night/app/router.dart';
 import 'package:good_night/core/widgets/widgets.dart';
+import 'package:good_night/features/account/presentation/account_sheet.dart';
 import 'package:good_night/features/account/presentation/email_auth_page.dart';
 import 'package:good_night/features/account/presentation/keep_your_nights_sheet.dart';
 import 'package:good_night/features/onboarding/domain/onboarding.dart';
+import 'package:good_night/features/onboarding/presentation/steps/consent_step.dart';
 import 'package:good_night/features/profile/domain/profile_repository.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -288,16 +290,34 @@ void main() {
       testPages(
         'from $from',
         (app, consented) async {
+          final tester = app.tester;
           final before = owedBy == null ? Routes.paywall : 'consent';
           if (owedBy != null) {
             consented.complete(_owed);
             await app.frames();
           }
           expect((await app.frames()).last, before);
-          await app.cubit.signOut();
+          if (owedBy == null) {
+            await app.cubit.signOut();
+          } else {
+            await tester.scrollUntilVisible(
+              find.byType(AccountLink),
+              200,
+              scrollable: find
+                  .descendant(
+                    of: find.byType(ConsentStep),
+                    matching: find.byType(Scrollable),
+                  )
+                  .first,
+            );
+            await app.frames();
+            await tap(app, 'Account');
+            await tester.tap(find.text('Sign out'));
+          }
           expect(await app.frames(), [before]);
           app.auth.guest.complete(const Ok(guest));
           final out = await app.frames();
+          expect(find.byType(GnBottomSheet), findsNothing);
           expect(out.last, 'sign-in step');
           expect(out.join(), isNot(contains('welcome')));
           expect(out.where((seen) => seen == before), hasLength(lessThan(2)));
@@ -447,6 +467,16 @@ void main() {
         expect((await app.frames()).last, Routes.settings);
       });
     }
+
+    testRefresh('nothing passes it once the router is disposed', (
+      app,
+      refresh,
+    ) async {
+      await app.tester.pumpWidget(const SizedBox());
+      app.router.dispose();
+      refresh();
+      expect(app.tester.takeException(), isNull);
+    });
 
     testRefresh('leaves a pushed page its result', (app, refresh) async {
       Object? result;

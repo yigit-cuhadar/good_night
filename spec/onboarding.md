@@ -45,11 +45,13 @@
   is read the paywall shows nothing; a failed load shows the paywall's own
   failure. Signing in again past the steps, or owing the consent there,
   writes the stage afresh, so the step shows once more.
-- The router waits on the splash until auth and the stage are known; an
-  unreadable stage counts as the steps. It opens a launch check-in first, then
-  home once done, else Sleep mode for a night running at launch, else the
-  stage's own page. Before done only that page, the check-in, that night's
-  Sleep mode and the report open.
+- The router waits on the splash until auth, the stage and what the launch
+  found (a check-in, a running night) are read, whatever else changes
+  meanwhile; an unreadable stage counts as the steps. It opens a launch
+  check-in first, then home once done, else Sleep mode for a night running at
+  launch, else the stage's own page, and neither of the launch's again once a
+  page showed. Before done only that page, the check-in, that night's Sleep
+  mode and the report open.
 - Signing out moves once: `AuthCubit` keeps showing the old account until the
   next guest exists, and the store meanwhile answers for nobody, which is no
   lapse, so the router holds the page (`isUserChanging`) and then goes to the

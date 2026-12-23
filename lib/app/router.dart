@@ -144,7 +144,7 @@ String? gateRedirect(
   bool consentUnread = false,
 }) {
   if (deleting) return null;
-  final atGate = location == Routes.startFailed || location == Routes.splash;
+  final atGate = _atGate(location);
   // Account deleted comes at once, and nobody is held at the gate.
   if (userChanging && !atGate && accountDeleted == false) return null;
   final lapsed =
@@ -198,6 +198,19 @@ String? gateRedirect(
           : _stageHome(stage),
   };
   return target == location ? null : target;
+}
+
+/// Whether [location] is one the app starts at, before any of its pages.
+bool _atGate(String location) =>
+    location == Routes.startFailed || location == Routes.splash;
+
+Future<T> _readAtLaunch<T>(Future<T> read, {required T orElse}) async {
+  try {
+    return await read;
+  } catch (error, stack) {
+    Log.e('router', 'launch not read', error, stack);
+    return orElse;
+  }
 }
 
 String _stageHome(OnboardingStage stage) =>
@@ -259,14 +272,12 @@ GoRouter buildRouter(
   required ValueListenable<bool> gateClosed,
   required VoidCallback onStartAgain,
 }) {
-  // Read once, as the splash is left.
-  Future<(DateTime?, bool)>? launch = (checkIn, nightRunning).wait.catchError((
-    Object error,
-    StackTrace stack,
-  ) {
-    Log.e('router', 'launch not read', error, stack);
-    return (null, false);
-  });
+  // Opened once, as the splash is left; null from then on. Not before it is
+  // read: a refresh drops the redirect that waits for it.
+  Future<(DateTime?, bool)>? launch = (
+    _readAtLaunch(checkIn, orElse: null),
+    _readAtLaunch(nightRunning, orElse: false),
+  ).wait;
   // Whether a night ran at launch: its Sleep mode stays open before
   // onboarding is done.
   var running = false;
@@ -292,15 +303,32 @@ GoRouter buildRouter(
   });
   router = GoRouter(
     initialLocation: Routes.splash,
+    // Only what can change the redirect.
+    refreshListenable: _RedirectSources(
+      Listenable.merge([
+        _StreamListenable(
+          auth.stream.map((state) => state.runtimeType).distinct(),
+        ),
+        onboarding,
+        consentOwedBy,
+        consentUnread,
+        entitled,
+        accountDeleted,
+        deleting,
+        gateClosed,
+      ]),
+      () => _redirectAgain(router),
+    ),
     redirect: (context, state) {
       final location = state.matchedLocation;
-      String? to(DateTime? day) => gateRedirect(
+      final atGate = _atGate(location);
+      String? to((DateTime?, bool) launched) => gateRedirect(
         location,
         auth: auth.state,
         onboarding: onboarding.value,
         entitled: entitled.value,
-        checkIn: day,
-        nightRunning: running,
+        checkIn: launched.$1,
+        nightRunning: atGate ? launched.$2 : running,
         accountDeleted: accountDeleted.value,
         deleting: deleting.value,
         userChanging: isUserChanging(auth.state, currentUser()),
@@ -312,16 +340,15 @@ GoRouter buildRouter(
           auth.state is Authenticated &&
           onboarding.value != null &&
           accountDeleted.value != null &&
-          (location == Routes.startFailed || location == Routes.splash);
+          atGate;
       if (leaving && launch != null) {
-        final pending = launch!;
-        launch = null;
-        return pending.then((found) {
+        return launch!.then((found) {
+          launch = null;
           running = found.$2;
-          return to(found.$1);
+          return to(found);
         });
       }
-      return to(null);
+      return to((null, false));
     },
     routes: [
       GoRoute(
@@ -549,17 +576,6 @@ GoRouter buildRouter(
       ),
     ],
   );
-  // Only what can change the redirect.
-  Listenable.merge([
-    _StreamListenable(auth.stream.map((state) => state.runtimeType).distinct()),
-    onboarding,
-    consentOwedBy,
-    consentUnread,
-    entitled,
-    accountDeleted,
-    deleting,
-    gateClosed,
-  ]).addListener(() => _redirectAgain(router));
   return router;
 }
 
@@ -587,11 +603,26 @@ void closePushedPage(GoRouter router, LocalKey key) {
   page.complete();
 }
 
-/// Passes the open pages by the redirect again. Not GoRouter's own refresh
-/// (`refreshListenable`), which opens a copy of the pages last reported to
-/// the platform, a frame behind: a page closed in the frame of a refresh,
-/// before or after it, came back as a new one, and a pushed page left open
-/// lost its caller, who never got its result.
+/// The router's `refreshListenable`, so followed until the router is
+/// disposed, with [_again] ([_redirectAgain]) in place of its own refresh.
+class _RedirectSources implements Listenable {
+  const _RedirectSources(this._sources, this._again);
+
+  final Listenable _sources;
+  final VoidCallback _again;
+
+  @override
+  void addListener(VoidCallback _) => _sources.addListener(_again);
+
+  @override
+  void removeListener(VoidCallback _) => _sources.removeListener(_again);
+}
+
+/// Passes the open pages by the redirect again. Not GoRouter's own refresh,
+/// which opens a copy of the pages last reported to the platform, a frame
+/// behind: a page closed in the frame of a refresh, before or after it, came
+/// back as a new one, and a pushed page left open lost its caller, who never
+/// got its result.
 void _redirectAgain(GoRouter router) {
   final open = router.routerDelegate.currentConfiguration;
   // Empty before the first page.
