@@ -310,86 +310,94 @@ Everything still open, each item once; an item goes when done.
 
 ### After 1.0.0
 
-Picked by the owner, none of it built; the looks and what each replaces are in
+Picked by the owner, none built; looks and what each replaces:
 `design/decisions.md` › Not built yet.
 
-- **1.0.1, a backup alarm**: AlarmKit (iOS 26), a minute or two after the set
-  time, cancelled when the app rings; it must survive the recovery of a night
-  cut off. Tried on the owner's iPhone first; it changes `spec/alarm.md` › How
-  it rings.
+- **1.0.1, a backup alarm**: AlarmKit (iOS 26), a minute or two after the
+  set time, cancelled when the app rings; it must survive a cut-off night's
+  recovery. Tried on the owner's iPhone first; it changes `spec/alarm.md` ›
+  How it rings.
 - **An alarm left set by a night cut off** rings with no night running: no
   ringing screen, so with notifications refused nothing stops it; the sounds
   do not fade; iOS's Snooze never rings; Stop in a running app opens no
-  check-in. Routing to `/sleep` is no fix: without a session it cancels the
-  alarm.
-- **A night whose app was ended while its alarm rang** (`alarm_rang_at` known,
-  say swiped away to silence it) is kept as Partial without a score, though
-  its end is known: count it as finished at the ring.
-- **A subscription that lapses while a report is open** replaces the report
-  with the paywall, although the router test expects it to stay.
+  check-in. Opening the app within 2 minutes after the wake time makes it
+  ring over Tonight (seen on the simulator). Routing to `/sleep` is no fix:
+  without a session it cancels the alarm.
+- **A night whose app was ended while its alarm rang** (say swiped away to
+  silence it; `alarm_rang_at` known) is kept as Partial without a score,
+  though its end is known: count it as finished at the ring.
+- **A subscription lapsing over an open report** replaces it with the paywall,
+  though the router test expects it to stay.
 - **A paywall pushed over the report** (`night_sounds_page.dart`, a lapsed user
   with clips off) stays after subscribing: close a pushed paywall once
   entitled.
 - **A night running at launch** opens on Tonight on iOS too (Android's nights,
-  above); a lapsed user gets the paywall over it when the store answers after
+  above); a lapsed user gets the paywall over it if the store answers after
   the launch is read.
-- **A long night still read at launch** shows the empty splash, up to 10
-  seconds: a page saying the night is being finished instead? The owner's
-  question.
+- **A long night still read at launch** shows the empty splash up to 10
+  seconds: a "finishing your night" page instead? The owner's question.
 - **Night**: Start fixed at the bottom of Night setup; more alarm tones;
   "Until I'm asleep" in the sounds' timer, once sleep onset is tuned on real
   nights.
-- **Report**: "Why 84?", one label question at a time, the share card.
+- **Report**: "Why 84?", one label question at a time, share card.
 - **Insights**: Factors first, the Snoring card, Regularity merged into Bed and
   wake.
 - **Tags** for the "What affects your sleep" answers without one (`tagOf`).
 - **"Your first nights"**, opened by the trial reminder.
-- **Clips in the backup**: those of a night deleted offline stay on the server
-  until the account goes when a guest session follows; those of one day on two
-  phones share their ids from `e000`; a second phone does not get a new
-  night's while the replaced one's wait to be removed there.
-- **A replaced night**: one whose log could not be deleted comes back if the
-  night that took its day is deleted within three days; and a night's segments
-  do not reach the training store when those of the nap it replaced had.
-- **A write to the backup whose answer a kill lost** is taken for another
-  phone's change when the next launch is offline (`SyncBackup`).
-- **The backup is not tried again** while the app stays open after the network
-  returns, only at the next return to the app.
-- **Of two unmeasured sessions of one day** (`lowSignal`) the longer stays,
-  and the other's clips go, though either may be the real night.
+- **Clips in the backup**: a night deleted offline, then a guest session, leaves
+  its clips on the server until the account goes; one day's clips on two
+  phones share ids from `e000`; a second phone gets no new night's clips while
+  the replaced one's await removal there.
+- **A replaced night** whose log could not be deleted comes back if its
+  successor is deleted within three days; a night's segments miss the training
+  store when those of the nap it replaced reached it.
+- **A backup write whose answer a kill lost** counts as another phone's change
+  if the next launch is offline (`SyncBackup`).
+- **The backup is not retried** when the network returns to an open app, only
+  at the next return to the app.
+- **Of two unmeasured sessions of one day** (`lowSignal`) the longer stays and
+  the other's clips go, though either may be the real night.
 - **One name per night**, the evening it began; today the Journal shows its
-  wake day, and the report names a start after midnight by the new day.
-- **The night log leaves the phone once uploaded**: once the training store has
-  accepted a manifest with that log in it (a refused one is noted as uploaded
-  too, and one can go without a log). Only the log in `nights/` goes then, not
-  through `deleteLog`, which takes the night's clips; the copy in
-  `training/<day>/` stays until the night closes, as every rebuild sends the
-  log again.
+  wake day, and the report names an after-midnight start by the new day.
+- **The night log leaves the phone once uploaded**, that is once the training
+  store accepted a manifest holding it (a refused one is noted as uploaded
+  too, and one can go without a log). Only the log in `nights/` goes, not
+  through `deleteLog`, which takes the night's clips; the `training/<day>/`
+  copy stays until the night closes, as every rebuild resends the log.
 
 Found in checks and not fixed:
 
 - **The largest text sizes**: Tonight's bed and wake times and the Journal's
-  rows overflow (the rows from about 1.6x); Insights and Sounds did on the
-  simulator in German, not in a widget test; a long snackbar over the keyboard
-  leaves a small phone's screen at 3x; the German tab label is cut from about
-  1.35x ("Heute Nac…"). Only the consent's buttons wrap (`GnButton.wraps`);
-  before all do, three places need room: the paywall's pinned buttons, which
-  overflow in some languages already, cutting Restore, Terms and Privacy;
-  Snooze on the ringing alarm, which grows towards the clock on a small phone;
-  the listening step's panel, which shows before its slide.
-- **Nights**: one of zero length says its sounds played all night
-  (`soundsPlayedAllNight`); the time axis can end a minute early, as
-  `gnNightAxis` drops the seconds; editing a manual night drops its mood and
+  rows (from about 1.6x) overflow; Insights and Sounds did in German on the
+  simulator, not in a widget test; a long snackbar over the keyboard leaves a
+  small phone's screen at 3x; the German tab label is cut from about 1.35x
+  ("Heute Nac…"); in Settings the reminder section's "notifications are off"
+  line is squeezed into a column of two or three letters (German), and "Wake
+  up by" and "smart window" break inside a word. Only the consent's buttons
+  wrap (`GnButton.wraps`); before all do, three places need room: the
+  paywall's pinned buttons, already overflowing in some languages (cutting
+  Restore, Terms and Privacy); Snooze on the ringing alarm, which grows
+  towards the clock on a small phone; the listening step's panel, which shows
+  before its slide.
+- **Nights**: a zero-length one says its sounds played all night
+  (`soundsPlayedAllNight`); the time axis can end a minute early
+  (`gnNightAxis` drops seconds); editing a manual night drops its mood and
   note; every launch decodes all night logs, though only the last three days'
   count (`RecordRecoveredNights`).
-- **Account**: a guest who signs in from Settings to an account without the
+- **Account**: a guest signing in from Settings to an account without the
   consent is never asked for it, and nothing of theirs is backed up; "Not
-  backed up yet" stays after creating an account until the next change, as no
-  run follows a link; the step before shows for 0.4 s under the leaving
-  sign-in page (the onboarding page's `AnimatedSwitcher`).
+  backed up yet" stays after creating an account until the next change (no run
+  follows a link); the previous step shows 0.4 s under the leaving sign-in
+  page (onboarding's `AnimatedSwitcher`); unlike `signedIn()`,
+  `OnboardingCubit.agree()` does not check after writing the consent that the
+  same user is still signed in; a guest still in onboarding who creates an
+  account and verifies it while the app is closed needs one more tap on Keep
+  your nights.
+- **Texts**: Thai consent lines break inside words; Chinese has a space before
+  an opening quotation mark there.
 - **The trial reminder** comes at the clock time the trial began, midnight
   too (`trialReminderAt`).
-- **Factors** keeps its nights' subscription when Insights closes before the
+- **Factors** keeps its nights' subscription if Insights closes before the
   day's activity is read (`WatchFactors`).
 
 ### Waits on the owner
