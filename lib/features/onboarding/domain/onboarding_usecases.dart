@@ -37,18 +37,28 @@ class WatchOnboarding {
   Stream<Onboarding> call() => _repository.watch();
 }
 
-/// Keeps the step reached and the answers so far, to resume there.
+/// Keeps the step reached and the answers so far, to resume there, over a
+/// row that cannot be read too. Past the steps the stage and the consent
+/// owed stay as kept; in them an owed consent is another user's, dropped.
 class SaveOnboardingStep implements UseCase<void, OnboardingAt> {
   const SaveOnboardingStep(this._repository);
   final OnboardingRepository _repository;
 
   @override
-  Future<Result<void>> call(OnboardingAt params) => _repository.save(
-    Onboarding(
-      progress: OnboardingProgress(step: params.step),
+  Future<Result<void>> call(OnboardingAt params) async {
+    Onboarding at(OnboardingProgress kept) => Onboarding(
+      progress: OnboardingProgress(
+        step: params.step,
+        stage: kept.stage,
+        consentOwedBy: kept.stage == OnboardingStage.steps
+            ? null
+            : kept.consentOwedBy,
+      ),
       answers: params.answers,
-    ),
-  );
+    );
+    final kept = await _repository.update((kept) => at(kept.progress));
+    return kept.isOk ? kept : _repository.save(at(const OnboardingProgress()));
+  }
 }
 
 /// Keeps where the flow stands: an account that owes the consent, or the

@@ -11,12 +11,15 @@ import 'provider_sign_in_cubit.dart';
 /// guest, or [existing] signs in to the account the user already has
 /// ([leaveEmailSignIn] then moves on). Already in an account (a retry after
 /// the paywall could not be reached, or an install whose guest was linked
-/// before), the flow moves on at once ([OnboardingCubit.signedIn]).
+/// before), the flow moves on at once ([OnboardingCubit.signedIn]); not
+/// verified yet, the page opens on Check your email.
 Future<void> signInFromOnboarding(
   BuildContext context, {
   required bool existing,
 }) async {
-  if (_inAccount(context)) {
+  final unverified =
+      context.read<AuthCubit>().user?.needsEmailVerification ?? false;
+  if (_inAccount(context) && !unverified) {
     await context.read<OnboardingCubit>().signedIn();
     return;
   }
@@ -25,28 +28,27 @@ Future<void> signInFromOnboarding(
   );
 }
 
-/// An account arrived on the email page, if it is open: the page stays over
-/// the flow until the flow knows where it leads, so nothing of it shows in
-/// between. The steps ended, the router leads on and leaves the page
-/// behind; else it closes on the step that follows. The one place that
-/// closes it.
+/// An account arrived, by the email page or a provider's button: the flow
+/// goes on from here alone, whatever of it is still open, as the user can
+/// have gone back while the sign-in ran. The email page, if it is open,
+/// stays over the flow until the flow knows where it leads, so nothing of it
+/// shows in between. The steps ended, the router leads on and leaves the
+/// page behind; else it closes on the step that follows.
 Future<void> leaveEmailSignIn(BuildContext context) async {
   final router = GoRouter.of(context);
   final page = pushedPage(router, Routes.onboardingLink);
-  if (page == null) return;
   final ended = await context.read<OnboardingCubit>().signedIn();
-  if (!ended) closePushedPage(router, page);
+  if (page != null && !ended) closePushedPage(router, page);
 }
 
 /// Links the guest to [provider] through the [ProviderSignInCubit] above;
-/// already in an account, the flow moves on at once.
+/// already in an account, as the email buttons do ([signInFromOnboarding]).
 Future<void> linkFromOnboarding(
   BuildContext context,
   SocialProvider provider,
 ) async {
   if (_inAccount(context)) {
-    await context.read<OnboardingCubit>().signedIn();
-    return;
+    return signInFromOnboarding(context, existing: true);
   }
   await context.read<ProviderSignInCubit>().signInWith(provider);
 }

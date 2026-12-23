@@ -758,6 +758,56 @@ void main() {
     );
 
     blocTest<OnboardingCubit, OnboardingState>(
+      'a guest linked once past Welcome goes on where they are',
+      setUp: () => saved(OnboardingStep.factors),
+      build: build,
+      act: (cubit) async {
+        await cubit.load();
+        signedInAs(linked);
+        expect(await cubit.signedIn(), isFalse);
+      },
+      verify: (cubit) {
+        expect(cubit.state.step, OnboardingStep.factors);
+        verifyNever(() => reachPaywall(any()));
+      },
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'in an account already, the step before sign-in ends the steps without '
+      'it',
+      setUp: () => saved(OnboardingStep.planSummary, answered),
+      build: build,
+      act: (cubit) async {
+        await cubit.load();
+        signedInAs(linked);
+        await cubit.signedIn();
+        await cubit.next();
+      },
+      verify: (cubit) {
+        expect(cubit.state.step, OnboardingStep.planSummary);
+        verify(() => storedProfile('u1')).called(1);
+        verify(() => reachPaywall(any())).called(1);
+      },
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'in one not verified yet, sign-in still shows',
+      setUp: () => saved(OnboardingStep.planSummary, answered),
+      build: build,
+      act: (cubit) async {
+        await cubit.load();
+        signedInAs(
+          const AuthUser(id: 'u1', signInMethods: {SignInMethod.email}),
+        );
+        await cubit.next();
+      },
+      verify: (cubit) {
+        expect(cubit.state.step, OnboardingStep.signIn);
+        verifyNever(() => reachPaywall(any()));
+      },
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
       'a guest linked from Welcome made a new account: the questions and '
       'the consent go on',
       build: build,
