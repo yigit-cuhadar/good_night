@@ -33,6 +33,7 @@ import 'package:good_night/features/onboarding/presentation/main_sounds_cubit.da
 import 'package:good_night/features/onboarding/presentation/onboarding_cubit.dart';
 import 'package:good_night/features/onboarding/presentation/onboarding_gate.dart';
 import 'package:good_night/features/onboarding/presentation/provider_sign_in_cubit.dart';
+import 'package:good_night/features/onboarding/presentation/plan_lines_cubit.dart';
 import 'package:good_night/features/onboarding/presentation/sleep_plan_cubit.dart';
 import 'package:good_night/features/onboarding/presentation/steps/consent_step.dart';
 import 'package:good_night/features/onboarding/presentation/steps/reasons_step.dart';
@@ -129,7 +130,20 @@ class FakeAuth extends Mock implements AuthRepository {
   Future<Result<void>> sendEmailVerification() async => const Ok(null);
 
   @override
-  Future<Result<AuthUser>> reloadUser() async => Ok(currentUser!);
+  Future<Result<AuthUser>> reloadUser() async {
+    await reloads?.future;
+    if (verifiedInBrowser) {
+      verifiedInBrowser = false;
+      verify();
+    }
+    return Ok(currentUser!);
+  }
+
+  /// The link was opened while the app was closed: told on a reload.
+  var verifiedInBrowser = false;
+
+  /// What a reload waits for; null for nothing.
+  Completer<void>? reloads;
 
   @override
   Future<Result<AuthUser>> signInWithProvider(
@@ -277,6 +291,8 @@ class _LastBackup extends Mock implements WatchLastBackup {}
 
 class _SleepPlan extends Mock implements GetSleepPlan {}
 
+class _PlanLines extends Mock implements GetPlanLines {}
+
 class _Moments implements OnboardingMoments {
   @override
   void play(OnboardingMoment moment) {}
@@ -414,6 +430,8 @@ class TestApp {
     );
     final plan = _SleepPlan();
     when(plan.call).thenAnswer((_) async => const Err(UnknownFailure()));
+    final lines = _PlanLines();
+    when(lines.call).thenAnswer((_) async => const Err(UnknownFailure()));
     final lastBackup = _LastBackup();
     when(lastBackup.call).thenAnswer((_) => const Stream.empty());
     sl
@@ -421,6 +439,7 @@ class TestApp {
       ..registerFactory<MusicBedCubit>(() => bed)
       ..registerFactory<OnboardingMoments>(_Moments.new)
       ..registerFactory(() => SleepPlanCubit(plan))
+      ..registerFactory(() => PlanLinesCubit(lines))
       ..registerSingleton(entitlements)
       ..registerFactory<SubscriptionSettingsCubit>(() => subscription)
       ..registerFactory(() => LastBackupCubit(lastBackup))
@@ -611,6 +630,7 @@ class TestApp {
       notifications,
       location,
       GetCurrentUser(auth),
+      ReloadUser(auth),
       record,
       profile,
       _SaveTargets(),

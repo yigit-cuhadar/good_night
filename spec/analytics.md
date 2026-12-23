@@ -50,7 +50,7 @@ nor does a dialog or sheet without a route.
 
 | Event | Parameters | When |
 |---|---|---|
-| `onboarding_step` | `step` (the step, snake_case; Watch is `sleep_so_far`; `trial` for the trial step before the paywall), `index` (its place in the whole flow, counted without Watch) | each resume at launch, and each move, Back included, to a step other than the one last logged; the trial step once each time it shows |
+| `onboarding_step` | `step` (the step, snake_case; Watch is `sleep_so_far`; `trial` for the trial step before the paywall), `index` (its place in the whole flow, counted without Watch) | each resume at launch, and each move, Back included, to a step other than the one last logged; the trial step once each time it shows. An account made from Welcome never logs sign-in: Your plan leads on past it |
 | `onboarding_complete` | | the paywall stage first marks onboarding done |
 | `permission_result` | `permission` (`microphone`, `notifications`, `health`, `location`), `result` (`allowed`, `refused`, `not_now`, `unknown`), `where` (`onboarding`, `night_setup`, `tonight`, `settings`) | the system asked (never asked before), or Not now was tapped; see below |
 | `sign_up`, `login` | `method` | forge_analytics' `AccountAnalytics`: a guest links an account; another account is signed in to |

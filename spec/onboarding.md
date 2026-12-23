@@ -224,7 +224,8 @@
   holds it at sign-in from before the sign-in until the flow has ended
   (`consentUnread`), and it is kept as owing the consent until the answer is
   read. A launch reads it first, for 3 s at most, and asks unless it was
-  given.
+  given. An account whose email is not verified yet opens at sign-in instead,
+  once a reload, 3 s at most too, has not found it verified in the browser.
 - A guest past the steps (signed out from Settings or the paywall's Account,
   or lapsed) cannot subscribe: the router opens the steps at sign-in, after a
   sign-out without waiting for the store, and the stored stage stays, so an
