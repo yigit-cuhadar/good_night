@@ -133,6 +133,7 @@ void main() {
   group('morningLight', () {
     final today = DateTime.utc(2026, 12, 1);
     final ended = [manualNight(today)];
+    const window = Duration(minutes: 30);
     final sun = SunDay(
       sunrise: DateTime(2026, 12, 1, 8, 9).toUtc(),
       sunset: DateTime(2026, 12, 1, 16, 37).toUtc(),
@@ -140,36 +141,60 @@ void main() {
 
     test('from waking until noon', () {
       expect(
-        morningLight(DateTime(2026, 12, 1, 7, 12), defaultTargets, ended, sun),
+        morningLight(
+          DateTime(2026, 12, 1, 7, 12),
+          defaultTargets,
+          window,
+          ended,
+          sun,
+        ),
         sun,
       );
       expect(
-        morningLight(DateTime(2026, 12, 1, 11, 59), defaultTargets, ended, sun),
+        morningLight(
+          DateTime(2026, 12, 1, 11, 59),
+          defaultTargets,
+          window,
+          ended,
+          sun,
+        ),
         sun,
       );
       expect(
-        morningLight(DateTime(2026, 12, 1, 12), defaultTargets, ended, sun),
+        morningLight(
+          DateTime(2026, 12, 1, 12),
+          defaultTargets,
+          window,
+          ended,
+          sun,
+        ),
         isNull,
       );
     });
 
     test('not before today\'s night has ended, nor in one cut off while it '
         'may go on', () {
-      final at = DateTime(2026, 12, 6, 6, 59);
-      expect(morningLight(at, defaultTargets, const [], sun), isNull);
+      final at = DateTime(2026, 12, 6, 6, 29);
+      expect(morningLight(at, defaultTargets, window, const [], sun), isNull);
       final cutOff = [phoneNight(epochs: 400, end: null)];
-      expect(morningLight(at, defaultTargets, cutOff, sun), isNull);
-      final wake = DateTime(2026, 12, 6, 7);
-      expect(morningLight(wake, defaultTargets, cutOff, sun), sun);
+      expect(morningLight(at, defaultTargets, window, cutOff, sun), isNull);
+      final wake = DateTime(2026, 12, 6, 6, 30);
+      expect(morningLight(wake, defaultTargets, window, cutOff, sun), sun);
     });
 
     test('hidden in polar day or night and without the sun', () {
       final at = DateTime(2026, 12, 1, 9);
       expect(
-        morningLight(at, defaultTargets, ended, const SunDay(polar: Polar.day)),
+        morningLight(
+          at,
+          defaultTargets,
+          window,
+          ended,
+          const SunDay(polar: Polar.day),
+        ),
         isNull,
       );
-      expect(morningLight(at, defaultTargets, ended, null), isNull);
+      expect(morningLight(at, defaultTargets, window, ended, null), isNull);
     });
   });
 }

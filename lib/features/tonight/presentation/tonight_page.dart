@@ -136,10 +136,17 @@ class _TonightState extends State<_Tonight> {
       wake: state.targets.wakeTime,
       sky: sun.sky,
     );
-    final light = morningLight(_now, state.targets, state.nights, sun.on(_now));
-    final last = lastNight(_now, state.targets, state.nights);
+    final light = morningLight(
+      _now,
+      state.targets,
+      state.window,
+      state.nights,
+      sun.on(_now),
+    );
+    final last = lastNight(_now, state.targets, state.window, state.nights);
     final morning =
-        last != null && showsLastNight(_now, state.targets, state.nights);
+        last != null &&
+        showsLastNight(_now, state.targets, state.window, state.nights);
     return Column(
       children: [
         SceneHeader.home(

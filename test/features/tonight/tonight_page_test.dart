@@ -126,24 +126,24 @@ void main() {
     expect(find.text('Check in'), findsOneWidget);
   }
 
-  testWidgets('after a night cut off Start sleep is there until the wake '
-      'target, whose minute brings last night by itself', (tester) async {
-    await open(tester, DateTime(2026, 12, 6, 6, 58, 30));
+  testWidgets('after a night cut off Start sleep is there until the smart '
+      'window, whose first minute brings last night by itself', (tester) async {
+    await open(tester, DateTime(2026, 12, 6, 6, 28, 30));
     showsStartSleep();
-    now = DateTime(2026, 12, 6, 6, 59);
+    now = DateTime(2026, 12, 6, 6, 29);
     await tester.pump(const Duration(seconds: 30));
     showsStartSleep();
-    now = DateTime(2026, 12, 6, 7);
+    now = DateTime(2026, 12, 6, 6, 30);
     await tester.pump(const Duration(minutes: 1));
     showsLastNight();
   });
 
-  testWidgets('a return to the app after the target shows last night at '
-      'once', (tester) async {
+  testWidgets('a return to the app after that minute shows last night '
+      'at once', (tester) async {
     await open(tester, DateTime(2026, 12, 6, 3, 5));
     showsStartSleep();
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
-    now = DateTime(2026, 12, 6, 7, 30);
+    now = DateTime(2026, 12, 6, 6, 40);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pump();
     showsLastNight();
