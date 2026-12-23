@@ -58,7 +58,7 @@ class _AccountSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) => BlocListener<AuthCubit, AuthState>(
     listenWhen: (before, now) => _uid(before) != _uid(now),
-    listener: (context, _) => Navigator.pop(context),
+    listener: (context, _) => closeGnSheet(context),
     child: GnBottomSheet(
       title: context.l10n.accountSettingsAccount,
       onClose: () => Navigator.pop(context),

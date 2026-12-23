@@ -175,8 +175,8 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   /// The stage read by [load].
   OnboardingStage _stage = OnboardingStage.steps;
 
-  /// A guest past the steps, at the sign-in step: once signed in, the page
-  /// leaves for the paywall, which the router turns into home when entitled.
+  /// A guest past the steps, at the sign-in step: the stage stays as it is
+  /// when the flow ends.
   bool get pastSteps => _stage != OnboardingStage.steps;
 
   /// The step `onboarding_step` last recorded ([Analytics.loggedStep]).
@@ -280,8 +280,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
       return;
     }
     emit(state.copyWith(agreeing: false));
-    if (state.consentOnly) return _finish();
-    await _advance(null);
+    await (state.consentOnly ? _finish() : _advance(null));
   }
 
   /// "Allow Apple Health": asks for Health and waits for the import, as
@@ -322,7 +321,8 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     final after = moved.steps.where((s) => s.index > step.index);
     if (after.isEmpty) {
       emit(moved);
-      return _finish();
+      await _finish();
+      return;
     }
     await _go(moved.copyWith(step: after.first));
   }
@@ -377,8 +377,9 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   /// and from Welcome the questions go on, as no account had answered them
   /// or agreed to the consent. An account with no consent saved, or whose
   /// consent is read as not given gets the consent step alone first (SPEC
-  /// Decisions › Consent), kept for a relaunch.
-  Future<void> signedIn() async {
+  /// Decisions › Consent), kept for a relaunch. True when that ended the
+  /// steps, and the router leads on; false when the flow stays.
+  Future<bool> signedIn() async {
     await accountArrived();
     final user = _currentUser();
     final inAccount = user != null && !user.isAnonymous;
@@ -387,23 +388,27 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     if (inAccount) _guest = null;
     if (linked) {
       _keepProfile(state.answers);
-      if (state.step != OnboardingStep.signIn) return _advance(null);
+      if (state.step != OnboardingStep.signIn) {
+        await _advance(null);
+        return false;
+      }
     }
     if (inAccount && !await _consented(user.id)) {
-      if (isClosed) return;
+      if (isClosed) return false;
       emit(state.copyWith(step: OnboardingStep.consent, consentOnly: true));
       _logStep(OnboardingStep.consent, resumed: false);
       // The stage stays; the router keeps the account on the consent.
-      return _keep(
+      await _keep(
         OnboardingProgress(
           step: OnboardingStep.consent,
           stage: _stage,
           consentOwedBy: user.id,
         ),
       );
+      return false;
     }
-    if (isClosed) return;
-    await _finish();
+    if (isClosed) return false;
+    return _finish();
   }
 
   /// Unreadable (offline) goes on as given: only a stored answer of no
@@ -452,13 +457,15 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     }
   }
 
-  Future<void> _finish() async {
-    if (state.completing) return;
+  /// Whether the steps ended.
+  Future<bool> _finish() async {
+    if (state.completing) return false;
     emit(state.copyWith(completing: true, failure: () => null));
     final ended = await _end(state.step!, state.answers);
     // Not kept, the flow stays, to try again.
     if (ended.isOk) _consentUnread.value = false;
     emit(state.copyWith(completing: false, failure: () => ended.failureOrNull));
+    return ended.isOk;
   }
 
   /// A done onboarding stays done, never demoted; either write clears the

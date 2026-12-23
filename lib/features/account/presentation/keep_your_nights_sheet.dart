@@ -85,7 +85,7 @@ class _KeepYourNightsState extends State<_KeepYourNights> {
           ),
           AuthFormStatus.confirmReplaceGuest => _confirm(),
           // Back to idle after loading: the sign-in went through.
-          AuthFormStatus.idle => Navigator.pop(context),
+          AuthFormStatus.idle => closeGnSheet(context),
           _ => null,
         },
         builder: (context, state) {
