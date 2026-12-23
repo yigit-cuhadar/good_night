@@ -79,8 +79,6 @@ class _SignInView extends StatelessWidget {
     return BlocListener<ProviderSignInCubit, ProviderSignInState>(
       listenWhen: (before, now) => before.status != now.status,
       listener: (context, state) => switch (state.status) {
-        ProviderSignInStatus.signedIn =>
-          context.read<OnboardingCubit>().signedIn(),
         ProviderSignInStatus.confirmReplace => _confirmReplace(context),
         ProviderSignInStatus.failure => showGnSnackbar(
           context,

@@ -389,7 +389,8 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     if (linked) {
       _keepProfile(state.answers);
       if (state.step != OnboardingStep.signIn) {
-        await _advance(null);
+        // Elsewhere the user went on meanwhile, and does so from there.
+        if (state.step == OnboardingStep.welcome) await _advance(null);
         return false;
       }
     }

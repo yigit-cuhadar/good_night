@@ -758,6 +758,21 @@ void main() {
     );
 
     blocTest<OnboardingCubit, OnboardingState>(
+      'a guest linked once past Welcome goes on where they are',
+      setUp: () => saved(OnboardingStep.factors),
+      build: build,
+      act: (cubit) async {
+        await cubit.load();
+        signedInAs(linked);
+        expect(await cubit.signedIn(), isFalse);
+      },
+      verify: (cubit) {
+        expect(cubit.state.step, OnboardingStep.factors);
+        verifyNever(() => reachPaywall(any()));
+      },
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
       'a guest linked from Welcome made a new account: the questions and '
       'the consent go on',
       build: build,

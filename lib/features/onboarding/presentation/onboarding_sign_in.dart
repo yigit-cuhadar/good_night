@@ -25,17 +25,17 @@ Future<void> signInFromOnboarding(
   );
 }
 
-/// An account arrived on the email page, if it is open: the page stays over
-/// the flow until the flow knows where it leads, so nothing of it shows in
-/// between. The steps ended, the router leads on and leaves the page
-/// behind; else it closes on the step that follows. The one place that
-/// closes it.
+/// An account arrived, by the email page or a provider's button: the flow
+/// goes on from here alone, whatever of it is still open, as the user can
+/// have gone back while the sign-in ran. The email page, if it is open,
+/// stays over the flow until the flow knows where it leads, so nothing of it
+/// shows in between. The steps ended, the router leads on and leaves the
+/// page behind; else it closes on the step that follows.
 Future<void> leaveEmailSignIn(BuildContext context) async {
   final router = GoRouter.of(context);
   final page = pushedPage(router, Routes.onboardingLink);
-  if (page == null) return;
   final ended = await context.read<OnboardingCubit>().signedIn();
-  if (!ended) closePushedPage(router, page);
+  if (page != null && !ended) closePushedPage(router, page);
 }
 
 /// Links the guest to [provider] through the [ProviderSignInCubit] above;

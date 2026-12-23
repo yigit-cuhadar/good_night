@@ -37,6 +37,7 @@ void main() {
     Entitlement entitlement = TestApp.none,
     AuthUser user = guest,
     String? owedBy,
+    TestVariant<Object?> variant = const DefaultTestVariant(),
   }) {
     for (final authFirst in [true, false]) {
       testWidgets('$name (${authFirst ? 'auth' : 'the store'} first)', (
@@ -52,7 +53,7 @@ void main() {
         final read = Completer<Result<StoredProfile>>();
         await app.startPages(entitlement, read);
         await body(app, read);
-      });
+      }, variant: variant);
     }
   }
 
@@ -258,7 +259,92 @@ void main() {
     });
   });
 
+  // iOS's edge swipe, the page following the finger until it is let go.
+  group('swiped away while signing in', () {
+    for (final (from, stage, below) in [
+      ('Welcome', OnboardingStage.steps, 'welcome'),
+      ('the sign-in step', OnboardingStage.paywall, 'sign-in step'),
+      ('the sign-in step, done', OnboardingStage.done, 'sign-in step'),
+    ]) {
+      final next = stage == OnboardingStage.done ? Routes.home : Routes.paywall;
+      for (final (read, name, leads) in [
+        (_given, 'given', next),
+        (_owed, 'owed', 'consent'),
+      ]) {
+        // How many of the account, the store's answer and the consent come
+        // while the page is dragged and while it leaves; the rest after.
+        for (final (dragged, leaving) in [(0, 0), (3, 0), (0, 3), (1, 1)]) {
+          testPages(
+            'from $from, its consent $name: $dragged of the answers '
+            'while it is dragged, $leaving while it leaves',
+            (app, consented) async {
+              final tester = app.tester;
+              app.auth.arrives = Completer();
+              final answers = [
+                () => app.auth.arrives!.complete(),
+                () => app.store.switches['account']!.complete(
+                  const Ok(TestApp.subscribed),
+                ),
+                () => consented.complete(read),
+              ];
+              Future<void> answer(int count) async {
+                for (var i = 0; i < count; i++) {
+                  answers.removeAt(0)();
+                  await tester.pump();
+                }
+              }
+
+              await tap(app, 'I already have an account');
+              await fill(app);
+              await tap(app, 'Sign in');
+              await tap(app, 'Use existing account');
+              expect(find.byType(EmailAuthPage), findsOneWidget);
+
+              final finger = await tester.startGesture(const Offset(2, 300));
+              for (var i = 0; i < 10; i++) {
+                await finger.moveBy(const Offset(60, 0));
+                await tester.pump(const Duration(milliseconds: 16));
+              }
+              await answer(dragged);
+              await finger.up();
+              await tester.pump(const Duration(milliseconds: 32));
+              await answer(leaving);
+              final left = (await app.frames()).last;
+              expect(left, answers.isEmpty ? leads : below);
+
+              await answer(answers.length);
+              final seen = await app.frames();
+              expect(seen.last, leads);
+              expect(seen.join(), isNot(contains('email page')));
+            },
+            stage: stage,
+            variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+          );
+        }
+      }
+    }
+  });
+
   group("the sign-in step's own provider button", () {
+    for (final (read, name, leads) in [
+      (_given, 'given', Routes.paywall),
+      (_owed, 'owed', 'consent'),
+    ]) {
+      testPages('back to the step before it while it signs in, its consent '
+          '$name: the flow goes on', (app, consented) async {
+        app.auth.arrives = Completer();
+        await tap(app, 'Continue with Google');
+        await tap(app, 'Use existing account');
+        await app.tester.binding.handlePopRoute();
+        expect((await app.frames()).last, isNot(contains('sign-in step')));
+        app.auth.arrives!.complete();
+        await app.frames();
+        await app.answerPages('account', TestApp.none);
+        consented.complete(read);
+        expect((await app.frames()).last, leads);
+      }, stage: OnboardingStage.paywall);
+    }
+
     for (final stage in OnboardingStage.values) {
       if (stage == OnboardingStage.steps) continue;
       testPages('at the ${stage.name} stage: the flow moves once', (
@@ -268,6 +354,7 @@ void main() {
         await tap(app, 'Continue with Google');
         await app.tester.tap(find.text('Use existing account'));
         expect(await app.frames(), ['sign-in step']);
+        expect(app.consentReads, 1);
         await app.answerPages('account', TestApp.subscribed);
         consented.complete(_given);
         final next = stage == OnboardingStage.done

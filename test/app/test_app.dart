@@ -33,6 +33,7 @@ import 'package:good_night/features/onboarding/presentation/main_sounds_cubit.da
 import 'package:good_night/features/onboarding/presentation/onboarding_cubit.dart';
 import 'package:good_night/features/onboarding/presentation/onboarding_gate.dart';
 import 'package:good_night/features/onboarding/presentation/provider_sign_in_cubit.dart';
+import 'package:good_night/features/onboarding/presentation/sleep_plan_cubit.dart';
 import 'package:good_night/features/onboarding/presentation/steps/consent_step.dart';
 import 'package:good_night/features/onboarding/presentation/steps/reasons_step.dart';
 import 'package:good_night/features/onboarding/presentation/steps/sign_in_step.dart';
@@ -79,6 +80,9 @@ class FakeAuth extends Mock implements AuthRepository {
   /// The account an email or a provider signs in to.
   AuthUser existing = account;
 
+  /// What a sign-in waits for before its account arrives; null for nothing.
+  Completer<void>? arrives;
+
   /// How long a provider's sign-in answers after its user was heard of.
   var answersAfter = Duration.zero;
 
@@ -90,6 +94,7 @@ class FakeAuth extends Mock implements AuthRepository {
 
   @override
   Future<Result<AuthUser>> signInWithEmail(String _, String _) async {
+    await arrives?.future;
     change(existing);
     return Ok(existing);
   }
@@ -130,6 +135,7 @@ class FakeAuth extends Mock implements AuthRepository {
     if (providerExists && !replaceGuest) {
       return const Err(AuthFailure('exists', code: accountExistsCode));
     }
+    await arrives?.future;
     final user = providerExists
         ? existing
         : AuthUser(
@@ -264,6 +270,8 @@ class _SubscriptionSettings extends MockCubit<SubscriptionSettingsState>
 
 class _LastBackup extends Mock implements WatchLastBackup {}
 
+class _SleepPlan extends Mock implements GetSleepPlan {}
+
 class _Moments implements OnboardingMoments {
   @override
   void play(OnboardingMoment moment) {}
@@ -336,6 +344,9 @@ class TestApp {
   final reminder = FakeReminder();
   final forgetPushToken = _ForgetPushToken();
   final _moves = <String>[];
+
+  /// How often the flow read an account's consent.
+  var consentReads = 0;
   late final AuthCubit cubit;
   late final EntitlementCubit entitlements;
   late final GoRouter router;
@@ -396,12 +407,15 @@ class TestApp {
       const Stream<SubscriptionSettingsState>.empty(),
       initialState: const SubscriptionSettingsState(),
     );
+    final plan = _SleepPlan();
+    when(plan.call).thenAnswer((_) async => const Err(UnknownFailure()));
     final lastBackup = _LastBackup();
     when(lastBackup.call).thenAnswer((_) => const Stream.empty());
     sl
       ..registerFactory<MainSoundsCubit>(() => sounds)
       ..registerFactory<MusicBedCubit>(() => bed)
       ..registerFactory<OnboardingMoments>(_Moments.new)
+      ..registerFactory(() => SleepPlanCubit(plan))
       ..registerSingleton(entitlements)
       ..registerFactory<SubscriptionSettingsCubit>(() => subscription)
       ..registerFactory(() => LastBackupCubit(lastBackup))
@@ -578,7 +592,10 @@ class TestApp {
     when(() => location(any()))
         .thenAnswer((_) async => const Ok(LocationAccess.allowed));
     final profile = _StoredProfile();
-    when(() => profile(any())).thenAnswer((_) => consented.future);
+    when(() => profile(any())).thenAnswer((_) {
+      consentReads++;
+      return consented.future;
+    });
     final record = _RecordConsent();
     when(() => record(any())).thenAnswer((_) async => const Ok(null));
     return OnboardingCubit(

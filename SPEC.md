@@ -324,6 +324,11 @@ Picked by the owner, none of it built; the looks and what each replaces are in
   do not fade; iOS's Snooze never rings; Stop in a running app opens no
   check-in. Routing to `/sleep` is no fix: without a session it cancels the
   alarm.
+- **A night whose app was ended while its alarm rang** (`alarm_rang_at` known,
+  say swiped away to silence it) is kept as Partial without a score, though
+  its end is known: count it as finished at the ring.
+- **A subscription that lapses while a report is open** replaces the report
+  with the paywall, although the router test expects it to stay.
 - **A paywall pushed over the report** (`night_sounds_page.dart`, a lapsed user
   with clips off) stays after subscribing: close a pushed paywall once
   entitled.
