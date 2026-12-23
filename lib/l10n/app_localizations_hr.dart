@@ -3163,7 +3163,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get soundsClipsOff =>
-      'Snimke su isključene, pa se ovi zvukovi ne mogu reproducirati.';
+      '„Spremaj snimke” je isključeno, pa se ovi zvukovi ne mogu reproducirati.';
 
   @override
   String get soundsSettingsLink => 'Postavke';

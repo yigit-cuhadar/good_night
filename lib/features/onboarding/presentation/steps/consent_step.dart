@@ -104,6 +104,7 @@ class _ConsentStepState extends State<ConsentStep> {
           GnButton(
             label: context.l10n.onboardingConsentAgree,
             fullWidth: true,
+            wraps: true,
             busy: state.agreeing,
             onPressed: _agree,
           ),
@@ -112,6 +113,7 @@ class _ConsentStepState extends State<ConsentStep> {
               label: context.l10n.onboardingConsentPolicy,
               kind: GnButtonKind.text,
               small: true,
+              wraps: true,
               onPressed: LegalPage.privacy.open,
             ),
           ),

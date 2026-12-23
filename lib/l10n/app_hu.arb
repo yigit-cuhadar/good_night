@@ -795,7 +795,7 @@
   "soundsNightFailedMessage": "Menj vissza, és próbáld újra.",
   "soundsHeaderClips": "{count, plural, one{{night} · {count} felvétel} other{{night} · {count} felvétel}}",
   "soundsHeaderSounds": "{count, plural, one{{night} · {count} hang} other{{night} · {count} hang}}",
-  "soundsClipsOff": "A felvételek ki vannak kapcsolva, így ezek a hangok nem játszhatók le.",
+  "soundsClipsOff": "A „Felvételek mentése” ki van kapcsolva, így ezek a hangok nem játszhatók le.",
   "soundsSettingsLink": "Beállítások",
   "soundsMore": "{count, plural, one{Még {count} hang.} other{Még {count} hang.}}",
   "soundsPlay": "Lejátszás",

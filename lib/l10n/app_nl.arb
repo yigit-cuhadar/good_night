@@ -795,7 +795,7 @@
   "soundsNightFailedMessage": "Ga terug en probeer het opnieuw.",
   "soundsHeaderClips": "{count, plural, one{{night} · {count} opname} other{{night} · {count} opnames}}",
   "soundsHeaderSounds": "{count, plural, one{{night} · {count} geluid} other{{night} · {count} geluiden}}",
-  "soundsClipsOff": "Opnames staan uit, dus je kunt deze geluiden niet afspelen.",
+  "soundsClipsOff": "‘Opnames bewaren’ staat uit, dus je kunt deze geluiden niet afspelen.",
   "soundsSettingsLink": "Instellingen",
   "soundsMore": "{count, plural, one{Nog {count} geluid.} other{Nog {count} geluiden.}}",
   "soundsPlay": "Afspelen",

@@ -3135,7 +3135,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get soundsClipsOff =>
-      'A felvételek ki vannak kapcsolva, így ezek a hangok nem játszhatók le.';
+      'A „Felvételek mentése” ki van kapcsolva, így ezek a hangok nem játszhatók le.';
 
   @override
   String get soundsSettingsLink => 'Beállítások';

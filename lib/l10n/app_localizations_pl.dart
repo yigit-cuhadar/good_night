@@ -3200,7 +3200,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get soundsClipsOff =>
-      'Nagrania są wyłączone, więc tych dźwięków nie można odtworzyć.';
+      '„Zapis nagrań” jest wyłączony, więc tych dźwięków nie można odtworzyć.';
 
   @override
   String get soundsSettingsLink => 'Ustawienia';

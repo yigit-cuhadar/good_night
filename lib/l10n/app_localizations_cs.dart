@@ -3152,7 +3152,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get soundsClipsOff =>
-      'Nahrávky jsou vypnuté, takže tyto zvuky nejde přehrát.';
+      '„Ukládat nahrávky“ je vypnuté, takže tyto zvuky nejde přehrát.';
 
   @override
   String get soundsSettingsLink => 'Nastavení';

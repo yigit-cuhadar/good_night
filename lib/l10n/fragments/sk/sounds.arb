@@ -44,7 +44,7 @@
   "soundsNightFailedMessage": "Vráť sa a skús to znova.",
   "soundsHeaderClips": "{count, plural, one{{night} · 1 nahrávka} few{{night} · {count} nahrávky} many{{night} · {count} nahrávky} other{{night} · {count} nahrávok}}",
   "soundsHeaderSounds": "{count, plural, one{{night} · 1 zvuk} few{{night} · {count} zvuky} many{{night} · {count} zvuku} other{{night} · {count} zvukov}}",
-  "soundsClipsOff": "Nahrávky sú vypnuté, takže tieto zvuky sa nedajú prehrať.",
+  "soundsClipsOff": "„Ukladať nahrávky“ je vypnuté, takže tieto zvuky sa nedajú prehrať.",
   "soundsSettingsLink": "Nastavenia",
   "soundsMore": "{count, plural, one{A ešte 1 zvuk.} few{A ešte {count} zvuky.} many{A ešte {count} zvuku.} other{A ešte {count} zvukov.}}",
   "soundsPlay": "Prehrať",

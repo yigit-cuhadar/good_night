@@ -27,9 +27,8 @@ enum GnButtonKind {
   ink,
 }
 
-/// A pill button. A label too long for one line wraps, and one with a word
-/// too wide for the page is drawn smaller. Disabled when [onPressed] is null
-/// (40%, no glow); [busy] shows a spinner with the label and ignores taps.
+/// A pill button. Disabled when [onPressed] is null (40%, no glow); [busy]
+/// shows a spinner with the label and ignores taps.
 class GnButton extends StatelessWidget {
   const GnButton({
     super.key,
@@ -40,6 +39,7 @@ class GnButton extends StatelessWidget {
     this.small = false,
     this.fullWidth = false,
     this.busy = false,
+    this.wraps = false,
   });
 
   final String label;
@@ -51,6 +51,10 @@ class GnButton extends StatelessWidget {
   final bool small;
   final bool fullWidth;
   final bool busy;
+
+  /// A label too long for one line takes more instead of being cut, and one
+  /// with a word too wide for the page is drawn smaller.
+  final bool wraps;
 
   @override
   Widget build(BuildContext context) {
@@ -85,7 +89,7 @@ class GnButton extends StatelessWidget {
         : small
         ? 18.0
         : 26.0;
-    // The widest a button gets. Not a LayoutBuilder's width: buttons stand
+    // The widest the label gets. Not a LayoutBuilder's width: buttons stand
     // in pages laid out by their intrinsic height.
     final widest =
         MediaQuery.sizeOf(context).width - 2 * GnSpace.gutter - 2 * side;
@@ -96,8 +100,8 @@ class GnButton extends StatelessWidget {
         decoration: BoxDecoration(
           color: fill,
           border: border,
-          // A pill at one line; more lines keep clear of its corners.
-          borderRadius: BorderRadius.circular(44),
+          // Two or more lines keep clear of a pill's corners.
+          borderRadius: BorderRadius.circular(wraps ? 44 : 999),
           boxShadow: glow
               ? [
                   BoxShadow(
@@ -111,7 +115,7 @@ class GnButton extends StatelessWidget {
         child: Padding(
           padding: EdgeInsets.symmetric(
             horizontal: side,
-            vertical: MediaQuery.textScalerOf(context).scale(6),
+            vertical: wraps ? MediaQuery.textScalerOf(context).scale(6) : 0,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -127,12 +131,16 @@ class GnButton extends StatelessWidget {
               Flexible(
                 child: Text(
                   label,
-                  textAlign: TextAlign.center,
-                  style: style.copyWith(
-                    fontSize:
-                        style.fontSize! *
-                        gnLongestWordFit(context, label, style, widest),
-                  ),
+                  textAlign: wraps ? TextAlign.center : null,
+                  style: wraps
+                      ? style.copyWith(
+                          fontSize:
+                              style.fontSize! *
+                              gnLongestWordFit(context, label, style, widest),
+                        )
+                      : style,
+                  maxLines: wraps ? null : 1,
+                  overflow: wraps ? null : TextOverflow.ellipsis,
                 ),
               ),
             ],

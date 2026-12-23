@@ -44,7 +44,7 @@
   "soundsNightFailedMessage": "Vrati se i pokušaj ponovno.",
   "soundsHeaderClips": "{count, plural, one{{night} · {count} snimka} few{{night} · {count} snimke} other{{night} · {count} snimaka}}",
   "soundsHeaderSounds": "{count, plural, one{{night} · {count} zvuk} few{{night} · {count} zvuka} other{{night} · {count} zvukova}}",
-  "soundsClipsOff": "Snimke su isključene, pa se ovi zvukovi ne mogu reproducirati.",
+  "soundsClipsOff": "„Spremaj snimke” je isključeno, pa se ovi zvukovi ne mogu reproducirati.",
   "soundsSettingsLink": "Postavke",
   "soundsMore": "{count, plural, one{Još {count} zvuk.} few{Još {count} zvuka.} other{Još {count} zvukova.}}",
   "soundsPlay": "Pusti",

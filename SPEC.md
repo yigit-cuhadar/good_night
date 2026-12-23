@@ -313,9 +313,12 @@ Everything still open, each item once; an item goes when done.
 Picked by the owner, none of it built; the looks and what each replaces are in
 `design/decisions.md` › Not built yet.
 
-- **Before the consent text first changes after the release**: compare the
-  stored `healthConsent.version` and show whoever agreed to an older one the
-  consent-only step; today any stored consent counts.
+- **Consent to a changed text**, for the owner to decide before the consent
+  text first changes after the release: any stored `healthConsent` counts
+  (`FirestoreProfileRepository.fetch`), so whoever agreed to an older version
+  is never asked again, while `legal/privacy.html` promises to ask again where
+  the law requires it. Proposed: compare the stored version and show them the
+  consent-only step.
 - **1.0.1, a backup alarm**: AlarmKit (iOS 26), a minute or two after the set
   time, cancelled when the app rings; it must survive the recovery of a night
   cut off. Tried on the owner's iPhone first; it changes `spec/alarm.md` › How
@@ -368,6 +371,12 @@ Picked by the owner, none of it built; the looks and what each replaces are in
   through `deleteLog`, which takes the night's clips; the copy in
   `training/<day>/` stays until the night closes, as every rebuild sends the
   log again.
+- **Large text**: a button's label is cut at one line everywhere but on the
+  consent (`GnButton.wraps`). Before it wraps everywhere, three places need
+  room: the paywall's pinned buttons, which overflow in some languages today
+  and would in more, cutting Restore, Terms and Privacy; Snooze on the ringing
+  alarm, which grows towards the clock on a small phone; the listening step's
+  panel, which shows before its slide.
 
 ### Waits on the owner
 

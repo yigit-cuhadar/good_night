@@ -795,7 +795,7 @@
   "soundsNightFailedMessage": "Вернись и попробуй ещё раз.",
   "soundsHeaderClips": "{count, plural, one{{night} · {count} запись} few{{night} · {count} записи} many{{night} · {count} записей} other{{night} · {count} записи}}",
   "soundsHeaderSounds": "{count, plural, one{{night} · {count} звук} few{{night} · {count} звука} many{{night} · {count} звуков} other{{night} · {count} звука}}",
-  "soundsClipsOff": "Записи выключены, поэтому эти звуки нельзя прослушать.",
+  "soundsClipsOff": "Параметр «Сохранять записи» выключен, поэтому эти звуки нельзя прослушать.",
   "soundsSettingsLink": "Настройки",
   "soundsMore": "{count, plural, one{Ещё {count} звук.} few{Ещё {count} звука.} many{Ещё {count} звуков.} other{Ещё {count} звука.}}",
   "soundsPlay": "Воспроизвести",

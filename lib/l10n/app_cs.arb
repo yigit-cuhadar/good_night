@@ -795,7 +795,7 @@
   "soundsNightFailedMessage": "Vrať se a zkus to znovu.",
   "soundsHeaderClips": "{count, plural, =1{{night} · 1 nahrávka} few{{night} · {count} nahrávky} other{{night} · {count} nahrávek}}",
   "soundsHeaderSounds": "{count, plural, =1{{night} · 1 zvuk} few{{night} · {count} zvuky} other{{night} · {count} zvuků}}",
-  "soundsClipsOff": "Nahrávky jsou vypnuté, takže tyto zvuky nejde přehrát.",
+  "soundsClipsOff": "„Ukládat nahrávky“ je vypnuté, takže tyto zvuky nejde přehrát.",
   "soundsSettingsLink": "Nastavení",
   "soundsMore": "{count, plural, =1{A ještě 1 zvuk.} few{A ještě {count} zvuky.} other{A ještě {count} zvuků.}}",
   "soundsPlay": "Přehrát",

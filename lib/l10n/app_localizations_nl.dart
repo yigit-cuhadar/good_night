@@ -3140,7 +3140,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get soundsClipsOff =>
-      'Opnames staan uit, dus je kunt deze geluiden niet afspelen.';
+      '‘Opnames bewaren’ staat uit, dus je kunt deze geluiden niet afspelen.';
 
   @override
   String get soundsSettingsLink => 'Instellingen';

@@ -3118,7 +3118,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get soundsClipsOff =>
-      'Kayıtlar kapalı, bu yüzden bu sesler çalınamaz.';
+      '“Kayıtları sakla” kapalı, bu yüzden bu sesler çalınamaz.';
 
   @override
   String get soundsSettingsLink => 'Ayarlar';

@@ -44,7 +44,7 @@
   "soundsNightFailedMessage": "Wróć i spróbuj ponownie.",
   "soundsHeaderClips": "{count, plural, =1{{night} · 1 nagranie} few{{night} · {count} nagrania} many{{night} · {count} nagrań} other{{night} · {count} nagrania}}",
   "soundsHeaderSounds": "{count, plural, =1{{night} · 1 dźwięk} few{{night} · {count} dźwięki} many{{night} · {count} dźwięków} other{{night} · {count} dźwięku}}",
-  "soundsClipsOff": "Nagrania są wyłączone, więc tych dźwięków nie można odtworzyć.",
+  "soundsClipsOff": "„Zapis nagrań” jest wyłączony, więc tych dźwięków nie można odtworzyć.",
   "soundsSettingsLink": "Ustawienia",
   "soundsMore": "{count, plural, =1{Jeszcze 1 dźwięk.} few{Jeszcze {count} dźwięki.} many{Jeszcze {count} dźwięków.} other{Jeszcze {count} dźwięku.}}",
   "soundsPlay": "Odtwórz",

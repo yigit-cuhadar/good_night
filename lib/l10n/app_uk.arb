@@ -795,7 +795,7 @@
   "soundsNightFailedMessage": "Повернися й спробуй ще раз.",
   "soundsHeaderClips": "{count, plural, one{{night} · {count} запис} few{{night} · {count} записи} many{{night} · {count} записів} other{{night} · {count} запису}}",
   "soundsHeaderSounds": "{count, plural, one{{night} · {count} звук} few{{night} · {count} звуки} many{{night} · {count} звуків} other{{night} · {count} звуку}}",
-  "soundsClipsOff": "Записи вимкнено, тож ці звуки не можна відтворити.",
+  "soundsClipsOff": "Параметр «Зберігати записи» вимкнено, тож ці звуки не можна відтворити.",
   "soundsSettingsLink": "Налаштування",
   "soundsMore": "{count, plural, one{Ще {count} звук.} few{Ще {count} звуки.} many{Ще {count} звуків.} other{Ще {count} звуку.}}",
   "soundsPlay": "Відтворити",

@@ -3007,7 +3007,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get soundsSaveClipsSubtitle =>
-      'Oricum, sunetele sunt notate, iar înregistrările sunt trimise pentru antrenarea GoodNight';
+      'În ambele cazuri, sunetele sunt notate, iar înregistrările sunt trimise pentru antrenarea GoodNight';
 
   @override
   String get soundsQuestionsTitle => 'Ajută-l pe Puff să învețe';
@@ -3170,7 +3170,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get soundsClipsOff =>
-      'Înregistrările sunt oprite, așa că aceste sunete nu pot fi redate.';
+      '„Salvează înregistrările” este oprit, așa că aceste sunete nu pot fi redate.';
 
   @override
   String get soundsSettingsLink => 'Setări';

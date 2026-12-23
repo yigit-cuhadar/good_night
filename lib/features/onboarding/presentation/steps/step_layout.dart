@@ -36,26 +36,16 @@ class StepLayout extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: content,
     );
-    return LayoutBuilder(
-      builder: (context, box) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: _scrolls
-                ? SingleChildScrollView(padding: _padding, child: column)
-                : Padding(padding: _padding, child: column),
-          ),
-          // Buttons taller than the page (the largest text sizes on a small
-          // phone) scroll.
-          ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: box.maxHeight),
-            child: SingleChildScrollView(
-              clipBehavior: Clip.none,
-              child: actions,
-            ),
-          ),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: _scrolls
+              ? SingleChildScrollView(padding: _padding, child: column)
+              : Padding(padding: _padding, child: column),
+        ),
+        actions,
+      ],
     );
   }
 }

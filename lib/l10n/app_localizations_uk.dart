@@ -3188,7 +3188,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get soundsClipsOff =>
-      'Записи вимкнено, тож ці звуки не можна відтворити.';
+      'Параметр «Зберігати записи» вимкнено, тож ці звуки не можна відтворити.';
 
   @override
   String get soundsSettingsLink => 'Налаштування';

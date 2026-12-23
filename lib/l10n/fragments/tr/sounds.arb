@@ -44,7 +44,7 @@
   "soundsNightFailedMessage": "Geri dönüp tekrar dene.",
   "soundsHeaderClips": "{count, plural, =1{{night} · 1 kayıt} other{{night} · {count} kayıt}}",
   "soundsHeaderSounds": "{count, plural, =1{{night} · 1 ses} other{{night} · {count} ses}}",
-  "soundsClipsOff": "Kayıtlar kapalı, bu yüzden bu sesler çalınamaz.",
+  "soundsClipsOff": "“Kayıtları sakla” kapalı, bu yüzden bu sesler çalınamaz.",
   "soundsSettingsLink": "Ayarlar",
   "soundsMore": "{count, plural, =1{1 ses daha.} other{{count} ses daha.}}",
   "soundsPlay": "Çal",

@@ -68,8 +68,7 @@ Adding a language and writing strings: `workflow/l10n.md`.
   side shrink together until their longest word fits (`gnWordFit`); a line
   beside a figure goes under it when it does not fit (`GnFigure`); a row of
   chips stays equal while its longest label fits at nine tenths of its size,
-  else each chip is as wide as its label (`GnChipRow`). A button's label
-  wraps (`GnButton`).
+  else each chip is as wide as its label (`GnChipRow`).
 - The measurements follow the phone's text size and Bold Text, as `Text`
   does; one that leaves them out cuts the very labels it sized.
 - `GnCardHead`, `GnFigure`, `GnFactorBars`, `GnSoundLane` and the Sounds

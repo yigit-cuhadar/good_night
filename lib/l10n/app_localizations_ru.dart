@@ -3201,7 +3201,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get soundsClipsOff =>
-      'Записи выключены, поэтому эти звуки нельзя прослушать.';
+      'Параметр «Сохранять записи» выключен, поэтому эти звуки нельзя прослушать.';
 
   @override
   String get soundsSettingsLink => 'Настройки';

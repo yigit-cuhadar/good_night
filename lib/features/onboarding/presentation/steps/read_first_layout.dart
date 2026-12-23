@@ -107,25 +107,31 @@ class _ReadFirstLayoutState extends State<ReadFirstLayout> {
                   }
                   return false;
                 },
-                child: SingleChildScrollView(
+                // Not a SingleChildScrollView: it does not lay out again when
+                // the physics move the page, so its extent goes stale.
+                child: CustomScrollView(
                   controller: _scroll,
                   physics: const _KeepsEnd(),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: GnSpace.gutter,
-                          vertical: GnSpace.md,
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: widget.content(context, large: large),
-                        ),
+                  slivers: [
+                    SliverToBoxAdapter(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: GnSpace.gutter,
+                              vertical: GnSpace.md,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: widget.content(context, large: large),
+                            ),
+                          ),
+                          if (large) panel,
+                        ],
                       ),
-                      if (large) panel,
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
               Positioned(
@@ -164,16 +170,17 @@ class _KeepsEnd extends ScrollPhysics {
     required bool isScrolling,
     required double velocity,
   }) {
-    final pixels = super.adjustPositionForNewDimensions(
-      oldPosition: oldPosition,
-      newPosition: newPosition,
-      isScrolling: isScrolling,
-      velocity: velocity,
-    );
     if (newPosition.viewportDimension >= oldPosition.viewportDimension) {
-      return pixels;
+      return super.adjustPositionForNewDimensions(
+        oldPosition: oldPosition,
+        newPosition: newPosition,
+        isScrolling: isScrolling,
+        velocity: velocity,
+      );
     }
-    return pixels + newPosition.maxScrollExtent - oldPosition.maxScrollExtent;
+    return newPosition.pixels +
+        newPosition.maxScrollExtent -
+        oldPosition.maxScrollExtent;
   }
 }
 
