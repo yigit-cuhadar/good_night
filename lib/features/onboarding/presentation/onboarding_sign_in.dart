@@ -8,20 +8,34 @@ import 'onboarding_cubit.dart';
 import 'provider_sign_in_cubit.dart';
 
 /// Opens the email sign-in over the flow: creating an account links the
-/// guest, or [existing] signs in to the account the user already has.
-/// Signed in, or already in an account (a retry after the paywall could
-/// not be reached, or an install whose guest was linked before), the
-/// flow moves on ([OnboardingCubit.signedIn]).
+/// guest, or [existing] signs in to the account the user already has
+/// ([leaveEmailSignIn] then moves on). Already in an account (a retry after
+/// the paywall could not be reached, or an install whose guest was linked
+/// before), the flow moves on at once ([OnboardingCubit.signedIn]).
 Future<void> signInFromOnboarding(
   BuildContext context, {
   required bool existing,
 }) async {
-  final cubit = context.read<OnboardingCubit>();
-  if (_inAccount(context)) return cubit.signedIn();
-  final signedIn = await context.push<bool>(
+  if (_inAccount(context)) {
+    await context.read<OnboardingCubit>().signedIn();
+    return;
+  }
+  await context.push<void>(
     existing ? Routes.onboardingSignIn : Routes.onboardingLink,
   );
-  if (signedIn == true) await cubit.signedIn();
+}
+
+/// An account arrived on the email page, if it is open: the page stays over
+/// the flow until the flow knows where it leads, so nothing of it shows in
+/// between. The steps ended, the router leads on and leaves the page
+/// behind; else it closes on the step that follows. The one place that
+/// closes it.
+Future<void> leaveEmailSignIn(BuildContext context) async {
+  final router = GoRouter.of(context);
+  final page = pushedPage(router, Routes.onboardingLink);
+  if (page == null) return;
+  final ended = await context.read<OnboardingCubit>().signedIn();
+  if (!ended) closePushedPage(router, page);
 }
 
 /// Links the guest to [provider] through the [ProviderSignInCubit] above;
@@ -30,7 +44,10 @@ Future<void> linkFromOnboarding(
   BuildContext context,
   SocialProvider provider,
 ) async {
-  if (_inAccount(context)) return context.read<OnboardingCubit>().signedIn();
+  if (_inAccount(context)) {
+    await context.read<OnboardingCubit>().signedIn();
+    return;
+  }
   await context.read<ProviderSignInCubit>().signInWith(provider);
 }
 

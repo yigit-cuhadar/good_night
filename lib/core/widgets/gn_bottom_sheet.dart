@@ -189,6 +189,13 @@ Future<T?> presentGnSheet<T>(
 /// the sheet stays under the finger.
 const _sheetCurve = Easing.legacyDecelerate;
 
+/// Closes the sheet of [context] once what it waited for has come. Nothing
+/// when it is closing already, with its page or by a swipe: a plain pop
+/// would then close the page under it, the app's last one included.
+void closeGnSheet(BuildContext context) {
+  if (ModalRoute.isCurrentOf(context) ?? false) Navigator.pop(context);
+}
+
 /// The band of a `fixed` [presentGnSheet] sheet that drags it (NS2 A): the
 /// grabber over [child], with the close button at its end. Dragged down, it
 /// takes the sheet with it; let go past half the sheet or flung down, the

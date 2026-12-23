@@ -3,10 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_auth/forge_auth.dart';
 import 'package:forge_core/forge_core.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../app/router.dart';
 import '../../../core/design/design.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/mascot/puff.dart';
@@ -15,11 +13,13 @@ import '../../../core/scene/panorama.dart';
 import '../../../core/scene/top_bar_fade.dart';
 import '../../../core/widgets/gn_tappable.dart';
 import '../../../core/widgets/widgets.dart';
+import '../../account/presentation/email_auth_page.dart';
 import '../../music_bed/presentation/music_bed_cubit.dart';
 import '../domain/onboarding.dart';
 import '../domain/onboarding_moments.dart';
 import 'main_sounds_gate.dart';
 import 'onboarding_cubit.dart';
+import 'onboarding_sign_in.dart';
 import 'steps/age_step.dart';
 import 'steps/bedtime_nudge_step.dart';
 import 'steps/building_plan_step.dart';
@@ -83,17 +83,9 @@ class _Flow extends StatelessWidget {
             listener: (context, _) =>
                 context.read<OnboardingCubit>().accountArrived(),
           ),
-          // A guest past the steps signed in: the stage did not change, so
-          // the router is asked again from the paywall (home when
-          // entitled).
-          BlocListener<OnboardingCubit, OnboardingState>(
-            listenWhen: (before, now) =>
-                before.completing && !now.completing && now.failure == null,
-            listener: (context, _) {
-              if (context.read<OnboardingCubit>().pastSteps) {
-                context.go(Routes.paywall);
-              }
-            },
+          BlocListener<AuthCubit, AuthState>(
+            listenWhen: EmailAuthPage.arrived,
+            listener: (context, _) => leaveEmailSignIn(context),
           ),
         ],
         child: BlocConsumer<OnboardingCubit, OnboardingState>(

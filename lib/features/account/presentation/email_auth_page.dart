@@ -16,22 +16,22 @@ import 'keep_your_nights_sheet.dart';
 /// Creating an account with email, or signing in to an existing one with
 /// Apple, Google or email (GoodNight Studio › Account · email), over
 /// forge_auth's [AuthFormCubit]: creating one links the guest in place;
-/// signing in to an existing account asks first ([confirmReplaceGuest]). An address not verified yet shows Check
-/// your email until it is. [onSignedIn] runs once a verified account is
-/// signed in while the page is open.
-class EmailAuthPage extends StatelessWidget {
-  const EmailAuthPage({
-    super.key,
-    required this.signUp,
-    required this.onSignedIn,
-  });
+/// signing in to an existing account asks first ([confirmReplaceGuest]). An
+/// address not verified yet shows Check your email until it is.
+/// [onSignedIn] runs once a verified account is signed in while the page is
+/// open; from then until the page closes it shows as busy.
+class EmailAuthPage extends StatefulWidget {
+  const EmailAuthPage({super.key, required this.signUp, this.onSignedIn});
 
   /// Opens on creating an account; else on signing in.
   final bool signUp;
-  final VoidCallback onSignedIn;
 
-  /// Whether [user] has just become a verified account here.
-  static bool _arrived(AuthState previous, AuthState current) =>
+  /// Null where what opened the page closes it (onboarding).
+  final VoidCallback? onSignedIn;
+
+  /// Whether a verified account has just taken the place of a guest or of
+  /// an unverified one.
+  static bool arrived(AuthState previous, AuthState current) =>
       current is Authenticated &&
       !current.user.isAnonymous &&
       !current.user.needsEmailVerification &&
@@ -41,18 +41,37 @@ class EmailAuthPage extends StatelessWidget {
           previous.user.id != current.user.id);
 
   @override
+  State<EmailAuthPage> createState() => _EmailAuthPageState();
+}
+
+/// Whether the user is signed in to a verified account: the page is about
+/// to close.
+bool _signedIn(BuildContext context) => context.select(
+  (AuthCubit auth) =>
+      auth.user != null &&
+      !auth.user!.isAnonymous &&
+      !auth.user!.needsEmailVerification,
+);
+
+class _EmailAuthPageState extends State<EmailAuthPage> {
+  /// Check your email stays once verified, until the page closes: the form
+  /// would come back empty.
+  var _verifying = false;
+
+  @override
   Widget build(BuildContext context) {
-    final verifying = context.select(
+    final needsVerification = context.select(
       (AuthCubit auth) => auth.user?.needsEmailVerification ?? false,
     );
+    _verifying = needsVerification || _verifying && _signedIn(context);
     return BlocListener<AuthCubit, AuthState>(
-      listenWhen: _arrived,
-      listener: (_, _) => onSignedIn(),
-      child: verifying
+      listenWhen: EmailAuthPage.arrived,
+      listener: (_, _) => widget.onSignedIn?.call(),
+      child: _verifying
           ? const _CheckYourEmail()
           : BlocProvider(
               create: (_) => sl<AuthFormCubit>(),
-              child: _EmailForm(signUp: signUp),
+              child: _EmailForm(signUp: widget.signUp),
             ),
     );
   }
@@ -168,6 +187,7 @@ class _EmailFormState extends State<_EmailForm> {
   @override
   Widget build(BuildContext context) {
     final s = _s;
+    final signedIn = _signedIn(context);
     return BlocConsumer<AuthFormCubit, AuthFormState>(
       listener: (context, state) => switch (state.status) {
         AuthFormStatus.failure => _failed(state.failure!),
@@ -180,7 +200,7 @@ class _EmailFormState extends State<_EmailForm> {
         _ => null,
       },
       builder: (context, state) {
-        final busy = state.isLoading;
+        final busy = state.isLoading || signedIn;
         final emailBusy = busy && _provider == null;
         return Scaffold(
           body: SafeArea(
@@ -422,6 +442,7 @@ class _CheckYourEmailViewState extends State<_CheckYourEmailView> {
     final gn = context.gn;
     final s = _s;
     final cubit = context.read<EmailVerificationCubit>();
+    final signedIn = _signedIn(context);
     final accountEmail = context.select(
       (AuthCubit auth) => auth.user?.email ?? '',
     );
@@ -499,21 +520,26 @@ class _CheckYourEmailViewState extends State<_CheckYourEmailView> {
                         kind: GnButtonKind.secondary,
                         fullWidth: true,
                         busy: state.status == EmailVerificationStatus.sending,
-                        onPressed: state.resendIn == 0 && !state.isBusy
+                        onPressed:
+                            state.resendIn == 0 && !state.isBusy && !signedIn
                             ? cubit.resend
                             : null,
                       ),
                       GnButton(
                         label: s.useAnotherAccount,
                         kind: GnButtonKind.text,
-                        onPressed: state.isBusy ? null : _changeEmail,
+                        onPressed: state.isBusy || signedIn
+                            ? null
+                            : _changeEmail,
                       ),
                       GnButton(
                         label: s.signOutInstead,
                         kind: GnButtonKind.text,
                         busy:
                             state.status == EmailVerificationStatus.signingOut,
-                        onPressed: state.isBusy ? null : cubit.signOut,
+                        onPressed: state.isBusy || signedIn
+                            ? null
+                            : cubit.signOut,
                       ),
                     ],
                   ),
@@ -561,7 +587,7 @@ class _ChangeEmailSheetState extends State<_ChangeEmailSheet> {
       BlocConsumer<EmailVerificationCubit, EmailVerificationState>(
         listenWhen: (previous, state) => previous.status != state.status,
         listener: (context, state) => switch (state.status) {
-          EmailVerificationStatus.emailChangeSent => Navigator.pop(context),
+          EmailVerificationStatus.emailChangeSent => closeGnSheet(context),
           EmailVerificationStatus.emailChangeFailed => setState(
             () => _error = _s.errorFor(state.failure!),
           ),

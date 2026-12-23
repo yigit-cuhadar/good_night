@@ -272,8 +272,8 @@ GoRouter buildRouter(
   var running = false;
   late final GoRouter router;
   // Not in the redirect: it sees only the base location, never the pushed
-  // pages. Going there passes the redirect again. Listens before the
-  // router's own refresh, which would leave the splash for home first
+  // pages. Going there passes the redirect again. Listens before
+  // [_redirectAgain] does, which would leave the splash for home first
   // (Could not start, then Try again).
   var shownUid = auth.user?.id;
   auth.stream.listen((_) {
@@ -292,21 +292,6 @@ GoRouter buildRouter(
   });
   router = GoRouter(
     initialLocation: Routes.splash,
-    // Refresh only when the redirect can change. A refresh re-parses the
-    // current location; if it lands while a page pops itself on the same
-    // auth change (AuthPage.onSignedIn), it restores that page.
-    refreshListenable: Listenable.merge([
-      _StreamListenable(
-        auth.stream.map((state) => state.runtimeType).distinct(),
-      ),
-      onboarding,
-      consentOwedBy,
-      consentUnread,
-      entitled,
-      accountDeleted,
-      deleting,
-      gateClosed,
-    ]),
     redirect: (context, state) {
       final location = state.matchedLocation;
       String? to(DateTime? day) => gateRedirect(
@@ -432,13 +417,8 @@ GoRouter buildRouter(
               'onboarding_email',
               GoRoute(
                 path: 'auth',
-                builder: (context, state) => _authPage(
-                  state,
-                  // Pops with whether it signed in, for the flow to finish.
-                  onSignedIn: () {
-                    if (context.mounted && context.canPop()) context.pop(true);
-                  },
-                ),
+                // The flow closes it (`leaveEmailSignIn`).
+                builder: (_, state) => _authPage(state),
               ),
             ),
           ],
@@ -524,9 +504,8 @@ GoRouter buildRouter(
                 builder: (context, state) => _authPage(
                   state,
                   // A sign-in to another account may have gone home already.
-                  onSignedIn: () {
-                    if (context.mounted && context.canPop()) context.pop();
-                  },
+                  onSignedIn: () =>
+                      closePushedPage(GoRouter.of(context), state.pageKey),
                 ),
               ),
             ),
@@ -570,13 +549,59 @@ GoRouter buildRouter(
       ),
     ],
   );
+  // Only what can change the redirect.
+  Listenable.merge([
+    _StreamListenable(auth.stream.map((state) => state.runtimeType).distinct()),
+    onboarding,
+    consentOwedBy,
+    consentUnread,
+    entitled,
+    accountDeleted,
+    deleting,
+    gateClosed,
+  ]).addListener(() => _redirectAgain(router));
   return router;
+}
+
+/// The key of the page pushed at [location], or null when it is not open.
+LocalKey? pushedPage(GoRouter router, String location) => router
+    .routerDelegate
+    .currentConfiguration
+    .matches
+    .whereType<ImperativeRouteMatch>()
+    .where((page) => page.matchedLocation == location)
+    .lastOrNull
+    ?.pageKey;
+
+/// Closes the page pushed as [key] ([pushedPage]) with its own sheets and
+/// dialogs. Nothing once it is gone: closed with back, or left behind where
+/// the router led. A `pop` would then close another page.
+void closePushedPage(GoRouter router, LocalKey key) {
+  final open = router.routerDelegate.currentConfiguration;
+  final page = open.matches
+      .whereType<ImperativeRouteMatch>()
+      .where((page) => page.pageKey == key)
+      .firstOrNull;
+  if (page == null) return;
+  router.restore(open.remove(page));
+  page.complete();
+}
+
+/// Passes the open pages by the redirect again. Not GoRouter's own refresh
+/// (`refreshListenable`), which opens a copy of the pages last reported to
+/// the platform, a frame behind: a page closed in the frame of a refresh,
+/// before or after it, came back as a new one, and a pushed page left open
+/// lost its caller, who never got its result.
+void _redirectAgain(GoRouter router) {
+  final open = router.routerDelegate.currentConfiguration;
+  // Empty before the first page.
+  open.isEmpty ? router.refresh() : router.restore(open);
 }
 
 /// The email page (Studio › Account · email): creating an account links
 /// the guest; `mode=sign-in` signs in to an existing one, with Apple and
 /// Google above the form.
-Widget _authPage(GoRouterState state, {required VoidCallback onSignedIn}) =>
+Widget _authPage(GoRouterState state, {VoidCallback? onSignedIn}) =>
     EmailAuthPage(
       signUp: state.uri.queryParameters['mode'] != 'sign-in',
       onSignedIn: onSignedIn,
