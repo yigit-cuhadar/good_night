@@ -281,6 +281,96 @@ void main() {
     });
   });
 
+  group('a read past the limit', () {
+    for (final (who, stage, entitlement, opens) in [
+      ('subscribed', OnboardingStage.done, TestApp.subscribed, Routes.home),
+      ('at the paywall', OnboardingStage.paywall, TestApp.none, Routes.paywall),
+    ]) {
+      testWidgets('$who: opens without it, and nothing once it ends', (
+        tester,
+      ) async {
+        final ending = Completer<void>();
+        var kept = false;
+        final app = TestApp(
+          tester,
+          stage: stage,
+          checkIn: () async {
+            await ending.future;
+            kept = true;
+            return day;
+          }(),
+          // Read before the check-in ended it.
+          nightRunning: Future.value(true),
+        );
+        await app.start(entitlement);
+        await tester.pump(launchLimit - const Duration(seconds: 2));
+        expect(app.moves(), isEmpty);
+        await tester.pump(const Duration(seconds: 2));
+        await tester.pumpAndSettle();
+        expect(app.moves(), [opens]);
+
+        ending.complete();
+        await tester.pumpAndSettle();
+        expect(kept, isTrue);
+        await everythingChanges(app);
+        expect(app.moves(), isEmpty);
+      });
+    }
+
+    testWidgets('both reads share it', (tester) async {
+      final app = TestApp(
+        tester,
+        checkIn: Completer<DateTime?>().future,
+        nightRunning: Completer<bool>().future,
+      );
+      await app.start(TestApp.subscribed);
+      await tester.pump(launchLimit);
+      await tester.pumpAndSettle();
+      expect(app.moves(), [Routes.home]);
+    });
+
+    testWidgets('failing after it changes nothing', (tester) async {
+      final read = Completer<DateTime?>();
+      final app = TestApp(tester, checkIn: read.future);
+      await app.start(TestApp.subscribed);
+      await tester.pump(launchLimit);
+      read.completeError(StateError('unreadable'));
+      await tester.pumpAndSettle();
+      expect(app.moves(), [Routes.home]);
+    });
+  });
+
+  for (final (who, user, stage, entitlement) in [
+    ('a guest in the steps', guest, OnboardingStage.steps, TestApp.none),
+    ('a subscriber', account, OnboardingStage.done, TestApp.subscribed),
+  ]) {
+    testWidgets('$who, the session ended offline during the read: after Could '
+        'not start onboarding, no check-in', (tester) async {
+      final read = Completer<DateTime?>();
+      final app = TestApp(
+        tester,
+        user: user,
+        stage: stage,
+        checkIn: read.future,
+      );
+      await app.start(entitlement);
+      app.auth.change(null);
+      await tester.pumpAndSettle();
+      await app.createGuest(const Err(NetworkFailure()));
+      expect(app.moves(), [Routes.startFailed]);
+      read.complete(day);
+      await tester.pumpAndSettle();
+      expect(app.moves(), isEmpty);
+
+      app.auth.guest = Completer();
+      unawaited(app.cubit.retryGuestSignIn());
+      await tester.pumpAndSettle();
+      await app.createGuest(const Ok(AuthUser(id: 'new', isAnonymous: true)));
+      expect(app.front, Routes.onboarding);
+      expect(app.moves(), isNot(contains(checkIn)));
+    });
+  }
+
   group('a night running', () {
     for (final (who, stage, entitlement, opens) in [
       ('in the steps', OnboardingStage.steps, TestApp.none, Routes.sleep),

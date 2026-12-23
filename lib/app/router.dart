@@ -204,6 +204,10 @@ String? gateRedirect(
 bool _atGate(String location) =>
     location == Routes.startFailed || location == Routes.splash;
 
+/// How long the splash waits for what the launch found: recovering a loud
+/// night can take minutes, and goes on behind the page that opens instead.
+const launchLimit = Duration(seconds: 10);
+
 Future<T> _readAtLaunch<T>(Future<T> read, {required T orElse}) async {
   try {
     return await read;
@@ -273,11 +277,23 @@ GoRouter buildRouter(
   required VoidCallback onStartAgain,
 }) {
   // Opened once, as the splash is left; null from then on. Not before it is
-  // read: a refresh drops the redirect that waits for it.
-  Future<(DateTime?, bool)>? launch = (
-    _readAtLaunch(checkIn, orElse: null),
-    _readAtLaunch(nightRunning, orElse: false),
-  ).wait;
+  // read: a refresh drops the redirect that waits for it. Together under
+  // [launchLimit]: a check-in still read is of a night being ended, whose
+  // Sleep mode must not open either.
+  Future<(DateTime?, bool)>? launch =
+      (
+        _readAtLaunch(checkIn, orElse: null),
+        _readAtLaunch(nightRunning, orElse: false),
+      ).wait.timeout(
+        launchLimit,
+        onTimeout: () {
+          Log.e(
+            'router',
+            'launch still read after $launchLimit, opened without',
+          );
+          return (null, false);
+        },
+      );
   // Whether a night ran at launch: its Sleep mode stays open before
   // onboarding is done.
   var running = false;
