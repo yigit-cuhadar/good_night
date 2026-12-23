@@ -61,6 +61,68 @@ void main() {
     ).called(1);
   });
 
+  group('keeping a step', () {
+    const at = (step: OnboardingStep.planSummary, answers: answers);
+
+    Future<Onboarding> keptOver(Result<Onboarding> before) async {
+      when(() => repository.get()).thenAnswer((_) async => before);
+      expect((await SaveOnboardingStep(repository)(at)).isOk, isTrue);
+      return verify(() => repository.save(captureAny())).captured.single
+          as Onboarding;
+    }
+
+    for (final stage in [OnboardingStage.paywall, OnboardingStage.done]) {
+      test('keeps the ${stage.name} stage and the consent owed', () async {
+        expect(
+          await keptOver(
+            Ok(
+              Onboarding(
+                progress: OnboardingProgress(
+                  step: OnboardingStep.signIn,
+                  stage: stage,
+                  consentOwedBy: 'account',
+                ),
+              ),
+            ),
+          ),
+          Onboarding(
+            progress: OnboardingProgress(
+              step: at.step,
+              stage: stage,
+              consentOwedBy: 'account',
+            ),
+            answers: answers,
+          ),
+        );
+      });
+    }
+
+    test('in the steps drops a mark an account left, which would start the '
+        'next guest over at each launch', () async {
+      expect(
+        await keptOver(
+          const Ok(
+            Onboarding(progress: OnboardingProgress(consentOwedBy: 'account')),
+          ),
+        ),
+        Onboarding(
+          progress: OnboardingProgress(step: at.step),
+          answers: answers,
+        ),
+      );
+    });
+
+    test('replaces a row that cannot be read', () async {
+      expect(
+        await keptOver(const Err(failure)),
+        Onboarding(
+          progress: OnboardingProgress(step: at.step),
+          answers: answers,
+        ),
+      );
+    });
+  });
+
   test('keeping where the flow stands leaves the answers as kept', () async {
     const progress = OnboardingProgress(
       step: OnboardingStep.signIn,

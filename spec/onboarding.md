@@ -191,7 +191,10 @@
   the app's email page, which stays over the flow, busy, until the flow knows
   where it leads: the router then goes on from it, or it closes on the step
   that follows. Going back while a sign-in runs closes only the page or the
-  step: the flow leads on all the same once the account arrives.
+  step: the flow leads on all the same once the account arrives. Only a guest
+  linked on an earlier step stays there, and Continue then leads on past the
+  sign-in step. Not verified yet, an account stays too, and the email buttons
+  open Check your email.
 - Apple and Google link the guest from the step itself. An ID that already has
   an account asks "Use your existing account?" instead of linking.
 - Whether a sign-in linked the guest is told by the uid: the same as the

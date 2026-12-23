@@ -11,6 +11,7 @@ import 'package:good_night/features/account/presentation/email_auth_page.dart';
 import 'package:good_night/features/account/presentation/keep_your_nights_sheet.dart';
 import 'package:good_night/features/onboarding/domain/onboarding.dart';
 import 'package:good_night/features/onboarding/presentation/steps/consent_step.dart';
+import 'package:good_night/features/onboarding/presentation/steps/plan_summary_step.dart';
 import 'package:good_night/features/profile/domain/profile_repository.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -325,6 +326,72 @@ void main() {
     }
   });
 
+  group('not verified yet, the page closed before the account arrived', () {
+    for (final (name, stage, open, below, leads) in [
+      (
+        'signed in from Welcome',
+        OnboardingStage.steps,
+        'I already have an account',
+        'welcome',
+        Routes.paywall,
+      ),
+      (
+        'signed in from the sign-in step',
+        OnboardingStage.paywall,
+        'I already have an account',
+        'sign-in step',
+        Routes.paywall,
+      ),
+      (
+        'created from Welcome',
+        OnboardingStage.steps,
+        'I already have an account',
+        'welcome',
+        'reasons',
+      ),
+      (
+        'created from the sign-in step',
+        OnboardingStage.paywall,
+        'Continue with email',
+        'sign-in step',
+        Routes.paywall,
+      ),
+    ]) {
+      testPages('$name: the button opens Check your email, and verified it '
+          'goes on', (app, consented) async {
+        app.auth
+          ..arrives = Completer()
+          ..existing = const AuthUser(
+            id: 'account',
+            email: 'a@b.co',
+            signInMethods: {SignInMethod.email},
+          );
+        await tap(app, open);
+        if (name.startsWith('signed in')) {
+          await fill(app);
+          await tap(app, 'Sign in');
+          await tap(app, 'Use existing account');
+        } else {
+          if (open != 'Continue with email') {
+            await tap(app, "Don't have an account? Create one");
+          }
+          await fill(app);
+          await tap(app, 'Create account');
+        }
+        app.router.pop();
+        await app.frames();
+        app.auth.arrives!.complete();
+        expect((await app.frames()).last, below);
+
+        await tap(app, open);
+        expect(find.text('Check your email'), findsWidgets);
+        app.auth.verify();
+        consented.complete(_given);
+        expect((await app.frames()).last, leads);
+      }, stage: stage);
+    }
+  });
+
   group("the sign-in step's own provider button", () {
     for (final (read, name, leads) in [
       (_given, 'given', Routes.paywall),
@@ -343,6 +410,38 @@ void main() {
         consented.complete(read);
         expect((await app.frames()).last, leads);
       }, stage: OnboardingStage.paywall);
+    }
+
+    for (final stage in [OnboardingStage.paywall, OnboardingStage.done]) {
+      final next = stage == OnboardingStage.done ? Routes.home : Routes.paywall;
+      for (final (read, name, leads) in [
+        (_given, 'given', next),
+        (_owed, 'owed', 'consent'),
+      ]) {
+        testPages('back to Your plan while it links, at the ${stage.name} '
+            'stage, its consent $name: it stays there, and Continue leads on '
+            'without the sign-in step', (app, consented) async {
+          app.auth
+            ..arrives = Completer()
+            ..providerExists = false;
+          await tap(app, 'Continue with Google');
+          await app.tester.binding.handlePopRoute();
+          await app.frames();
+          app.auth.arrives!.complete();
+          await app.frames();
+          expect(find.byType(PlanSummaryStep), findsOneWidget);
+          expect(app.kept.now.progress.stage, stage);
+          expect(app.kept.now.progress.consentOwedBy, app.auth.currentUser!.id);
+
+          app.store.updates.add(TestApp.subscribed);
+          await tap(app, 'Continue');
+          consented.complete(read);
+          final seen = await app.frames();
+          expect(seen.last, leads);
+          expect(seen.join(), isNot(contains('sign-in step')));
+          expect(app.consentReads, 1);
+        }, stage: stage);
+      }
     }
 
     for (final stage in OnboardingStage.values) {

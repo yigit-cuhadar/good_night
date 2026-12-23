@@ -11,12 +11,15 @@ import 'provider_sign_in_cubit.dart';
 /// guest, or [existing] signs in to the account the user already has
 /// ([leaveEmailSignIn] then moves on). Already in an account (a retry after
 /// the paywall could not be reached, or an install whose guest was linked
-/// before), the flow moves on at once ([OnboardingCubit.signedIn]).
+/// before), the flow moves on at once ([OnboardingCubit.signedIn]); not
+/// verified yet, the page opens on Check your email.
 Future<void> signInFromOnboarding(
   BuildContext context, {
   required bool existing,
 }) async {
-  if (_inAccount(context)) {
+  final unverified =
+      context.read<AuthCubit>().user?.needsEmailVerification ?? false;
+  if (_inAccount(context) && !unverified) {
     await context.read<OnboardingCubit>().signedIn();
     return;
   }

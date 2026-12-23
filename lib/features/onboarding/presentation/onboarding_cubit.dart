@@ -324,6 +324,16 @@ class OnboardingCubit extends Cubit<OnboardingState> {
       await _finish();
       return;
     }
+    // Signed in already, by a sign-in left with back: it leads on from here.
+    final user = _currentUser();
+    if (after.first == OnboardingStep.signIn &&
+        user != null &&
+        !user.isAnonymous &&
+        !user.needsEmailVerification) {
+      emit(moved);
+      await signedIn();
+      return;
+    }
     await _go(moved.copyWith(step: after.first));
   }
 

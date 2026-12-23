@@ -102,6 +102,7 @@ class FakeAuth extends Mock implements AuthRepository {
   /// Links the guest, its address not verified yet.
   @override
   Future<Result<AuthUser>> signUpWithEmail(String _, String _) async {
+    await arrives?.future;
     final linked = AuthUser(
       id: currentUser!.id,
       email: 'new@b.co',
