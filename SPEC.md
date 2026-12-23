@@ -313,12 +313,6 @@ Everything still open, each item once; an item goes when done.
 Picked by the owner, none of it built; the looks and what each replaces are in
 `design/decisions.md` › Not built yet.
 
-- **Consent to a changed text**, for the owner to decide before the consent
-  text first changes after the release: any stored `healthConsent` counts
-  (`FirestoreProfileRepository.fetch`), so whoever agreed to an older version
-  is never asked again, while `legal/privacy.html` promises to ask again where
-  the law requires it. Proposed: compare the stored version and show them the
-  consent-only step.
 - **1.0.1, a backup alarm**: AlarmKit (iOS 26), a minute or two after the set
   time, cancelled when the app rings; it must survive the recovery of a night
   cut off. Tried on the owner's iPhone first; it changes `spec/alarm.md` › How
@@ -371,17 +365,44 @@ Picked by the owner, none of it built; the looks and what each replaces are in
   through `deleteLog`, which takes the night's clips; the copy in
   `training/<day>/` stays until the night closes, as every rebuild sends the
   log again.
-- **Large text**: a button's label is cut at one line everywhere but on the
-  consent (`GnButton.wraps`). Before it wraps everywhere, three places need
-  room: the paywall's pinned buttons, which overflow in some languages today
-  and would in more, cutting Restore, Terms and Privacy; Snooze on the ringing
-  alarm, which grows towards the clock on a small phone; the listening step's
-  panel, which shows before its slide.
+
+Found in checks and not fixed:
+
+- **The largest text sizes**: Tonight's bed and wake times and the Journal's
+  rows overflow (the rows from about 1.6x); Insights and Sounds did on the
+  simulator in German, not in a widget test; a long snackbar over the keyboard
+  leaves a small phone's screen at 3x; the German tab label is cut from about
+  1.35x ("Heute Nac…"). Only the consent's buttons wrap (`GnButton.wraps`);
+  before all do, three places need room: the paywall's pinned buttons, which
+  overflow in some languages already, cutting Restore, Terms and Privacy;
+  Snooze on the ringing alarm, which grows towards the clock on a small phone;
+  the listening step's panel, which shows before its slide.
+- **Nights**: one of zero length says its sounds played all night
+  (`soundsPlayedAllNight`); the time axis can end a minute early, as
+  `gnNightAxis` drops the seconds; editing a manual night drops its mood and
+  note; every launch decodes all night logs, though only the last three days'
+  count (`RecordRecoveredNights`).
+- **Account**: a guest who signs in from Settings to an account without the
+  consent is never asked for it, and nothing of theirs is backed up; "Not
+  backed up yet" stays after creating an account until the next change, as no
+  run follows a link; the step before shows for 0.4 s under the leaving
+  sign-in page (the onboarding page's `AnimatedSwitcher`).
+- **The trial reminder** comes at the clock time the trial began, midnight
+  too (`trialReminderAt`).
+- **Factors** keeps its nights' subscription when Insights closes before the
+  day's activity is read (`WatchFactors`).
 
 ### Waits on the owner
 
 - **Nights**: at least five with the phone on the bed, each with the bed and
   wake time noted, and `spec/checks.md` › On the owner's iPhone.
+- **Consent to a changed text**, to decide before the consent text first
+  changes after the release: any stored `healthConsent` counts, so whoever
+  agreed to an older version is never asked again, while `legal/privacy.html`
+  promises to ask where the law requires it. Proposed: compare the stored
+  version and show them the consent-only step.
+- **A night cut off and started again** is two nights of one day, of which the
+  one with more sleep stays (`spec/tracked-night.md`): whether to join them.
 - **A legal review** by a privacy lawyer, GDPR included, of the risks the
   owner accepted (Decisions, Consent and Analytics):
   - the mandatory consent: GDPR may hold consent invalid when it is a

@@ -101,9 +101,12 @@ double gnLongestWordFit(
 ) {
   final size = style.fontSize!;
   for (var share = 1.0; share > .5; share -= .05) {
+    // The least width of a text without a space (Thai, Chinese) is its whole
+    // width, though its lines break; with a word more it is the longest
+    // word's.
     final painter = _textPainter(
       context,
-      text,
+      '$text i',
       style.copyWith(fontSize: size * share),
     )..layout();
     final widest = painter.minIntrinsicWidth;

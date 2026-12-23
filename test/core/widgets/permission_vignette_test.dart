@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:good_night/core/design/design.dart';
+import 'package:good_night/core/l10n/l10n.dart';
 import 'package:good_night/core/widgets/widgets.dart';
 
 import '_harness.dart';
@@ -37,6 +38,41 @@ void main() {
     expect(told, 1);
     await tester.pump(const Duration(seconds: 2));
     expect(told, 1);
+  });
+
+  testWidgets('a story row keeps its size where a line may break, without a '
+      'space too, and shrinks only for a word too wide', (tester) async {
+    await loadNunito(tester);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    double size(String text) =>
+        tester.widget<Text>(find.text(text)).style!.fontSize!;
+    Future<void> show(String locale, String body, double scale) async {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      await tester.pumpWidget(
+        gnHarness(
+          key: UniqueKey(),
+          locale: Locale(locale),
+          StoryRows(
+            rows: [StoryRow(icon: GnIcons.moon, title: 'a', body: body)],
+            onTold: () {},
+          ),
+        ),
+      );
+    }
+
+    for (final locale in ['th', 'ja', 'zh']) {
+      final body = lookupAppLocalizations(Locale(locale))
+          .onboardingLocationRealBody;
+      for (final scale in [1.0, 2.0, 53 / 17]) {
+        await show(locale, body, scale);
+        expect(size(body), 14, reason: '$locale at $scale');
+      }
+    }
+    const word = 'Schlafaufzeichnungsgerät';
+    await show('de', 'Dein $word', 1);
+    expect(size('Dein $word'), 14);
+    await show('de', 'Dein $word', 53 / 17);
+    expect(size('Dein $word'), lessThan(14));
   });
 
   test('the shackle drops 7 px 1.25-1.9 s after agreeing', () {

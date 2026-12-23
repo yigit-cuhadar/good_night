@@ -43,6 +43,25 @@ const _header = 150.0;
 /// iOS's largest accessibility text size.
 const _largest = 53 / 17;
 
+/// The width of [paragraph]'s longest word. One without a space (Thai,
+/// Chinese) gives its whole width as its least, which the added word stops.
+double _longestWord(RenderParagraph paragraph) {
+  final painter = TextPainter(
+    text: TextSpan(
+      children: [
+        paragraph.text,
+        const TextSpan(text: ' i'),
+      ],
+    ),
+    textDirection: paragraph.textDirection,
+    textScaler: paragraph.textScaler,
+    locale: paragraph.locale,
+  )..layout();
+  final width = painter.minIntrinsicWidth;
+  painter.dispose();
+  return width;
+}
+
 void main() {
   late _MockCubit cubit;
   late _Moments moments;
@@ -337,7 +356,7 @@ void main() {
           expect(text.didExceedMaxLines, isFalse, reason: '$locale');
           // No word is wider than the label's place.
           expect(
-            text.getMinIntrinsicWidth(double.infinity),
+            _longestWord(text),
             lessThanOrEqualTo(text.constraints.maxWidth + .5),
             reason: '$locale $label',
           );
