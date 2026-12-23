@@ -18,8 +18,9 @@
   check-in, and the tone plays until then (the owner's choice).
 - It never rings late: a ring more than 2 minutes late (a suspended process)
   does not sound and ends as stopped, keeping any earlier rang-at. A process
-  started after the alarm came due finds it stopped: without a rang-at if it
-  never rang, with it if it did.
+  started later stops an alarm that was ringing or came due more than 2
+  minutes before, without a rang-at if it never rang, with it if it did; one
+  that came due within those 2 minutes rings at launch.
 - Android rings each time from a system alarm clock and a foreground service,
   on the alarm stream with a full-screen intent, so it rings with the app
   swiped away but not after a force stop or a reboot. Exact alarms come from
