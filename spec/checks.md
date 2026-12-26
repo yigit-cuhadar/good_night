@@ -3,6 +3,39 @@
 What no one has seen work yet, by where it can be checked. Delete a line once
 it passes; a failure becomes an item under `SPEC.md` › Open.
 
+## The night-level proof
+
+What #208 and the forge's #266 wait for, before any other check: the present
+commits are untested on a phone. It needs a release build against prod of
+`main` merged into `night-level` (209 is that at 5ab64ed5) and the app's log
+attached. Every test begins alike: Start sleep, Alarm tonight on, Wake up by 3
+minutes ahead, smart window Off, Start, the phone's volume the same throughout.
+The owner notes how loud each ring is and does not swipe the app away. At the
+second ring they snooze once more and unlock, and the night's files are copied
+before Hold to stop. Then they skip the check-in and delete the night at the
+report's bottom, which brings Start sleep back, so all can be done in one day.
+
+1. No sounds: lock after 10 seconds, Snooze from the lock screen, wait for the
+   second ring.
+2. A sound without a timer: lock after 10 seconds, pause it on its card, play
+   it again after 15. The alarm fades it out in about 5 seconds, the snooze is
+   silent, the second ring is as loud as the first. The card is not left
+   paused.
+3. Locked within a second of Start, then a call of 20 seconds, never unlocked:
+   the alarm rings. It may be quiet, as nothing was proven yet.
+4. With wired headphones, if there are any: a sound, lock after 10 seconds,
+   take them out after 30. Sound and alarm come from the speaker.
+5. A whole normal night, the app first closed and opened from its icon so that
+   the log is detached. In the morning its files are copied and read, and how
+   long the app took to finish the night is noted: iOS allows a launch some 10
+   seconds.
+
+In the night log of each: every "Audio session set to" is followed by the
+microphone running on through it and reads `Speaker`, with `options 9` in
+measurement mode; plausible levels, no -120; no missed epoch, `gap` or jump in
+the epochs, no "The audio engine stopped" and no silence played (3 may have
+the call's).
+
 ## On the owner's iPhone
 
 **A whole night** (phone on the bed, alarm set, then in the morning)

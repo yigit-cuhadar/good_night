@@ -4,6 +4,12 @@
 
 - There is no backup switch: every night and every kept clip goes to the
   server while the account exists.
+- The device's own backup (iCloud, Android Auto Backup and device transfer)
+  leaves out the drift database, as it holds imported HealthKit stages, the
+  clips and the night logs (App Review 5.1.3(ii): no health data in iCloud);
+  on Android through `android/app/src/main/res/xml/data_extraction_rules.xml`.
+  The settings table is in that database: settings, too, come back from the
+  server on a new phone.
 - Nothing is sent, nights or settings, before the user agreed to the health
   data consent (`users/{uid}.healthConsent`); until then a guest only reads
   the cloud. Once the consent is read it is not read again for that user, and
