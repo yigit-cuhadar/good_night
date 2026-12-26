@@ -85,13 +85,8 @@ abstract interface class SoundscapePlayer {
   /// The timer, counted from now while playing.
   Future<Result<void>> setTimer(Duration? timer);
 
-  /// Fades out briefly and stops.
-  Future<Result<void>> stop();
-
-  /// Plays louder while a night [records], whose session plays the sounds
-  /// quieter than they were mixed, and as mixed once it does not. It holds
-  /// through [play] and [stop] until set again.
-  Future<Result<void>> setNightLevel(bool records);
+  /// Fades out over [fade], else briefly, and stops.
+  Future<Result<void>> stop({Duration? fade});
 }
 
 /// When the sounds played during the night of the log named [log]; an

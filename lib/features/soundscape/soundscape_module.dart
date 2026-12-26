@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_device/forge_device.dart';
@@ -63,7 +61,6 @@ class SoundscapeModule implements FeatureModule {
             session: SoundscapeAudioSession(platformPlaybackAudio(), sl()),
           ),
           sl(),
-          nightLevel: Platform.isIOS ? iosNightLevel : 1,
         ),
       )
       ..registerFactory(() => GetSavedSounds(sl(), sl(), sl()))
@@ -84,6 +81,7 @@ class SoundscapeModule implements FeatureModule {
       ..registerFactory(() => WatchConnectionBack(sl()))
       ..registerFactory(() => ChangeSounds(sl()))
       ..registerFactory(() => StopSounds(sl()))
+      ..registerFactory(() => StopSoundsForAlarm(sl()))
       ..registerFactory(() => WatchSounds(sl()))
       ..registerLazySingleton<NightPlaysRepository>(
         () => DriftNightPlaysRepository(sl()),

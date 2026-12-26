@@ -11,6 +11,7 @@ import '../../night/domain/night.dart';
 import '../../night/domain/night_usecases.dart';
 import '../../night/domain/sleep_targets.dart';
 import '../../reminder/domain/reminder_usecases.dart';
+import '../../soundscape/domain/soundscape_usecases.dart';
 import '../domain/ended_night.dart';
 import '../domain/tracked_night_usecases.dart';
 
@@ -102,7 +103,9 @@ class SleepState extends Equatable {
 /// discarded. Follows tonight's alarm, rings it early by smart wake and
 /// snoozes it; while it rings, capture cuts no sounds ([MuteNightSounds]).
 /// A failed mute or unmute is tried again on the next alarm status and
-/// minute check; closing unmutes.
+/// minute check; closing unmutes. Each time it starts to ring, the app's
+/// playing sounds stop ([StopSoundsForAlarm]); played again, they are left
+/// until the next ring.
 class SleepCubit extends Cubit<SleepState> {
   SleepCubit(
     this._getNightStart,
@@ -112,6 +115,7 @@ class SleepCubit extends Cubit<SleepState> {
     this._smartWake,
     this._snoozeAlarm,
     this._muteNightSounds,
+    this._stopSounds,
     this._watchTargets,
     this._watchBedTime,
     this._planReminders,
@@ -126,6 +130,7 @@ class SleepCubit extends Cubit<SleepState> {
   final SmartWake _smartWake;
   final SnoozeAlarm _snoozeAlarm;
   final MuteNightSounds _muteNightSounds;
+  final StopSoundsForAlarm _stopSounds;
   final WatchSleepTargets _watchTargets;
   final WatchTargetBedTime _watchBedTime;
   final SyncBedtimeReminder _planReminders;
@@ -212,8 +217,13 @@ class SleepCubit extends Cubit<SleepState> {
         canSnooze: _canSnooze(alarm, state.startedAt),
       ),
     );
-    _muteWanted = alarm.phase == AlarmPhase.alerting;
+    final alerting = alarm.phase == AlarmPhase.alerting;
+    final startsToRing = alerting && !_muteWanted;
+    _muteWanted = alerting;
+    // Before the sounds let go of theirs, so capture stays muted, and its
+    // session in the mode that plays the tone at its level.
     _syncSounds();
+    if (startsToRing) unawaited(_makeWay());
     if (alarm.phase == AlarmPhase.stopped && state.phase == SleepPhase.asleep) {
       _end(NightEndHow.alarmNotification);
     }
@@ -224,6 +234,12 @@ class SleepCubit extends Cubit<SleepState> {
     final snooze = alarm?.snooze;
     if (alarm == null || !alarm.canSnooze || snooze == null) return false;
     return startedAt == null || ringsInNight(_now().add(snooze), startedAt);
+  }
+
+  Future<void> _makeWay() async {
+    if (await _stopSounds() case Err(:final failure)) {
+      Log.e('tracked night', 'Sounds not stopped for the alarm', failure);
+    }
   }
 
   /// One call at a time; the state is set only once capture confirms it.

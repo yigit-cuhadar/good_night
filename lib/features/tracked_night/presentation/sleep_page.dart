@@ -52,6 +52,7 @@ class SleepPage extends StatelessWidget {
           sl(),
           sl(),
           sl(),
+          sl(),
         )..start(),
       ),
       // Tonight's alarm on the lock screen, from the first frame.

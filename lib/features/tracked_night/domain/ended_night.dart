@@ -72,13 +72,14 @@ Night trackedNight(NightLog log, NightAnalysis analysis, DateTime now) {
 }
 
 /// What [log] heard. Snoring counts in whole minutes of its events, at
-/// least one when there was any; talking is the speech events.
+/// least one when there was any; talking is the speech events. The mean
+/// noise leaves out the epochs whose level is not the room's.
 SoundSummary soundSummary(NightLog log) {
   int count(String kind) => log.events.where((e) => e.kind == kind).length;
   final snoring = log.events
       .where((e) => e.kind == 'snoring')
       .fold(0.0, (sum, e) => sum + e.seconds);
-  final levels = [for (final e in log.epochs) e.levelMean];
+  final levels = [for (final e in log.epochs) ?e.roomLevel];
   return SoundSummary(
     snoringMinutes: snoring == 0 ? 0 : math.max(1, (snoring / 60).round()),
     coughs: count('cough'),

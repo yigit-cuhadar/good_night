@@ -7,29 +7,17 @@ import '../domain/soundscape.dart';
 import '../domain/soundscape_repositories.dart';
 import 'catalog_sound_library.dart';
 
-/// How much louder than mixed the sounds play while a night records on
-/// iOS: its play-and-record session in measurement mode plays quieter than
-/// the `playback` one the mixes were balanced in. Set by ear on a phone
-/// (`spec/checks.md`).
-const iosNightLevel = 2.0;
-
 /// [SoundscapePlayer] over one [SoundscapeEngine], with the library's
 /// files on the device: a layer not downloaded fails to play
 /// ([NotFoundFailure]). The engine knows layers only; the player keeps the theme they
-/// were picked from. [nightLevel] is the engine's level while a night
-/// records.
+/// were picked from.
 class EngineSoundscapePlayer implements SoundscapePlayer {
-  EngineSoundscapePlayer(
-    this._engine,
-    this._library, {
-    required this._nightLevel,
-  }) {
+  EngineSoundscapePlayer(this._engine, this._library) {
     _engine.states.listen(_follow);
   }
 
   final SoundscapeEngine _engine;
   final CatalogSoundLibrary _library;
-  final double _nightLevel;
   final _playbacks = StreamController<SoundPlayback>.broadcast();
   var _playback = const SoundPlayback();
   SoundMix? _mix;
@@ -101,11 +89,8 @@ class EngineSoundscapePlayer implements SoundscapePlayer {
   Future<Result<void>> setTimer(Duration? timer) => _engine.setTimer(timer);
 
   @override
-  Future<Result<void>> stop() => _engine.stop();
-
-  @override
-  Future<Result<void>> setNightLevel(bool records) =>
-      _engine.setLevel(records ? _nightLevel : 1);
+  Future<Result<void>> stop({Duration? fade}) =>
+      _engine.stop(fade: fade ?? SoundscapeTiming.stopFade);
 
   void _follow(SoundscapeState state) {
     final next = SoundPlayback(

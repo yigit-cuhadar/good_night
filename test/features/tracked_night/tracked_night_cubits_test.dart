@@ -20,6 +20,8 @@ import 'package:good_night/features/night/domain/sleep_targets.dart';
 import 'package:good_night/features/reminder/domain/reminder_usecases.dart';
 import 'package:good_night/features/review/domain/review_usecases.dart';
 import 'package:good_night/features/sounds/domain/sound_usecases.dart';
+import 'package:good_night/features/soundscape/domain/soundscape.dart';
+import 'package:good_night/features/soundscape/domain/soundscape_usecases.dart';
 import 'package:good_night/features/tracked_night/domain/ended_night.dart';
 import 'package:good_night/features/tracked_night/domain/tracked_night_usecases.dart';
 import 'package:good_night/features/tracked_night/presentation/check_in_cubit.dart';
@@ -30,6 +32,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../analytics/recording_telemetry.dart';
 import '../night/night_fixtures.dart';
+import '../soundscape/fakes.dart';
 import 'night_logs.dart';
 
 class _MockWatchCharging extends Mock implements WatchCharging {}
@@ -794,6 +797,7 @@ void main() {
     late _MockSmartWake smartWake;
     late _MockSnoozeAlarm snoozeAlarm;
     late _MockMuteNightSounds muteNightSounds;
+    late FakePlayer player;
     late _MockWatchTargets sleepTargets;
     late StreamController<UserTargets> targets;
     late _MockWatchBedTime watchBedTime;
@@ -811,6 +815,7 @@ void main() {
       smartWake = _MockSmartWake();
       snoozeAlarm = _MockSnoozeAlarm();
       muteNightSounds = _MockMuteNightSounds();
+      player = FakePlayer();
       sleepTargets = _MockWatchTargets();
       targets = StreamController();
       addTearDown(targets.close);
@@ -839,6 +844,7 @@ void main() {
       smartWake,
       snoozeAlarm,
       muteNightSounds,
+      StopSoundsForAlarm(player),
       sleepTargets,
       watchBedTime,
       syncReminder,
@@ -1069,6 +1075,103 @@ void main() {
       },
     );
 
+    group('the sounds', () {
+      const playing = SoundPlayback(status: SoundPlaybackStatus.playing);
+
+      Future<void> phase(AlarmPhase phase) async {
+        alarm.add(AlarmInfo(phase: phase));
+        await pumpEventQueue();
+      }
+
+      setUp(() => startedAgo(const Duration(hours: 7)));
+
+      test('fade out and stop when it rings, once capture is muted for '
+          'it', () async {
+        player.playback = playing;
+        var mutedFirst = false;
+        when(() => muteNightSounds(true)).thenAnswer((_) async {
+          mutedFirst = player.calls.isEmpty;
+          return const Ok(null);
+        });
+        final cubit = build();
+        await cubit.start();
+        await phase(AlarmPhase.scheduled);
+        expect(player.calls, isEmpty);
+
+        await phase(AlarmPhase.alerting);
+        expect(mutedFirst, isTrue);
+        expect(player.calls, ['stop']);
+        expect(player.fades, [const Duration(seconds: 5)]);
+        expect(player.playback.playing, isFalse);
+        verifyNever(() => muteNightSounds(false));
+        await cubit.close();
+      });
+
+      test('stay stopped through a snooze; played again, they stop at the '
+          'next ring only', () async {
+        player.playback = playing;
+        final cubit = build();
+        await cubit.start();
+        await phase(AlarmPhase.alerting);
+        await phase(AlarmPhase.snoozed);
+        expect(player.played, isEmpty);
+        expect(player.playback.playing, isFalse);
+
+        player.playback = playing;
+        await phase(AlarmPhase.snoozed);
+        expect(player.calls, ['stop']);
+        await phase(AlarmPhase.alerting);
+        expect(player.calls, ['stop', 'stop']);
+
+        // Played while it rings: a repeated status does not stop them.
+        player.playback = playing;
+        await phase(AlarmPhase.alerting);
+        expect(player.calls, ['stop', 'stop']);
+        await cubit.close();
+      });
+
+      test('stop when smart wake rings it', () async {
+        player.playback = playing;
+        when(() => smartWake()).thenAnswer((_) async {
+          alarm.add(const AlarmInfo(phase: AlarmPhase.alerting));
+          return const Ok(true);
+        });
+        final cubit = build();
+        await cubit.start();
+        await cubit.check();
+        await pumpEventQueue();
+        expect(player.fades, [const Duration(seconds: 5)]);
+        await cubit.close();
+      });
+
+      test("are left to a timer's fade already running", () async {
+        player.playback = const SoundPlayback(
+          status: SoundPlaybackStatus.fadingOut,
+        );
+        final cubit = build();
+        await cubit.start();
+        await phase(AlarmPhase.alerting);
+        expect(player.calls, isEmpty);
+        await cubit.close();
+      });
+
+      test('still loading as it rings, they are stopped too', () async {
+        final loaded = player.hold = Completer();
+        unawaited(player.play(const SoundMix(theme: 'rain', layers: []), null));
+        expect(player.playback.playing, isFalse);
+        final cubit = build();
+        await cubit.start();
+        await phase(AlarmPhase.alerting);
+        expect(player.calls, ['play', 'stop']);
+        expect(player.fades, [const Duration(seconds: 5)]);
+
+        loaded.complete();
+        await pumpEventQueue();
+        expect(player.playback.playing, isFalse);
+        await cubit.close();
+      });
+    });
+
     blocTest<SleepCubit, SleepState>(
       'a failed mute is tried again on the next alarm status',
       setUp: () {
@@ -1265,6 +1368,7 @@ void main() {
         smartWake,
         snoozeAlarm,
         muteNightSounds,
+        StopSoundsForAlarm(player),
         sleepTargets,
         watchBedTime,
         syncReminder,

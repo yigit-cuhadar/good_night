@@ -48,14 +48,12 @@ class StartNight implements UseCase<void, NightPlan> {
     this._alarm,
     this._tags,
     this._holdSounds,
-    this._player,
   );
   final NightCaptureRepository _capture;
   final SetNightAlarm _setAlarm;
   final AlarmRepository _alarm;
   final TonightTagsRepository _tags;
   final HoldNightSoundsWhilePlaying _holdSounds;
-  final SoundscapePlayer _player;
 
   @override
   Future<Result<void>> call(NightPlan params) async {
@@ -81,34 +79,8 @@ class StartNight implements UseCase<void, NightPlan> {
     if (await _holdSounds() case Err(:final failure)) {
       Log.e('tracked night', 'Sounds not held', failure);
     }
-    await _levelSounds(_player, records: true);
     return const Ok(null);
   }
-}
-
-/// The sounds' level for a night that [records] or has stopped
-/// ([SoundscapePlayer.setNightLevel]); a level not set holds nothing back.
-Future<void> _levelSounds(
-  SoundscapePlayer player, {
-  required bool records,
-}) async {
-  if (await player.setNightLevel(records) case Err(:final failure)) {
-    Log.e('tracked night', 'Sounds not levelled', failure);
-  }
-}
-
-/// Stops capture by [stop] (the repository's stop or discard) with the
-/// sounds back at their mixed level first: iOS gives the audio session
-/// back as the stop begins, while the stop itself completes only after the
-/// morning pass. A night that does not stop records on, at its level.
-Future<Result<void>> _stopCapture(
-  SoundscapePlayer player,
-  Future<Result<void>> Function() stop,
-) async {
-  await _levelSounds(player, records: false);
-  final stopped = await stop();
-  if (stopped is Err) await _levelSounds(player, records: true);
-  return stopped;
 }
 
 /// The tags picked in Night setup for the night of the log at [path]; none
@@ -396,8 +368,7 @@ class EndNight implements UseCase<EndedNight, NoParams> {
     this._plays,
     this._training,
     this._dropReplaced,
-    this._recordKept,
-    this._player, {
+    this._recordKept, {
     this._now = DateTime.now,
   });
 
@@ -413,7 +384,6 @@ class EndNight implements UseCase<EndedNight, NoParams> {
   final NightTrainingHold _training;
   final DropReplacedNight _dropReplaced;
   final RecordNightKept _recordKept;
-  final SoundscapePlayer _player;
   final DateTime Function() _now;
 
   @override
@@ -424,7 +394,7 @@ class EndNight implements UseCase<EndedNight, NoParams> {
     if (session case Err(:final failure)) return Err(failure);
     final path = session.valueOrNull!.logPath;
     if (path == null) return const Err(NotFoundFailure('No night to end'));
-    final stopped = await _stopCapture(_player, _capture.stop);
+    final stopped = await _capture.stop();
     if (stopped case Err(:final failure)) return Err(failure);
     final night = await _analyse(
       path,
@@ -467,15 +437,14 @@ NightEndResult nightEndResult(Result<EndedNight> ended) => switch (ended) {
 /// it at the next launch ([RecordRecoveredNights]). A failure leaves the
 /// night recording, its alarm cancelled already.
 class DiscardNight implements UseCase<void, NoParams> {
-  const DiscardNight(this._capture, this._alarm, this._player);
+  const DiscardNight(this._capture, this._alarm);
   final NightCaptureRepository _capture;
   final AlarmRepository _alarm;
-  final SoundscapePlayer _player;
 
   @override
   Future<Result<void>> call([NoParams params = const NoParams()]) async {
     await _alarm.cancel();
-    return _stopCapture(_player, _capture.discard);
+    return _capture.discard();
   }
 }
 

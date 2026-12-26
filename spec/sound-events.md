@@ -73,8 +73,8 @@ file is what the app keeps, shows, plays and asks.
   audio session alone. With no night running, asked of capture and not read
   from the session's category, the player sets a playback session.
 - While a night runs a clip plays through the night's session and mutes its
-  sound cutting until it ends, stops or fails, so the clip is not kept as a
-  night sound.
+  sound cutting until it pauses, ends, stops or fails, so it is not kept as a
+  night sound and plays at full level (`spec/night-capture.md` › The session).
 - Muting is held per holder in capture's repository: cutting stays muted while
   any holder (the alarm, a clip, the soundscape) holds it, so a clip ending
   never unmutes a ringing alarm. Holds last one session: starting, stopping or

@@ -64,9 +64,8 @@ the call's).
   from the lock screen starts them again, then Stop.
 - Stop on a sounds' card left by a killed app removes it at once (the
   Runner's own `SoundsActions.end()`; on the simulator Dart's clear hid it).
-- The alarm's loudness while capturing (if too quiet, `mode: .default` in
-  `forge_night_capture`), and whether Bluetooth headphones take it when
-  capture is not running.
+- The alarm on a locked phone rings as loud during a night as without one, and
+  whether Bluetooth headphones take it when capture is not running.
 
 **Health and Apple Watch**
 - A watch night in the Journal and its report (REM lane, Sources, vitals),
@@ -117,9 +116,25 @@ the call's).
 - Night setup's mixer sheet (the grabber and title band drag it closed or
   back open; the chips, orbs and controls never move it), Sleep mode's
   control with the time left, the report's shaded lane the next morning.
-- By ear, sounds playing when Start is pressed sound as loud after it as
-  before, and again once the night ends; a loud mix at full volume does not
-  distort (`iosNightLevel`).
+- By ear, sounds playing when Start is pressed (after their first second), and
+  sounds started during a night, are as loud as without one, and again once it
+  ends. In the night log "The microphone ran on through the change" follows
+  every "Audio session set to" and reads `Speaker`, with `options 9` in
+  measurement mode, also when the timer ends and when Play is pressed with the
+  phone locked, and there is no "The audio engine stopped", no "only zeros"
+  and no `gap` line.
+- Headphones taken out while sounds play beside a night: they go on from the
+  speaker, not the earpiece.
+- A call during a locked night: the epochs go on or leave a `gap`, none is
+  without a movement for the whole call, and the alarm still rings.
+- On a locked phone the alarm rings, is snoozed from the lock screen and rings
+  again, after a night without sounds and after one whose timer ended locked.
+- The alarm ringing over playing sounds, at its time, by smart wake and again
+  after a snooze: they fade out in about 5 seconds, the tone alone goes on at
+  its level, their Live Activity goes and the night's stays. They stay silent
+  through the snooze. On both platforms. On iOS also sounds paused on the lock
+  screen before the ring and played there in the snooze: they stop at the next
+  ring.
 - By ear, a scatter sound's gaps at frequency 1 and 5; by hand, tap against
   drag and the pinch; the tab's frame rate; the crossfade between scenes.
 - The library offline: a first launch (the line, "Gathering the night's

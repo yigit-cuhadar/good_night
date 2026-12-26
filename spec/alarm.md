@@ -37,13 +37,21 @@
 - Wired headphones take the alarm. While capture runs, its session has no
   `.allowBluetoothA2DP`, so the speaker plays it and not Bluetooth headphones;
   without capture Bluetooth takes it (not tried on a phone).
-- The capture's measurement mode lowers the playback level. How much is not
-  measured; if it is too much, use `mode: .default` in `forge_night_capture`.
 - While the alarm is alerting, capture cuts no sounds, so the tone is not kept
   as a night sound; movement and level go on. A failed mute or unmute is tried
   again on the next alarm status and minute tick, and leaving Sleep mode
   unmutes. The alarm holds the mute as its own holder, apart from a clip's
   (`spec/sound-events.md`).
+- On iOS the same mute takes the session out of measurement mode, which plays
+  quiet, unless that could stop the recording behind the lock
+  (`spec/night-capture.md` › The session). The tone starts before that and
+  never waits for it.
+- Each time it starts to ring, at the set time, by smart wake or after a
+  snooze, the app's playing sounds fade out over 5 seconds and stop, as the
+  tone cannot be told from them (`spec/soundscapes.md` › During a night). The
+  alarm takes its mute first, so the session keeps its mode as theirs goes.
+- On iOS a tone that stops is started again within 10 seconds at the volume it
+  had reached; on Android from the start of its rise.
 
 ## Smart wake and the target bed
 

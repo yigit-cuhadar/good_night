@@ -9,6 +9,8 @@ import 'package:good_night/features/tracked_night/domain/ended_night.dart';
 /// minutes. [still] makes every epoch motionless (a phone off the bed).
 /// [end] is the `end` line's reason, or null for none; [gap] adds a pause.
 /// From epoch [restlessFrom] on, every epoch moves (light sleep or awake).
+/// In the last [playing] epochs the app played, 20 dB louder; the [deaf]
+/// ones from epoch 400 on had no microphone.
 /// [events] are `event` lines' fields after `type`.
 NightLog nightLog({
   int epochs = 960,
@@ -16,6 +18,8 @@ NightLog nightLog({
   bool still = false,
   bool gap = false,
   int? restlessFrom,
+  int playing = 0,
+  int deaf = 0,
   List<Map<String, Object?>> events = const [],
 }) {
   final lines = <Object>[
@@ -42,8 +46,11 @@ NightLog nightLog({
           ? 0.0
           : (restless || turn ? 2.0 : 0.01 + (i % 7) / 1000),
       'moves': restless || turn ? 3 : 0,
-      'levelMean': -60.0,
+      'levelMean': i >= 400 && i < 400 + deaf
+          ? -120.0
+          : (i < epochs - playing ? -60.0 : -40.0),
       'levelPeak': -50.0,
+      if (i >= epochs - playing) 'playing': true,
     });
   }
   if (gap) {

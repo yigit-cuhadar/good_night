@@ -12,8 +12,6 @@ import 'package:good_night/features/capture/domain/sound_model_repository.dart';
 import 'package:good_night/features/tracked_night/domain/tracked_night_usecases.dart';
 import 'package:mocktail/mocktail.dart';
 
-import '../soundscape/fakes.dart';
-
 class _MockNightCapture extends Mock implements NightCapture {}
 
 class _MockSoundModels extends Mock implements SoundModelRepository {}
@@ -82,7 +80,7 @@ void main() {
       stopping.complete();
       return Completer<void>().future;
     });
-    unawaited(DiscardNight(run(plugin), alarm, FakePlayer())());
+    unawaited(DiscardNight(run(plugin), alarm)());
     await stopping.future;
 
     // The next launch, whose plugin ends every log left open.
