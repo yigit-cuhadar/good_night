@@ -10,16 +10,17 @@ has it.
   not been seen working yet is in `spec/checks.md`, most of it waiting for a
   night on the owner's iPhone.
 - **TestFlight**: build 201 (1.0.0) is with the internal group and attached
-  to version 1.0.0, which is not submitted yet.
+  to version 1.0.0, which is not submitted yet. The owner's iPhone has 209,
+  `main` with #208, put there without TestFlight.
 - **Backend**: prod is set up as dev, but for `sendSupportReply` and a
   sound model (`spec/release.md` › Prod, still to do).
 - **Next**:
-  1. Sending 1.0.0 to App Review (Open › An agent can do now): a new build,
-     as the app changed after build 201, then four checks of it on the owner's
-     iPhone. They have already said to submit it once everything is filled.
-  2. Tune `forge_sleep` on the owner's noted nights.
-- **Waits on the owner**: the new build's four checks and nights on the
-  iPhone, the legal review (Open › Waits on the owner).
+  1. The night-level proof on the owner's iPhone (`spec/checks.md`): none of
+     its tests is done.
+  2. Sending 1.0.0 to App Review (Open › An agent can do now).
+  3. Tune `forge_sleep` on the owner's noted nights.
+- **Waits on the owner**: the night-level proof, then the new build's four
+  checks, the legal review (Open › Waits on the owner).
 - **Waits outside**: Apple's trader verification, Google Play's closed test
   (Open › Waits outside).
 
@@ -43,7 +44,6 @@ wake in a light phase, check in and read the report.
   search term after "GoodNight:" ("GoodNight: Uyku Takibi") and drops that
   term from its keywords (the goal is as many downloads as possible). The
   subtitle is "Smart alarm & snore recorder" in its locale's words.
-  The en-US name keeps its 6 free characters: no word worth them fits.
   The en-US keywords keep "sleep", though the name has it (the owner's call).
 - App Store licence: the app's own Terms (`legal/terms.html`, with Apple's
   minimum EULA terms in section 11) as the custom EULA, for every territory.
@@ -55,10 +55,9 @@ wake in a light phase, check in and read the report.
 - Platforms: iOS and Android, both in v1 and both stores. Each feature is
   built and checked on iOS first. iOS is iPhone only: no iPad screenshots to
   make; iPads run it as an iPhone app.
-- Minimum OS: iOS 26 for 1.0.0, then iOS 18 in an update once a phone on
-  iOS 18 has run it (no such simulator is left to download); Android 14,
-  where Health Connect is part of the system and the foreground service rules
-  are the ones the test phone has. One code path each; widen after v1.
+- Minimum OS: iOS 26 for 1.0.0, then iOS 18 in an update once a phone on iOS 18
+  has run it; Android 14, where Health Connect is part of the system. One code
+  path each; widen after v1.
 - Focus: measurement and analysis. Content for falling asleep is only the
   layered sounds; stories, breathing and an AI coach come after v1.
 - Sources: the phone's own measurement (microphone and accelerometer) and the
@@ -77,22 +76,16 @@ wake in a light phase, check in and read the report.
   it (App Review 5.1.3).
 - Local data: SQLite (drift) on the device is the source of truth; the cloud
   copy is a backup layered over it.
-- Cloud: every night's summary goes to Firestore and every clip the user
-  keeps, with its event, to the user's own Cloud Storage, on iOS and Android
-  alike and always: there is no backup switch, and only deleting the account
-  takes them off the server. A new phone gets them back through the account.
-  Every night also goes to a training store in `europe-west1`: its sound
-  segments, epochs, events, the user's labels and, for a wearable night, the
-  health store's stages and vitals, the ground truth for the phone's
-  estimates. It is a second Storage bucket in each project, kept until the
-  account is deleted, with no time limit (`spec/training-store.md`). Nothing
-  else leaves the device. The device's own backup (iCloud, Android Auto Backup
-  and device transfer) leaves out the drift database (it holds imported
-  HealthKit stages), the clips and the night logs on both platforms (App
-  Review 5.1.3(ii): no health data in iCloud); on Android through
-  `android/app/src/main/res/xml/data_extraction_rules.xml`. The settings table
-  is in the database and is left out with it: settings go to the server and
-  come back with the nights on a new phone.
+- Cloud: every night's summary goes to Firestore and every clip the user keeps,
+  with its event, to the user's own Cloud Storage, on iOS and Android alike and
+  always: there is no backup switch, and only deleting the account takes them
+  off the server. A new phone gets them back through the account. Every night
+  also goes to a training store in `europe-west1`: its sound segments, epochs,
+  events, the user's labels and, for a wearable night, the health store's
+  stages and vitals, the ground truth for the phone's estimates. It is a second
+  Storage bucket in each project, kept until the account is deleted, with no
+  time limit (`spec/training-store.md`). Nothing else leaves the device; its
+  own backup leaves the nights out (`spec/account-and-backup.md`).
 - Consent: health data is a special category under GDPR. The owner chose one
   mandatory consent in onboarding, one "Agree and continue" button with no
   checkbox, covering measurement, import, the training store and the night
@@ -108,22 +101,19 @@ wake in a light phase, check in and read the report.
   measured sends its score, minutes asleep, to fall asleep and awake, share of
   estimated deep sleep and snore and sound counts (owner's call). Every night,
   a merged one too, carries only its source (phone, health store, both, by
-  hand) on `night_kept`, `report_open` and `night_delete` (owner's call). Never
-  a value read from Apple Health or Health Connect (times, stages, score,
-  heart rate), nor recordings, sex, age, onboarding answers, tags, mood, notes,
-  name or email: App Review 5.1.3 and Health Connect's limited use forbid
-  sending Health data on (`spec/analytics.md`). No copy says a
-  night or its sound stays on the phone and none advertises what is sent
-  (owner's call); the consent names the training store with the night's sound
-  recordings, sent even with Save clips off, and the night log's technical
-  notes, the night results and each night's source, since consent must be
-  informed, and the privacy policy says the rest.
-- Sound kinds are found after the night, on the phone: overnight the
-  microphone only cuts loud segments by level, and once it is off they are
-  classified. iOS's built-in classifier fails with SoundAnalysis error 2 while
-  the app records (Apple's forums show the same on iOS 17 and 18: GPU work
-  from the background), and works once recording stops. Apple's built-in model
-  is the first; each event records the model that labelled it.
+  hand; owner's call). Never a value read from Apple Health or Health Connect,
+  as App Review 5.1.3 and Health Connect's limited use forbid sending Health
+  data on (`spec/analytics.md` › What is never sent). No copy says a night or
+  its sound stays on the phone and none advertises what is sent (owner's call);
+  the consent names the training store with the night's sound recordings, sent
+  even with Save clips off, and the night log's technical notes, the night
+  results and each night's source, since consent must be informed, and the
+  privacy policy says the rest.
+- Sound kinds are found after the night, on the phone: overnight the microphone
+  only cuts loud segments by level, and once it is off they are classified, as
+  iOS's built-in classifier fails with SoundAnalysis error 2 while the app
+  records. Apple's built-in model is the first; each event records the model
+  that labelled it.
 - The app learns from every night: the Night report asks about the clips its
   model is least sure of, every night feeds the training store, a larger model
   is trained on the server and distilled into one small model for both
@@ -145,8 +135,8 @@ wake in a light phase, check in and read the report.
   easy, the test picks the paywall that converts). Prices: $39.99 a year and
   $7.99 a month, GetWorkout's.
 - Languages: 33, every App Store language (`spec/languages.md`). The app
-  follows the phone's language and Settings › Language picks one; agents
-  translate, a native review waits. The privacy policy and terms stay English.
+  follows the phone's language and Settings › Language picks one. The privacy
+  policy and terms stay English.
 - Region: `europe-west1` for Firestore and functions, as the other apps.
 - Cloud Functions: yes (Blaze plan), for account deletion, the nightly guest
   cleanup and `revenueCatWebhook`, which keeps `entitlements/{uid}` and
@@ -170,9 +160,8 @@ wake in a light phase, check in and read the report.
 - Device registry: every install, guests included, in
   `users/{uid}/devices/{installId}`: push needs its token and support sees a
   user's devices.
-- Admin panel: brought to GetWorkout's level, with Sync from RevenueCat and a
-  refunds and billing-issues card built in the forge for both apps: one panel
-  runs both apps' operations.
+- Admin panel: the forge's, at GetWorkout's level: one panel runs both apps'
+  operations.
 - Store offers: a win-back offer for lapsed subscribers on the paywall (iOS 18
   and later) and one month free on the cancel path in Customer Center; no
   offer for leaving the paywall: it wins back leaving users without teaching
@@ -181,9 +170,7 @@ wake in a light phase, check in and read the report.
 - App Check: on both projects, monitoring only, enforced per product after
   release; Play Integrity at the first Play upload: enforcing before nearly
   every real request is verified would lock users out.
-- Live Activities on iOS: the night's, with the alarm on the lock screen and
-  the Dynamic Island and Snooze and Stop there while it rings, and the
-  sounds', with the mix's name, the time left, Pause or Play, and Stop
+- Live Activities on iOS, the night's and the sounds'
   (`spec/live-activity.md`). Android has the night's notification already.
 - Sound models ship through Remote Config (`sound_model`) and Storage
   (`forge_remote_model`), not Firebase ML's downloader: free on the existing
@@ -198,16 +185,12 @@ wake in a light phase, check in and read the report.
   play offline; only the alarm tones are bundled, so an alarm rings whatever
   was downloaded.
 - UI: the app has its own design system from the start and no screen uses
-  `forge_ui` widgets, by the owner's choice; this departs from the forge's
-  "forge_ui before the design phase". The direction is picked from drawings
-  right after the scaffold and every screen is drawn in the studio before it
-  is first built. The screens forge packages ship (sign-in, email
-  verification, link account, notification permission, account deletion,
-  feedback) are rebuilt in the app on those packages' cubits.
-- Mascot and scenes are drawn in code (painters and fragment shaders), not
-  Rive or Lottie: an agent can make every state and nothing is bought. The
-  mascot sits behind one widget with named states, so a Rive file could
-  replace it later.
+  `forge_ui` widgets, by the owner's choice. The screens forge packages ship
+  (sign-in, email verification, link account, notification permission, account
+  deletion, feedback) are rebuilt in the app on those packages' cubits.
+- Mascot and scenes are drawn in code (painters and fragment shaders), not Rive
+  or Lottie: an agent can make every state and nothing is bought. The mascot
+  sits behind one widget with named states.
 - Navigation: four tabs, Tonight, Journal, Insights and Sounds; Settings opens
   from Tonight.
 
@@ -243,28 +226,32 @@ Everything still open, each item once; an item goes when done.
   same build as #208, which writes the notes. Only with that build: deploy
   `legal/` (Operations), the policy's date set to that day, and add to App
   Privacy the purpose marked NOT ENTERED in `store/app_store_declarations.txt`.
-- **Sending 1.0.0 to App Review**, in this order:
-  1. A new build from `main` (the forge's `tools/ios_upload.sh`, GoodNight's
+- **Sending 1.0.0 to App Review**, in this order. No store build from `main`
+  before #208 is in it: the consent text there is true only with it.
+  1. The night-level proof passes (`spec/checks.md`). Then the forge's #266 is
+     merged and released, #208 is pinned to that release (`pin_forge.sh` in the
+     forge) and merged. The forge's #267 and #268 wait until that release is
+     cut.
+  2. A new build from `main` (the forge's `tools/ios_upload.sh`, GoodNight's
      own RevenueCat key, `spec/release.md`), attached to the version in build
-     201's place: any change to the app after build 201 needs one, and there
-     are such changes. Then four checks of the build that is submitted, on the
+     201's place. Then four checks of the build that is submitted, on the
      owner's iPhone (detail in `spec/checks.md` › On the owner's iPhone): the
      sounds' Live Activity with no night recording; sounds playing at Start
      neither quieter nor distorted; the alarm with the phone locked and
      silenced; one whole night (report, clips, battery). The other checks
      there do not hold the submission back.
-  2. Only after them: on the website, Add for Review on the
+  3. Only after them: on the website, Add for Review on the
      version and on each of the two subscriptions' own pages, so all three
      stand in one draft submission (a first subscription goes only with a new
      version, whose page has no section for it; the API cannot do it). The
      agent does it in the owner's Chrome, signed in by the owner. See all
-     three there before step 4.
-  3. The featuring nomination "GoodNight launch"
+     three there before step 5.
+  4. The featuring nomination "GoodNight launch"
      (`a4a236b8-ff42-476a-8b73-806a2ee55493`), a draft in 50 locales dated
      15 January 2027: set its date to the planned
      release with the owner, then submit it (a PATCH on it needs
      `"submitted": true` beside the date).
-  4. Ask the owner once, right before pressing submit, although they have
+  5. Ask the owner once, right before pressing submit, although they have
      said to submit when ready. Submit the draft; release by hand. Then
      publish the accessibility declaration (a draft, Dark Interface only;
      Apple takes it only for a released app, and it can be edited but not
@@ -365,6 +352,23 @@ Picked by the owner, none built; looks and what each replaces:
   through `deleteLog`, which takes the night's clips; the `training/<day>/`
   copy stays until the night closes, as every rebuild resends the log.
 
+Code, none started:
+
+- **The forge release with its #267 and #268**, whose texts have the upgrade
+  steps: functions deployed first; `paused: deletionUnderway`; the app's own
+  delete page takes the new state, `finishOffline` and Apple alone, in every
+  language; notification taps dropped while `DeletionUnderway`; the alarm
+  walked on the Android emulator. With it, drop `widgetbook/`.
+- **Clean-up** from the audit of 2026-12-22, a PR each: one `KeepTrackedNight`
+  out of `EndNight` and `RecordRecoveredNights` (`tracked_night_usecases.dart`
+  split); one "run once, then once more" helper in `forge_core` for five
+  hand-written ones (`SyncBackup`, `BackUpClips`, `ImportHealthNights`,
+  `UploadTrainingNights`, `SunCubit`); one day-key function for about eight; a
+  `SettingsRow` helper for some 18 data files; `sound_mix_cubit.dart`'s state
+  in its own file; `purchaser_session.dart` and the trial dates, nearly
+  GetWorkout's, into `forge_purchases`; `copyWith` in `InsightsCubit`; debug
+  routes registered only outside release.
+
 Found in checks and not fixed:
 
 - **The largest text sizes**: Tonight's bed and wake times and the Journal's
@@ -393,6 +397,9 @@ Found in checks and not fixed:
   same user is still signed in; a guest still in onboarding who creates an
   account and verifies it while the app is closed needs one more tap on Keep
   your nights.
+- **A restored night's training upload** is refused once its day is 7 days
+  old and reported as `firebase_storage/unauthorized` (prod, 2026-12-25). By
+  the code harmless; the record's stack trace was not read.
 - **Texts**: Thai consent lines break inside words; Chinese has a space before
   an opening quotation mark there.
 - **The trial reminder** comes at the clock time the trial began, midnight
@@ -404,6 +411,9 @@ Found in checks and not fixed:
 
 - **Nights**: at least five with the phone on the bed, each with the bed and
   wake time noted, and `spec/checks.md` › On the owner's iPhone.
+- **Bluetooth headphones**, not asked yet: a night's session allows none, so
+  sounds playing on AirPods move to the phone's speaker at Start, with #208 at
+  full level. Keep it, or say so before Start?
 - **Consent to a changed text**, to decide before the consent text first
   changes after the release: any stored `healthConsent` counts, so whoever
   agreed to an older version is never asked again, while `legal/privacy.html`
@@ -466,7 +476,7 @@ Found in checks and not fixed:
 
 - **Run and check**: `AGENTS.md`. Device checks: capture, alarm and background
   sound need a real phone; a night's test is one of the owner's nights. The
-  simulator is an iPhone on iOS 27.0, never the iPhone Duo.
+  simulator is an iPhone on iOS 27.0.
 - **Firebase**: `goodnight-dev` (debug and profile) and `goodnight-prod`
   (release). `firebase.json` deploys anonymous and email sign-in; Google was
   enabled from a config outside the repo, as its support email is the owner's
@@ -494,13 +504,11 @@ Found in checks and not fixed:
 
 ## Design
 
-Direction: Night Garden with Puff, the cloud sheep. The code is the source,
-Widgetbook its catalog; `design/studio.html` is where new looks are drawn and
+Direction: Night Garden with Puff, the cloud sheep. The code is the source and
 `design/decisions.md` lists the picks. Rules the code does not show:
 
 - One appearance: Night Garden is always dark and the app has no Light/Dark
   setting; the scene, not the page colours, follows the time of day.
-
 - Colour is richer than the forge's muted default: a deep indigo night ground,
   one warm amber accent, and colour in the scene and the mascot, which carry
   the app's calm. Status colour stays as below.

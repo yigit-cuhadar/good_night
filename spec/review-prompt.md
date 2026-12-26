@@ -2,8 +2,9 @@
 
 On `forge_review`; the rules are in `AppReviewModule.rules`.
 
-- The app's own question comes first. Yes opens the store's prompt, which
-  decides itself whether to show. No offers the feedback form with source
+- The app's own question comes first, kept by the owner (2026-12-22) though
+  Google Play's in-app review rules forbid an opinion question before the
+  prompt. Yes opens the store's prompt, which decides itself whether to show. No offers the feedback form with source
   `rating`. Closing the dialog leaves it unanswered.
 - Two moments count: a kept phone or merged night's report, once its replay
   ended or was skipped, once per night; and each local day the app is opened,
